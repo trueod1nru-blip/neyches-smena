@@ -32,6 +32,11 @@ h2{font-size:15px;color:var(--mut);font-weight:600;margin:20px 0 8px}
 .tile.img>*{position:relative}
 .tile.img b{font-size:18px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .tile.img span{font-size:22px}
+.tile.img.big{min-height:180px;align-items:flex-end;justify-content:flex-start;flex-direction:row;gap:12px;padding:18px}
+.tile.img.big b{font-size:26px}.tile.img.big span{font-size:30px}
+.tile.img.big::before{background:linear-gradient(180deg,rgba(14,8,4,.1) 30%,rgba(14,8,4,.85))}
+.tile.img.sm{min-height:62px;padding:10px 12px;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}
+.tile.img.sm b{font-size:14px;line-height:1.15}.tile.img.sm span{font-size:18px}
 details.dd{border-bottom:1px solid color-mix(in srgb,var(--mut) 20%,transparent)}
 details.dd:last-child{border:0}
 details.dd>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:6px 0;cursor:pointer}
@@ -167,10 +172,10 @@ function home(){
   <div class="stat"><span>На смене</span><span class="avs">${(c.st||[]).map(n=>`<i${avStyle(n)}>${esc(initials(n))}</i>`).join('')}<b style="margin-left:6px">${esc((c.st||[]).map(n=>n.split(' ')[0]).join(', '))}</b></span></div>
   ${salesDD(c)}${revDD(c)}</div>
   <h2>Действия</h2><div class="tiles">
-  <button class="tile wide img" data-go="sale" style="background-image:url(tiles/sale.jpg);background-position:50% 30%"><span>🧾</span><b>Новая продажа</b></button>
-  <button class="tile img" data-go="mid" style="background-image:url(tiles/mid.jpg);background-position:55% 40%"><span>📊</span><b>Промежуточный отчёт</b></button>
-  <button class="tile img" data-go="exp" style="background-image:url(tiles/expense.jpg);background-position:50% 55%"><span>💸</span><b>Расход / инкассация</b></button>
-  <button class="tile wide img" data-go="close" style="background-image:url(tiles/close.jpg);background-position:75% 55%"><span>🔴</span><b>Закрыть смену</b></button></div>`;
+  <button class="tile wide img big" data-go="sale" style="background-image:url(tiles/sale.jpg);background-position:50% 30%"><span>🧾</span><b>Новая продажа</b></button>
+  <button class="tile img sm" data-go="mid" style="background-image:url(tiles/mid.jpg);background-position:55% 40%"><span>📊</span><b>Промежуточный отчёт</b></button>
+  <button class="tile img sm" data-go="exp" style="background-image:url(tiles/expense.jpg);background-position:50% 55%"><span>💸</span><b>Расход / инкассация</b></button>
+  <button class="tile wide img sm" data-go="close" style="background-image:url(tiles/close.jpg);background-position:75% 55%"><span>🔴</span><b>Закрыть смену</b></button></div>`;
  return h;
 }
 
