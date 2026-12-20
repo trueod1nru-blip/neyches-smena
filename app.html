@@ -188,7 +188,7 @@ function openScr(){
  const t=cashTotal(), diff = exp==null?0:t-exp;
  setMain('Открыть смену', ()=>{
   if(!st.staff.length) return toast('Отметьте, кто на смене');
-  if(!cashTotal()) return toast('Посчитайте кассу');
+  if(!cashTotal() && exp) return toast('Посчитайте кассу');
   const d=exp==null?0:cashTotal()-exp, note=($('note')||{}).value||'';
   if(d && note.trim().length<3) return toast('Касса не сходится: напишите почему');
   submit({a:'open', staff:st.staff, cash:cashCounts(), note:note.trim()});
@@ -327,13 +327,13 @@ function expScr(){st.ek=st.ek||'Расход из кассы';
 
 // --- закрытие ---
 function closeScr(){const c=C(), exp=c.e||0, t=cashTotal(), diff=t-exp;
- setMain('Закрыть смену', ()=>{ if(!cashTotal()) return toast('Посчитайте кассу');
+ setMain('Закрыть смену', ()=>{ if(!cashTotal() && exp) return toast('Посчитайте кассу');
   const d=cashTotal()-exp, note=($('note')||{}).value||'';
   if(d && note.trim().length<5) return toast('Касса не сходится: без объяснения закрыть нельзя');
   submit({a:'close', cash:cashCounts(), note:note.trim()})});
  return hero('Закрытие смены', esc(st.city)) + daySummary(c) +
   `<h2>Касса</h2><div class="card"><div class="stat"><span>На начало</span><b>${f(c.start)}</b></div><div class="stat"><span>+ наличные продажи</span><b>${f((c.t||{})['Наличные'])}</b></div><div class="stat"><span>− расходы</span><b>${f(c.ex)}</b></div><div class="stat"><span>− инкассация</span><b>${f(c.out)}</b></div><div class="stat"><span>Должно быть</span><b>${f(exp)}</b></div></div>
-  <h2>Пересчёт по купюрам</h2><div class="card stick"><div class="big" id="ctot">${f(t)}</div><div id="cdiff" class="${diff?'bad':'ok'}">${t?(diff?'Разница '+(diff>0?'+':'')+f(diff):'Сходится ✓'):''}</div></div>
+  <h2>Пересчёт по купюрам</h2><div class="card stick"><div class="big" id="ctot">${f(t)}</div><div id="cdiff" class="${diff?'bad':'ok'}">${(t||!exp)?(diff?'Разница '+(diff>0?'+':'')+f(diff):'Сходится ✓'):''}</div></div>
   <div style="margin-top:10px">${cashHtml()}</div>
   <div id="noteBox" ${t&&diff?'':'hidden'}><h2>Почему не сходится?</h2><textarea class="field" id="note" placeholder="Без объяснения закрыть смену нельзя"></textarea></div>
   <div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото по шагам</b><div class="muted" style="margin-top:4px">1. 🖥 Отчёты всех терминалов: Halyk, Kaspi, Freedom<br>2. 🧾 X/Z-отчёт кассы на экране<br>3. 📋 Таблицу продаж за сегодня<br>4. 🏬 Весь магазин: все стеллажи и витрины</div></div>`}
