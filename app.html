@@ -45,6 +45,8 @@ h2{font-size:15px;color:var(--mut);font-weight:600;margin:20px 0 8px}
 .tile.img::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,8,4,.82),rgba(14,8,4,.35))}
 .tile.img>*{position:relative;z-index:1}
 .tile.img::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),inset 0 0 30px 6px color-mix(in srgb,var(--bg) 70%,transparent)}
+.chip[data-chip="paym"][data-v="Бартер"],.chip[data-chip="paym"][data-v="Скидка от Никиты"],.chip[data-chip="paym"][data-v="Подарок"]{color:#6a4cc2}
+.chip.on[data-chip="paym"][data-v="Бартер"],.chip.on[data-chip="paym"][data-v="Скидка от Никиты"],.chip.on[data-chip="paym"][data-v="Подарок"]{background:#6a4cc2;color:#fff;box-shadow:0 8px 18px -10px #6a4cc2}
 .chip small.fee{display:block;font-size:10.5px;line-height:1;opacity:.7;margin-top:2px;font-weight:500}
 .tile.img b{font-size:18px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .tile.img span{font-size:22px}
@@ -424,7 +426,7 @@ function addExtra(n){n=(n||'').trim().replace(/\s+/g,' '); if(!n) return toast('
  if(!st.staff.includes(n)) st.staff.push(n); st.adding=false; render()}
 
 // --- продажа ---
-const NOTE_PAY = {'Перевод на карту':'Кому перевели (имя, банк)','Перевод в валюте':'Валюта и сумма, например 15 000 ₽','Золотая Корона':'Валюта и сумма перевода'};
+const NOTE_PAY = {'Бартер':'С кем и на что бартер','Подарок':'Кому и почему дарим','Перевод на карту':'Кому перевели (имя, банк)','Перевод в валюте':'Валюта и сумма, например 15 000 ₽','Золотая Корона':'Валюта и сумма перевода'};
 const sale = {type:'Продажа', items:[], pay:{}, payOrder:[], ch:'Оффлайн', get:'Забрал в шоуруме'};
 const draft = {};
 const EXTRA_CATS = ['Аксессуар','Уход','Куртка','Гравировка','Ремонт','Доставка','Доплата за заказ','Другое'];
@@ -439,7 +441,7 @@ function receipt(){
  ${sale.items.length?sale.items.map((i,k)=>`<div class="rl${k===st.newItem?' new':''}" data-item="${k}"><div class="r1"><div class="rn">${esc(i.n)}${iq(i)>1?` <span class="rq">× ${iq(i)}</span>`:''}</div><div class="rp">${f(i.p*iq(i))}</div></div>
   ${iD(i)?`<div class="r1 rd"><div class="rn">скидка${i.dp?' '+i.dp+'%':''}</div><div class="rp">−${f(iD(i))}</div></div>`:''}</div>`).join('')+`<div class="rhint">нажмите на позицию, чтобы изменить</div>`
   :`<div class="rempty">Чек пуст. Добавьте товар из наличия или свою позицию</div>`}
- <div class="rtot"><span>ИТОГО</span><span>${f(tot)}</span></div></div>`;
+ <div class="rtot"><span>ИТОГО</span><span>${f(tot)}</span></div>${(()=>{const NM=(D.payment_groups||{})['Без денег']||[]; const r=sale.payOrder.filter(m=>NM.includes(m)&&sale.pay[m]>0); return r.length?r.map(m=>`<div class="r1 rd" style="margin-top:6px"><div class="rn">в т.ч. ${esc(m.toLowerCase())}</div><div class="rp">${f(sale.pay[m])}</div></div>`).join(''):''})()}</div>`;
 }
 function saleScr(){
  const cert=sale.type==='Сертификат';
@@ -585,7 +587,7 @@ function midScr(){const c=C(); setMain('Отправить отчёт', ()=>subm
  return hero('Промежуточный отчёт', esc(st.city)) + daySummary(c) + `<div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото</b><div class="muted" style="margin-top:4px">🏬 Все стеллажи и витрины по очереди, чтобы был виден весь зал.</div></div>`}
 function salesDD(c){const k=c.k||{}; const rows=Object.keys(KL).filter(x=>k[x]).map(x=>`<div class="stat"><span>${KL[x]}</span><b>${k[x]} шт</b></div>`).join('');
  return `<details class="dd"><summary><span>Продаж</span><b>${c.n||0}</b></summary><div class="sub">${rows||'<div class="muted">Пока продаж нет</div>'}</div></details>`}
-function revDD(c){const t=c.t||{}, sum=Object.values(t).reduce((a,b)=>a+b,0), G=D.payment_groups||{};
+function revDD(c){const t=c.t||{}, G=D.payment_groups||{}, NM=G['Без денег']||[], sum=Object.entries(t).filter(([m])=>!NM.includes(m)).reduce((a,[,b])=>a+b,0);
  const known=Object.values(G).flat(); const blocks=Object.entries(G).map(([g,l])=>{const r=l.filter(m=>t[m]); const st=r.reduce((a,m)=>a+t[m],0); return r.length?`<h3>${esc(g)} · ${f(st)}</h3>${r.map(m=>`<div class="stat"><span>${esc(m)}</span><b>${f(t[m])}</b></div>`).join('')}`:''}).join('');
  const rest=Object.keys(t).filter(m=>!known.includes(m)); 
  return `<details class="dd"><summary><span>Выручка</span><b>${f(sum)}</b></summary><div class="sub">${blocks+(rest.length?`<h3>Прочее</h3>${rest.map(m=>`<div class="stat"><span>${esc(m)}</span><b>${f(t[m])}</b></div>`).join('')}`:'')||'<div class="muted">Пока пусто</div>'}</div></details>`}
