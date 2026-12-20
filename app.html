@@ -187,6 +187,10 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 @keyframes print{from{opacity:0;transform:translateY(-10px);filter:blur(2px)}}
 .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rcpt-side{display:none}
+.slist .srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.slist .srow:last-child{border:0}.slist .srow:active{opacity:.6}
+.slist .srow .sn{color:var(--mut);font-size:13px;min-width:34px}.slist .srow .st{flex:1;font-size:14.5px;line-height:1.25}
+.slist .srow b{white-space:nowrap}.slist .srow.x .st,.slist .srow.x b{text-decoration:line-through;color:var(--mut)}
 .skg{display:block}
 @media (min-width:760px){
  body{max-width:1180px;margin:0 auto;padding:0 28px 120px}
@@ -379,6 +383,7 @@ function home(){
  h += `<h2>Сегодня</h2><div class="card">
   <div class="stat"><span>На смене</span><span class="avs">${(c.st||[]).map(n=>`<i${avStyle(n)}>${esc(initials(n))}</i>`).join('')}<b style="margin-left:6px">${esc((c.st||[]).map(n=>n.split(' ')[0]).join(', '))}</b></span></div>
   ${salesDD(c)}${revDD(c)}</div>
+  ${(c.sl||[]).length?`<h2>Продажи за смену</h2><div class="card slist">${c.sl.slice().reverse().map(([id,n,t,sum,x])=>`<div class="srow${x?' x':''}" data-sale="${id}|${n}|${x}"><span class="sn">№${n}</span><span class="st">${esc(t)}${x?' · отменена':''}</span><b>${f(sum)}</b></div>`).join('')}</div>`:''}
   <h2>Действия</h2><div class="tiles">
   <button class="tile wide img big" data-go="sale" style="background-image:url(tiles/sale.jpg);background-position:50% 30%"><span>🧾</span><b>Новая продажа</b></button>
   <button class="tile img sm" data-go="mid" style="background-image:url(tiles/mid.jpg);background-position:55% 40%"><span>📊</span><b>Промежуточный отчёт</b></button>
@@ -436,9 +441,9 @@ function receipt(){
 }
 function saleScr(){
  const cert=sale.type==='Сертификат';
- setMain('Провести продажу', saleSubmit); loadClients();
+ setMain(st.editId?'Сохранить изменения':'Провести продажу', saleSubmit); loadClients();
  if(!cert&&!SK.data&&!SK.loading&&!SK.err) loadStock();
- let h = hero('Новая продажа', esc(st.city)) + `<h2>Операция</h2>${chips('type',['Продажа','Заказ (пошив)','Сертификат'],sale.type)}`;
+ let h = hero(st.editId?'Исправление №'+st.editN:'Новая продажа', esc(st.city)) + `<h2>Операция</h2>${chips('type',['Продажа','Заказ (пошив)','Сертификат'],sale.type)}`;
  if(cert){
   h += `<h2>Сертификат</h2><div class="card">${chips('certk',['Бумажный','Электронный'],sale.certk||'Бумажный')}
    <input class="field money" id="certv" inputmode="numeric" placeholder="Номинал, ₸" value="${sale.certv||''}"></div>`;
@@ -464,7 +469,7 @@ function saleScr(){
   ${sale.src==='Другое'?`<input class="field" id="srcx" placeholder="Как именно узнал" value="${esc(sale.srcx||'')}">`:''}
   <h2>Комментарий</h2><textarea class="field" id="note" placeholder="Необязательно">${esc(sale.note||'')}</textarea>`;
  st.newItem=null;
- const top=hero('Новая продажа', esc(st.city)); const body=h.slice(top.length);
+ const top=hero(st.editId?'Исправление №'+st.editN:'Новая продажа', esc(st.city)); const body=h.slice(top.length);
  return top+`<div class="sgrid"><div>${body}</div><div class="rcpt-side">${cert?'':receipt()}</div></div>`;
 }
 // --- доставка ---
@@ -478,7 +483,7 @@ function deliveryHtml(){const d=sale.dl=sale.dl||{};
   <div class="dgrid"><input class="field" id="dhouse" placeholder="Дом" value="${esc(d.house||'')}"><input class="field" id="dapt" placeholder="Кв. / офис" value="${esc(d.apt||'')}"></div>
   <input class="field" id="dnote" placeholder="Индекс, отделение, примечание (необязательно)" value="${esc(d.note||'')}"></div>`}
 function readDl(){const d=sale.dl=sale.dl||{}; for(const [k,id] of [['mx','dmx'],['city','dcity'],['street','dstreet'],['house','dhouse'],['apt','dapt'],['note','dnote']]){const e=$(id); if(e) d[k]=e.value}}
-function dlAddr(){const d=sale.dl||{}; const m=d.m==='Другое'?(d.mx||'').trim()||'Другое':(d.m||'');
+function dlAddr(){const d=sale.dl||{}; if(d.raw&&!d.m&&!(d.city||'').trim()) return (d.note||d.raw).trim(); const m=d.m==='Другое'?(d.mx||'').trim()||'Другое':(d.m||'');
  const parts=[(d.city||'').trim(),(d.street||'').trim(),d.house&&d.house.trim()?'д. '+d.house.trim():'',d.apt&&d.apt.trim()?'кв. '+d.apt.trim():'',(d.note||'').trim()].filter(Boolean);
  return (m?m+': ':'')+parts.join(', ')}
 function citySug(){const el=$('dcsug'); if(!el) return; const q=(($('dcity')||{}).value||'').trim().toLowerCase();
@@ -497,7 +502,7 @@ async function streetSug(){const el=$('dssug'); if(!el) return; const q=(($('dst
  }catch(_){el.innerHTML=''}}
 // --- шторка ---
 function openSheet(kind){readSale(); st.sheet=kind; if(kind==='stock'){SK.pq=''} drawSheet(); setMain(null,null); const fb=$('fallback'); if(fb) fb.style.display='none'; requestAnimationFrame(()=>document.body.classList.add('sh')); if(kind==='stock') setTimeout(()=>{const q=$('pq'); q&&q.focus()},450)}
-function closeSheet(silent){ if(!st.sheet) return; readSale(); st.sheet=null; document.body.classList.remove('sh'); if(!silent){ if(st.screen==='sale') setMain('Провести продажу', saleSubmit) } setTimeout(()=>{ if(!st.sheet) $('sheet').innerHTML='' },550)}
+function closeSheet(silent){ if(!st.sheet) return; readSale(); st.sheet=null; document.body.classList.remove('sh'); if(!silent){ if(st.screen==='sale') setMain(st.editId?'Сохранить изменения':'Провести продажу', saleSubmit) } setTimeout(()=>{ if(!st.sheet) $('sheet').innerHTML='' },550)}
 function refreshSale(){ if(st.screen!=='sale') return; readSale(); const y=window.scrollY; $('app').innerHTML=saleScr(); window.scrollTo(0,y) }
 function itemSheet(){const i=sale.items[st.ik]; if(!i) return '<div class="muted">Позиция удалена</div>';
  const mode=i.dp?String(i.dp):(i.dx?'own':'0');
@@ -508,9 +513,9 @@ function itemSheet(){const i=sale.items[st.ik]; if(!i) return '<div class="muted
   <div class="stat" style="margin-top:14px"><span>Итого по позиции</span><b>${f(iT(i))}</b></div></div>
   <button type="button" class="btn" id="itemDone">Готово</button><button type="button" class="btn ghost" id="itemDel">Удалить из чека</button>`}
 function drawSheet(){ const el=$('sheet'); if(!el||!st.sheet) return; const sy=el.scrollTop;
- const t=st.sheet==='stock'?'Из наличия':st.sheet==='item'?'Позиция':'Своя позиция';
+ const t=st.sheet==='stock'?'Из наличия':st.sheet==='item'?'Позиция':st.sheet==='sale'?'Продажа №'+st.sn:'Своя позиция';
  el.innerHTML=`<div class="shtop"><div class="grab"></div><div class="shh"><b>${t}</b><button type="button" id="shClose">✕</button></div>${st.sheet==='stock'?`<input class="field" id="pq" placeholder="Модель, кожа, цвет" value="${esc(SK.pq||'')}" autocomplete="off">`:''}</div>`+
-  (st.sheet==='stock'?`<div id="psug"></div>`:st.sheet==='item'?itemSheet():builder(D.catalog));
+  (st.sheet==='stock'?`<div id="psug"></div>`:st.sheet==='item'?itemSheet():st.sheet==='sale'?`<div class="muted" style="margin:4px 2px 8px">Исправление обновит сообщение в Receipt, отмена зачеркнёт его. Касса пересчитается.</div><button type="button" class="btn" id="saleEdit">✏️ Исправить продажу</button><button type="button" class="btn ghost" id="saleCancel">❌ Отменить продажу</button>`:builder(D.catalog));
  if(st.sheet==='stock') pickList(); el.scrollTop=sy;
 }
 function builder(cat){
@@ -562,11 +567,11 @@ function saleSubmit(){
  if(String(sale.phone||'').replace(/\D/g,'').length<10) return toast('Проверьте телефон');
  if(!(sale.name||'').trim()) return toast('Укажите имя покупателя');
  if(cert && !(sale.to||'').trim()) return toast('Кому сертификат?');
- if(sale.get==='Доставка'){const d=sale.dl||{}; if(!d.m) return toast('Чем отправляем?'); if(!(d.city||'').trim()) return toast('Укажите город доставки'); if(!(d.street||'').trim()&&!(d.note||'').trim()) return toast('Укажите улицу или отделение')}
+ if(sale.get==='Доставка'&&!(sale.dl||{}).raw){const d=sale.dl||{}; if(!d.m) return toast('Чем отправляем?'); if(!(d.city||'').trim()) return toast('Укажите город доставки'); if(!(d.street||'').trim()&&!(d.note||'').trim()) return toast('Укажите улицу или отделение')}
  if(!sale.src) return toast('Как клиент узнал о нас?');
  const ch = 0;
  let note=(sale.note||'').trim(); if(sale.get==='Самовывоз позже') note=('Самовывоз. '+note).trim();
- submit({a:'sale', type:sale.type, items, pay, change:ch, ip:sale.ip||'', phone:sale.phone.trim(), name:sale.name.trim(), to:(sale.to||'').trim(), ch:sale.ch==='Другое'&&(sale.chx||'').trim()?'Другое: '+sale.chx.trim():sale.ch, src:sale.src==='Другое'&&(sale.srcx||'').trim()?sale.srcx.trim():(sale.src||''), addr:sale.get==='Доставка'?dlAddr():'', note});
+ submit({a:'sale', edit:st.editId||undefined, type:sale.type, items, pay, change:ch, ip:sale.ip||'', phone:sale.phone.trim(), name:sale.name.trim(), to:(sale.to||'').trim(), ch:sale.ch==='Другое'&&(sale.chx||'').trim()?'Другое: '+sale.chx.trim():sale.ch, src:sale.src==='Другое'&&(sale.srcx||'').trim()?sale.srcx.trim():(sale.src||''), addr:sale.get==='Доставка'?dlAddr():'', note});
 }
 function readSale(){readDl(); for(const k of ['phone','name','to','note','certv','given','chx','srcx']){const e=$(k); if(e) sale[k]=e.value}
  document.querySelectorAll('[data-pay]').forEach(e=>sale.pay[e.dataset.pay]=num(e.value));
@@ -623,6 +628,9 @@ document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]'); if(g){ if(!['open','stock'].includes(g.dataset.go)&&!C().o) return toast('Сначала откройте смену'); if(g.dataset.go==='mid') return submit({a:'mid'}); for(const k in cash) delete cash[k]; go(g.dataset.go); return }
  const dc=e.target.closest('[data-dc]'); if(dc){$('dcity').value=dc.dataset.dc; readDl(); $('dcsug').innerHTML=''; $('dstreet')&&$('dstreet').focus(); return}
  const ds=e.target.closest('[data-ds]'); if(ds){$('dstreet').value=ds.dataset.ds; readDl(); $('dssug').innerHTML=''; $('dhouse')&&$('dhouse').focus(); return}
+ const sr=e.target.closest('[data-sale]'); if(sr){const [id,n,x]=sr.dataset.sale.split('|'); if(x==='1') return toast('Продажа уже отменена'); st.sid=+id; st.sn=n; openSheet('sale'); return}
+ if(e.target.id==='saleEdit'){submit({a:'sale_editreq', id:st.sid}); return}
+ if(e.target.id==='saleCancel'){const go2=()=>submit({a:'sale_cancel', id:st.sid}); if(tg&&tg.showConfirm) tg.showConfirm('Отменить продажу №'+st.sn+'? Сообщение в Receipt будет зачёркнуто.',ok=>{if(ok) go2()}); else if(confirm('Отменить продажу №'+st.sn+'?')) go2(); return}
  const ri=e.target.closest('[data-item]'); if(ri){st.ik=+ri.dataset.item; openSheet('item'); return}
  const qb=e.target.closest('[data-iq]'); if(qb){const i=sale.items[st.ik]; if(i){i.q=Math.max(1,iq(i)+ +qb.dataset.iq)} drawSheet(); refreshSale(); return}
  const ds2=e.target.closest('[data-idsc]'); if(ds2){const i=sale.items[st.ik]; const v=ds2.dataset.idsc; if(i){ if(v==='own'){i.dp=0; i.dx=i.dx||0; i._own=1} else {i.dp=+v; i.dx=0; i._own=0} } drawSheet(); refreshSale(); if(v==='own') setTimeout(()=>{const x=$('idx'); x&&x.focus()},50); return}
@@ -670,6 +678,14 @@ document.addEventListener('input',e=>{
  if(st.screen==='sale'&&(e.target.dataset.pay!==undefined||e.target.id==='given'||e.target.id==='certv')){readSale(); clearTimeout(window._rt); window._rt=setTimeout(()=>{const a=document.activeElement, id=a&&(a.id||a.dataset.pay), y=window.scrollY; render(); window.scrollTo(0,y); const n=id&&($(id)||document.querySelector(`[data-pay="${CSS.escape(id)}"]`)); if(n){n.focus(); const l=n.value.length; try{n.setSelectionRange(l,l)}catch(_){}}},700)}
 });
 if(tg){tg.ready(); tg.expand(); try{tg.disableVerticalSwipes()}catch(_){} try{tg.setHeaderColor('#2a1a10')}catch(_){}}
+if(S.edit){const E=S.edit; st.city=S.me||st.city; st.screen='sale'; st.editId=E.id; st.editN=E.n;
+ Object.assign(sale,{type:E.type||'Продажа', ip:E.ip||'', to:E.to||'', phone:E.phone||'', name:E.name||'', note:E.note||''});
+ sale.items=(E.items||[]).map(([n,p,d,sh,k])=>({n,p,d:0,dx:d,dp:0,q:1,s:sh,k}));
+ sale.payOrder=[]; sale.pay={}; sale.payNote={}; for(const [m,v,nt] of (E.pay||[])){sale.payOrder.push(m); sale.pay[m]=v; if(nt) sale.payNote[m]=nt}
+ if((E.ch||'').startsWith('Другое: ')){sale.ch='Другое'; sale.chx=E.ch.slice(8)} else sale.ch=E.ch||'Оффлайн';
+ if(SOURCES.includes(E.src)) sale.src=E.src; else if(E.src){sale.src='Другое'; sale.srcx=E.src}
+ if(E.addr){sale.get='Доставка'; sale.dl={raw:E.addr, note:E.addr}} else if((sale.note||'').startsWith('Самовывоз. ')||sale.note==='Самовывоз.'){sale.get='Самовывоз позже'; sale.note=sale.note.replace(/^Самовывоз\.\s*/,'')}
+ if(tg) tg.BackButton.hide()}
 render();
 loadAvatars();
 }
