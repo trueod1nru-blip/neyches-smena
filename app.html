@@ -473,6 +473,14 @@ const payTotal = () => sale.payOrder.reduce((a,m)=>a+(sale.pay[m]||0),0);
 const SOURCES=['Сарафан: друзья, коллеги','Подписан в Instagram','Подписан в TikTok','Увидел рекламу','Барыс Арена','2GIS','Другое'];
 function pctRow(m,tot){const cur=tot?Math.round((sale.pay[m]||0)*100/tot):0;
  return `<div class="pcts"><small>Процент от суммы чека (${f(tot)}):</small>${[10,20,30,50,100].map(p=>`<button type="button" class="${cur===p?'on':''}" data-ppct="${esc(m)}|${p}">${p}%</button>`).join('')}<input class="pp" data-ppin="${esc(m)}" inputmode="numeric" placeholder="свой %" value="${cur&&![10,20,30,50,100].includes(cur)?cur:''}"></div>`}
+const NMs=()=>((D.payment_groups||{})['Без денег']||[]);
+function saleTot(){return sale.type==='Сертификат'?num(sale.certv):saleTotal()}
+// Если деньгами платят одним способом, он всегда закрывает остаток после «без денег».
+function autoBal(){const money=sale.payOrder.filter(m=>!NMs().includes(m)); if(money.length!==1) return;
+ const nm=sale.payOrder.filter(m=>NMs().includes(m)).reduce((a,m)=>a+(sale.pay[m]||0),0); sale.pay[money[0]]=Math.max(0,saleTot()-nm)}
+// При нескольких денежных способах «без денег» уменьшает последний из них.
+function rebal(changed){ const money=sale.payOrder.filter(m=>!NMs().includes(m)); if(money.length<2) return;
+ const t=NMs().includes(changed)?money[money.length-1]:money.find(m=>m!==changed); if(!t) return; const others=sale.payOrder.filter(m=>m!==t).reduce((a,m)=>a+(sale.pay[m]||0),0); sale.pay[t]=Math.max(0,saleTot()-others)}
 function receipt(){
  const tot=saleTotal(), now=new Date();
  return `<div class="rcpt"><div class="rt">NEYCHES</div><div class="rm">${esc(st.city||'')} · ${now.toLocaleDateString('ru-RU')} ${now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>
@@ -495,7 +503,7 @@ function saleScr(){
    <button type="button" class="addbtn stock" data-sheet="stock"><span>📦</span>Из наличия<small>Поиск по остаткам ${esc(CITY_IN[st.city]||st.city||'')}</small></button>
    <button type="button" class="addbtn custom" data-sheet="custom"><span>✏️</span>Своя позиция<small>${sale.type==='Заказ (пошив)'?'Пошив, кожа, подошва, размер':'Вручную: услуга, доплата, другое'}</small></button></div><div class="rcpt-inline">${receipt()}</div>`;
  }
- const tot = cert?num(sale.certv):saleTotal(), left = tot-payTotal();
+ autoBal(); const tot = cert?num(sale.certv):saleTotal(), left = tot-payTotal();
  h += `<h2>Оплата</h2><div class="card">${Object.entries(D.payment_groups||{}).map(([g,l])=>`<div class="paygrp">${esc(g)}</div>${chips('paym',l,sale.payOrder,true)}`).join('')}
   ${sale.payOrder.map(m=>`<div class="pay"><span>${esc(m)}</span><input class="money" inputmode="numeric" data-pay="${esc(m)}" value="${fmtIn(sale.pay[m])}" placeholder="0"><button class="x" data-unpay="${esc(m)}">✕</button>${((D.payment_groups||{})['Без денег']||[]).includes(m)?pctRow(m,tot):''}${NOTE_PAY[m]?`<input class="pn" data-paynote="${esc(m)}" placeholder="${NOTE_PAY[m]}" value="${esc((sale.payNote||{})[m]||'')}">`:''}</div>`).join('')}
   <div style="margin-top:10px" class="${left?'bad':'ok'}">${tot?(left>0?'Осталось оплатить: '+f(left):left<0?'Оплачено больше на '+f(-left):'Оплачено полностью ✓'):''}</div>
@@ -672,7 +680,7 @@ document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]'); if(g){ if(!['open','stock'].includes(g.dataset.go)&&!C().o) return toast('Сначала откройте смену'); if(g.dataset.go==='mid') return submit({a:'mid'}); for(const k in cash) delete cash[k]; go(g.dataset.go); return }
  const dc=e.target.closest('[data-dc]'); if(dc){$('dcity').value=dc.dataset.dc; readDl(); $('dcsug').innerHTML=''; $('dstreet')&&$('dstreet').focus(); return}
  const ds=e.target.closest('[data-ds]'); if(ds){$('dstreet').value=ds.dataset.ds; readDl(); $('dssug').innerHTML=''; $('dhouse')&&$('dhouse').focus(); return}
- const pp=e.target.closest('[data-ppct]'); if(pp){readSale(); const [m,pc]=pp.dataset.ppct.split('|'); const tot=sale.type==='Сертификат'?num(sale.certv):saleTotal(); sale.pay[m]=Math.round(tot*(+pc)/100); const y=window.scrollY; render(); window.scrollTo(0,y); return}
+ const pp=e.target.closest('[data-ppct]'); if(pp){readSale(); const [m,pc]=pp.dataset.ppct.split('|'); const tot=sale.type==='Сертификат'?num(sale.certv):saleTotal(); sale.pay[m]=Math.round(tot*(+pc)/100); rebal(m); const y=window.scrollY; render(); window.scrollTo(0,y); return}
  const sr=e.target.closest('[data-sale]'); if(sr){const [id,n,x]=sr.dataset.sale.split('|'); if(x==='1') return toast('Продажа уже отменена'); st.sid=+id; st.sn=n; openSheet('sale'); return}
  if(e.target.id==='saleEdit'){submit({a:'sale_editreq', id:st.sid}); return}
  if(e.target.id==='saleCancel'){const go2=()=>submit({a:'sale_cancel', id:st.sid}); if(tg&&tg.showConfirm) tg.showConfirm('Отменить продажу №'+st.sn+'? Сообщение в Receipt будет зачёркнуто.',ok=>{if(ok) go2()}); else if(confirm('Отменить продажу №'+st.sn+'?')) go2(); return}
@@ -699,7 +707,7 @@ document.addEventListener('click',e=>{
  if(e.target.id==='coinsBtn'){st.coins=!st.coins; if(st.screen==='sale')readSale(); render(); return}
  if(e.target.id==='addItem'){readSale(); addItem(); return}
  const del=e.target.closest('[data-del]'); if(del){readSale(); sale.items.splice(+del.dataset.del,1); render(); return}
- const up=e.target.closest('[data-unpay]'); if(up){readSale(); const m=up.dataset.unpay; sale.payOrder=sale.payOrder.filter(x=>x!==m); delete sale.pay[m]; render(); return}
+ const up=e.target.closest('[data-unpay]'); if(up){readSale(); const m=up.dataset.unpay; const wasNM=NMs().includes(m); sale.payOrder=sale.payOrder.filter(x=>x!==m); delete sale.pay[m]; if(wasNM){const money=sale.payOrder.filter(x=>!NMs().includes(x)); if(money.length>1){const t=money[money.length-1], o=sale.payOrder.filter(x=>x!==t).reduce((a,x)=>a+(sale.pay[x]||0),0); sale.pay[t]=Math.max(0,saleTot()-o)}} const y=window.scrollY; render(); window.scrollTo(0,y); return}
  const ch=e.target.closest('[data-chip]'); if(!ch) return;
  const k=ch.dataset.chip, v=ch.dataset.v;
  if(st.screen==='sale') readSale();
@@ -719,7 +727,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-cash]'))e.preventDefault()},{passive:false});
 document.addEventListener('input',e=>{
- if(e.target.dataset&&e.target.dataset.ppin!==undefined){const m=e.target.dataset.ppin, pc=Math.min(100,num(e.target.value)); const tot=sale.type==='Сертификат'?num(sale.certv):saleTotal(); const inp=document.querySelector(`[data-pay="${CSS.escape(m)}"]`); if(inp){inp.value=fmtIn(Math.round(tot*pc/100))} sale.pay[m]=Math.round(tot*pc/100); clearTimeout(window._pp); window._pp=setTimeout(()=>{const y=window.scrollY; readSale(); render(); window.scrollTo(0,y); const n=document.querySelector(`[data-ppin="${CSS.escape(m)}"]`); if(n){n.focus(); const l=n.value.length; try{n.setSelectionRange(l,l)}catch(_){}}},900); return}
+ if(e.target.dataset&&e.target.dataset.ppin!==undefined){const m=e.target.dataset.ppin, pc=Math.min(100,num(e.target.value)); const tot=sale.type==='Сертификат'?num(sale.certv):saleTotal(); const inp=document.querySelector(`[data-pay="${CSS.escape(m)}"]`); if(inp){inp.value=fmtIn(Math.round(tot*pc/100))} sale.pay[m]=Math.round(tot*pc/100); clearTimeout(window._pp); window._pp=setTimeout(()=>{const y=window.scrollY; readSale(); rebal(m); render(); window.scrollTo(0,y); const n=document.querySelector(`[data-ppin="${CSS.escape(m)}"]`); if(n){n.focus(); const l=n.value.length; try{n.setSelectionRange(l,l)}catch(_){}}},900); return}
  if(e.target.id==='pcx'&&st.pc){st.pc.dx=num(e.target.value); const P=st.pend, p=SK.data.p[P.ix], base=p.p*st.pc.q, d=Math.min(st.pc.dx,base); const t=$('pctot'); if(t) t.innerHTML=(d?`<s style="color:var(--mut);font-weight:400">${f(base)}</s> `:'')+f(base-d); return}
  if(e.target.id==='idx'){const i=sale.items[st.ik]; if(i){i.dx=num(e.target.value); i.dp=0} const st2=$('sheet').querySelector('.stat b'); if(st2&&i) st2.textContent=f(iT(i)); refreshSale(); return}
  if(e.target.id==='dcity'){citySug(); return}
@@ -728,7 +736,7 @@ document.addEventListener('input',e=>{
  if(e.target.id==='name'||e.target.id==='phone'){clearTimeout(window._cq); window._cq=setTimeout(clientSug,120)}
  if(e.target.id==='sq'){SK.q=e.target.value; clearTimeout(window._sq); window._sq=setTimeout(drawStock,200); return}
  if(e.target.id&&e.target.id.startsWith('ci')){cash[+e.target.id.slice(2)]=Math.max(0,num(e.target.value)); cashUpdate(); return}
- if(st.screen==='sale'&&(e.target.dataset.pay!==undefined||e.target.id==='given'||e.target.id==='certv')){readSale(); clearTimeout(window._rt); window._rt=setTimeout(()=>{const a=document.activeElement, id=a&&(a.id||a.dataset.pay), y=window.scrollY; render(); window.scrollTo(0,y); const n=id&&($(id)||document.querySelector(`[data-pay="${CSS.escape(id)}"]`)); if(n){n.focus(); const l=n.value.length; try{n.setSelectionRange(l,l)}catch(_){}}},700)}
+ if(st.screen==='sale'&&(e.target.dataset.pay!==undefined||e.target.id==='given'||e.target.id==='certv')){readSale(); const pm=e.target.dataset.pay; clearTimeout(window._rt); window._rt=setTimeout(()=>{ if(pm){readSale(); rebal(pm)} const a=document.activeElement, id=a&&(a.id||a.dataset.pay), y=window.scrollY; render(); window.scrollTo(0,y); const n=id&&($(id)||document.querySelector(`[data-pay="${CSS.escape(id)}"]`)); if(n){n.focus(); const l=n.value.length; try{n.setSelectionRange(l,l)}catch(_){}}},700)}
 });
 if(tg){tg.ready(); tg.expand(); try{tg.disableVerticalSwipes()}catch(_){} try{tg.setHeaderColor('#2a1a10')}catch(_){}}
 if(S.edit){const E=S.edit; st.city=S.me||st.city; st.screen='sale'; st.editId=E.id; st.editN=E.n;
