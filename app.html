@@ -151,6 +151,8 @@ details.dd[open] .sub{animation:drop .4s var(--ease)}
 #sheet{position:fixed;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;z-index:51;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border-radius:28px 28px 0 0;padding:8px 16px 48px;transform:translateY(105%);transition:transform .55s var(--ease);box-shadow:0 -12px 40px -12px rgba(0,0,0,.4);overscroll-behavior:contain}
 body.sh #sheet{transform:none}body.sh #sheetBg{opacity:1;pointer-events:auto}body.sh{overflow:hidden}
 body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),visibility 0s .55s}
+.shtop{position:sticky;top:-8px;z-index:3;margin:-8px -16px 0;padding:8px 16px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-bottom:1px solid var(--line)}
+.shtop .field{margin-top:6px}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--mut);opacity:.35;margin:4px auto 12px}
 .shh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.shh b{font-size:21px;letter-spacing:-.01em}
 .shh button{border:0;background:var(--glass);border-radius:50%;width:32px;height:32px;font-size:15px;color:var(--mut)}
@@ -189,7 +191,7 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
  .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
  .tile.img.big{grid-column:1/-1}
  .cities .ctile{height:130px}
- #sheet{left:50%;right:auto;width:600px;margin-left:-300px;bottom:24px;border-radius:28px;max-height:80vh}
+ #sheet{left:50%;right:auto;width:760px;margin-left:-380px;top:12px;bottom:12px;border-radius:28px;max-height:none}
  body.sh #sheet{transform:none}
  #sheet{transform:translateY(calc(100% + 40px))}
 }
@@ -487,8 +489,8 @@ function openSheet(kind){readSale(); st.sheet=kind; if(kind==='stock'){SK.pq=''}
 function closeSheet(silent){ if(!st.sheet) return; readSale(); st.sheet=null; document.body.classList.remove('sh'); if(!silent){ if(st.screen==='sale') setMain('Провести продажу', saleSubmit) } setTimeout(()=>{ if(!st.sheet) $('sheet').innerHTML='' },550)}
 function drawSheet(){ const el=$('sheet'); if(!el||!st.sheet) return; const sy=el.scrollTop;
  const t=st.sheet==='stock'?'Из наличия':'Своя позиция';
- el.innerHTML=`<div class="grab"></div><div class="shh"><b>${t}</b><button type="button" id="shClose">✕</button></div>`+
-  (st.sheet==='stock'?`<input class="field" id="pq" placeholder="Модель, кожа, цвет" value="${esc(SK.pq||'')}" autocomplete="off"><div id="psug"></div>`:builder(D.catalog));
+ el.innerHTML=`<div class="shtop"><div class="grab"></div><div class="shh"><b>${t}</b><button type="button" id="shClose">✕</button></div>${st.sheet==='stock'?`<input class="field" id="pq" placeholder="Модель, кожа, цвет" value="${esc(SK.pq||'')}" autocomplete="off">`:''}</div>`+
+  (st.sheet==='stock'?`<div id="psug"></div>`:builder(D.catalog));
  if(st.sheet==='stock') pickList(); el.scrollTop=sy;
 }
 function builder(cat){
@@ -634,7 +636,7 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-cash]'))e
 document.addEventListener('input',e=>{
  if(e.target.id==='dcity'){citySug(); return}
  if(e.target.id==='dstreet'){clearTimeout(window._ds); window._ds=setTimeout(streetSug,350); return}
- if(e.target.id==='pq'){SK.pq=e.target.value; clearTimeout(window._pq); window._pq=setTimeout(pickList,150); return}
+ if(e.target.id==='pq'){SK.pq=e.target.value; clearTimeout(window._pq); window._pq=setTimeout(()=>{pickList(); const sh=$('sheet'); if(sh) sh.scrollTop=0},150); return}
  if(e.target.id==='name'||e.target.id==='phone'){clearTimeout(window._cq); window._cq=setTimeout(clientSug,120)}
  if(e.target.id==='sq'){SK.q=e.target.value; clearTimeout(window._sq); window._sq=setTimeout(drawStock,200); return}
  if(e.target.id&&e.target.id.startsWith('ci')){cash[+e.target.id.slice(2)]=Math.max(0,num(e.target.value)); cashUpdate(); return}
