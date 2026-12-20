@@ -295,11 +295,12 @@ function pickList(){
  const el=$('psug'); if(!el) return;
  if(SK.err){el.innerHTML=`<div class="muted" style="margin-top:8px">${esc(SK.err)}</div>`; return}
  if(!SK.data){el.innerHTML='<div class="muted" style="margin-top:8px">Загружаю остатки…</div>'; return}
- const ci=SK.data.c.indexOf(st.city), words=(SK.pq||'').toLowerCase().split(/\s+/).filter(Boolean);
- if(!words.length){el.innerHTML='<div class="muted" style="margin-top:8px">Начните вводить модель, кожу или цвет</div>'; return}
- const list=SK.data.p.map((p,ix)=>[p,ix]).filter(([p])=>{const t=(p.n+' '+p.f).toLowerCase(); return words.every(w=>t.includes(w))&&Object.values(p.z).some(v=>(v[ci]||0)>0)}).slice(0,12);
+ const ci=SK.data.c.indexOf(st.city), {words,sizes}=splitQ(SK.pq);
+ const okZ=(p,z)=>(p.z[z][ci]||0)>0&&(!sizes.length||sizes.includes(z));
+ if(!words.length&&!sizes.length){el.innerHTML='<div class="muted" style="margin-top:8px">Начните вводить модель, кожу или цвет</div>'; return}
+ const list=SK.data.p.map((p,ix)=>[p,ix]).filter(([p])=>{const t=(p.n+' '+p.f).toLowerCase(); return words.every(w=>t.includes(w))&&Object.keys(p.z).some(z=>okZ(p,z))}).slice(0,30);
  el.innerHTML=list.length?list.map(([p,ix])=>`<div class="pk"><div class="pkh">${p.i?`<img src="${esc(p.i)}" loading="lazy" onerror="this.remove()">`:''}<div><b>${esc(p.n)}</b><div class="muted">${p.p?f(p.p):'цена не указана'}</div></div></div>
-  <div class="chips">${Object.keys(p.z).filter(z=>(p.z[z][ci]||0)>0).sort(szSort).map(z=>`<button type="button" class="chip" data-pick="${ix}|${esc(z)}">${esc(z||'Добавить')}${(p.z[z][ci]||0)>1?' · '+p.z[z][ci]+' шт':''}</button>`).join('')}</div></div>`).join(''):`<div class="muted" style="margin-top:8px">В ${esc(CITY_IN[st.city]||st.city)} ничего не нашлось. Если товара нет в МойСкладе, добавьте его вручную.</div>`;
+  <div class="chips">${Object.keys(p.z).filter(z=>okZ(p,z)).sort(szSort).map(z=>`<button type="button" class="chip" data-pick="${ix}|${esc(z)}">${esc(z||'Добавить')}${(p.z[z][ci]||0)>1?' · '+p.z[z][ci]+' шт':''}</button>`).join('')}</div></div>`).join(''):`<div class="muted" style="margin-top:8px">В ${esc(CITY_IN[st.city]||st.city)} ничего не нашлось. Если товара нет в МойСкладе, добавьте его вручную.</div>`;
 }
 function pickItem(ix,z){const p=SK.data.p[ix]; if(!p) return; if(!p.p) return toast('В МойСкладе нет цены, добавьте вручную');
  const k0=kindOf(p), k=k0==='shoe'&&sale.type==='Заказ (пошив)'?'order':k0;
@@ -325,17 +326,18 @@ async function loadStock(){
  }catch(e){SK.err=e.message||'Не удалось загрузить остатки'}
  SK.loading=false; if(st.screen==='sale') pickList(); if(st.screen==='stock'){const y=window.scrollY; render(); window.scrollTo(0,y)}
 }
+function splitQ(q){const w=(q||'').toLowerCase().split(/\s+/).filter(Boolean); const sz=w.filter(x=>/^\d{2}([.,]5)?$/.test(x)&&+x.replace(',','.')>=34&&+x.replace(',','.')<=50).map(x=>x.replace(',','.')); return {words:w.filter(x=>!sz.includes(x.replace(',','.'))), sizes:sz}}
 function szSort(a,b){const x=parseFloat(a),y=parseFloat(b); return (isNaN(x)?999:x)-(isNaN(y)?999:y)||a.localeCompare(b)}
 function stockList(){
  if(SK.err) return `<div class="card muted" style="margin-top:10px">${esc(SK.err)}</div>`;
  if(!SK.data) return `<div class="card muted" style="margin-top:10px">Загружаю остатки…</div>`;
- const C3=SK.data.c, words=SK.q.toLowerCase().split(/\s+/).filter(Boolean);
+ const C3=SK.data.c, {words,sizes}=splitQ(SK.q); const wantSz=[...sizes,...(SK.size?[SK.size]:[])];
  let list=SK.data.p.filter(p=>{const t=(p.n+' '+p.f).toLowerCase(); return words.every(w=>t.includes(w))});
- if(SK.size) list=list.filter(p=>(p.z[SK.size]||[]).some(q=>q>0));
+ if(wantSz.length) list=list.filter(p=>wantSz.some(z=>(p.z[z]||[]).some(q=>q>0)));
  const tm=new Date(SK.data.t*1000), info=`<div class="sinfo"><span class="muted">Найдено: ${list.length} · обновлено ${tm.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})} ${tm.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span></div>`;
  if(!list.length) return info+`<div class="card muted">Ничего не нашлось</div>`;
  const ci=C3.indexOf(st.city);
- const zsOf=p=>Object.keys(p.z).filter(z=>!SK.size||z===SK.size).sort(szSort);
+ const zsOf=p=>Object.keys(p.z).filter(z=>!wantSz.length||wantSz.includes(z)).sort(szSort);
  const mine=ci<0?list:list.filter(p=>zsOf(p).some(z=>(p.z[z][ci]||0)>0));
  const other=ci<0?[]:list.filter(p=>!mine.includes(p));
  const card=p=>{
