@@ -129,6 +129,8 @@ const st = {screen:'home', city: S.me || Object.keys(D.cities)[0]};
 const _scr = new URLSearchParams(location.search).get('screen'); if (['open','sale','mid','exp','close'].includes(_scr)) st.screen = _scr;
 const f = n => Math.round(n||0).toLocaleString('ru-RU').replace(/\s/g,' ') + ' ₸';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtIn = v => { const d=String(v??'').replace(/\D/g,''); return d.replace(/\B(?=(\d{3})+(?!\d))/g,' '); };
+document.addEventListener('input',e=>{const t=e.target; if(!t.classList||!t.classList.contains('money')) return; const ft=fmtIn(t.value); if(ft!==t.value){t.value=ft; try{t.setSelectionRange(ft.length,ft.length)}catch(_){}}},true);
 const num = v => parseInt(String(v||'').replace(/\D/g,'')) || 0;
 const $ = id => document.getElementById(id);
 const CIMG = {'Караганда':'karaganda','Астана':'astana','Алматы':'almaty'};
@@ -222,7 +224,7 @@ function saleScr(){
  let h = hero('Новая продажа', esc(st.city)) + `<h2>Операция</h2>${chips('type',['Продажа','Заказ (пошив)','Сертификат'],sale.type)}`;
  if(cert){
   h += `<h2>Сертификат</h2><div class="card">${chips('certk',['Бумажный','Электронный'],sale.certk||'Бумажный')}
-   <input class="field" id="certv" inputmode="numeric" placeholder="Номинал, ₸" value="${sale.certv||''}"></div>`;
+   <input class="field money" id="certv" inputmode="numeric" placeholder="Номинал, ₸" value="${sale.certv||''}"></div>`;
  } else {
   h += `<h2>Товары</h2><div class="card">${sale.items.length?sale.items.map((i,k)=>`<div class="item"><div><b>${esc(i.n)}</b><div class="muted">${f(i.p-i.d)}${i.d?' · скидка '+f(i.d):''}</div></div><button class="x" data-del="${k}">✕</button></div>`).join(''):'<div class="muted">Пока пусто</div>'}</div>`;
   h += builder(cat);
@@ -230,9 +232,9 @@ function saleScr(){
  const tot = cert?num(sale.certv):saleTotal(), left = tot-payTotal();
  h += `<h2>Итого</h2><div class="card"><div class="big">${f(tot)}</div></div>
   <h2>Оплата</h2><div class="card">${Object.entries(D.payment_groups||{}).map(([g,l])=>`<div class="paygrp">${esc(g)}</div>${chips('paym',l,sale.payOrder,true)}`).join('')}
-  ${sale.payOrder.map(m=>`<div class="pay"><span>${esc(m)}</span><input inputmode="numeric" data-pay="${esc(m)}" value="${sale.pay[m]||''}" placeholder="0"><button class="x" data-unpay="${esc(m)}">✕</button>${NOTE_PAY[m]?`<input class="pn" data-paynote="${esc(m)}" placeholder="${NOTE_PAY[m]}" value="${esc((sale.payNote||{})[m]||'')}">`:''}</div>`).join('')}
+  ${sale.payOrder.map(m=>`<div class="pay"><span>${esc(m)}</span><input class="money" inputmode="numeric" data-pay="${esc(m)}" value="${fmtIn(sale.pay[m])}" placeholder="0"><button class="x" data-unpay="${esc(m)}">✕</button>${NOTE_PAY[m]?`<input class="pn" data-paynote="${esc(m)}" placeholder="${NOTE_PAY[m]}" value="${esc((sale.payNote||{})[m]||'')}">`:''}</div>`).join('')}
   <div style="margin-top:10px" class="${left?'bad':'ok'}">${tot?(left>0?'Осталось оплатить: '+f(left):left<0?'Оплачено больше на '+f(-left):'Оплачено полностью ✓'):''}</div>
-  ${sale.payOrder.includes('Наличные')?`<input class="field" id="given" inputmode="numeric" placeholder="Клиент дал наличными (для сдачи)" value="${sale.given||''}"><div class="muted" style="margin-top:6px">${sale.given&&num(sale.given)>(sale.pay['Наличные']||0)?'Сдача из кассы: <b>'+f(num(sale.given)-(sale.pay['Наличные']||0))+'</b>':''}</div>`:''}</div>`;
+  ${sale.payOrder.includes('Наличные')?`<input class="field money" id="given" inputmode="numeric" placeholder="Клиент дал наличными (для сдачи)" value="${sale.given||''}"><div class="muted" style="margin-top:6px">${sale.given&&num(sale.given)>(sale.pay['Наличные']||0)?'Сдача из кассы: <b>'+f(num(sale.given)-(sale.pay['Наличные']||0))+'</b>':''}</div>`:''}</div>`;
  if((D.cities[st.city].ip||[]).length) h += `<h2>ИП</h2>${chips('ip',D.cities[st.city].ip,sale.ip)}`;
  h += `<h2>Покупатель</h2><input class="field" id="phone" type="tel" inputmode="tel" placeholder="Телефон, 8707…" value="${esc(sale.phone||'')}">
   <input class="field" id="name" placeholder="Имя и фамилия" value="${esc(sale.name||'')}">
@@ -255,9 +257,9 @@ function builder(cat){
   <h2>Подошва</h2>${chips('sole',[...cat.soles,'Другая'],b.sole)}${b.sole==='Другая'?`<input class="field" id="soleX" placeholder="Какая подошва" value="${esc(b.soleX||'')}">`:''}
   <h2>Размер</h2><div class="grid">${cat.sizes.map(z=>`<button type="button" class="chip${b.size===z?' on':''}" data-chip="size" data-v="${z}">${z}</button>`).join('')}</div>`;
  }
- if(b.model) h+=`<h2>Цена по прайсу</h2><input class="field" id="price" inputmode="numeric" placeholder="Цена без скидки, ₸" value="${b.price||''}">
+ if(b.model) h+=`<h2>Цена по прайсу</h2><input class="field money" id="price" inputmode="numeric" placeholder="Цена без скидки, ₸" value="${b.price||''}">
   <h2>Скидка</h2>${chips('disc',['Без скидки','−10%','−20%','Своя сумма'],b.disc||'Без скидки')}
-  ${b.disc==='Своя сумма'?`<input class="field" id="discX" inputmode="numeric" placeholder="Скидка, ₸" value="${b.discX||''}">`:''}
+  ${b.disc==='Своя сумма'?`<input class="field money" id="discX" inputmode="numeric" placeholder="Скидка, ₸" value="${b.discX||''}">`:''}
   <button type="button" class="btn" id="addItem">Добавить в чек</button>`;
  return h+'</div>';
 }
@@ -319,7 +321,7 @@ function expScr(){st.ek=st.ek||'Расход из кассы';
   else {w=st.eto==='Другое'?($('eo')||{}).value.trim():st.eto; if(!w) return toast('Кому или куда?')}
   submit({a:'exp', kind:st.ek==='Расход из кассы'?'expense':'cash_out', amount:v, what:w})});
  return hero('Расход / инкассация', esc(st.city)) + `<h2>Что записать</h2>${chips('ek',['Расход из кассы','Инкассация / перевод'],st.ek)}
-  <h2>Сумма</h2><input class="field" id="ev" inputmode="numeric" placeholder="Сумма, ₸">
+  <h2>Сумма</h2><input id="ev" class="field money" inputmode="numeric" placeholder="Сумма, ₸">
   ${st.ek==='Расход из кассы'?`<h2>На что:</h2><input class="field" id="ew" placeholder="Например: влажные салфетки"><p class="muted">После записи бот попросит фото чека.</p>`
   :`<h2>Кому или куда</h2>${chips('eto',[...D.cash_out_to,'Другое'],st.eto)}${st.eto==='Другое'?'<input class="field" id="eo" placeholder="Кому">':''}`}`}
 
