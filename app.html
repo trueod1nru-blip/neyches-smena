@@ -111,7 +111,7 @@ function hero(title, sub){return `<div class="hero"><img class="logo" src="logo.
 
 function home(){
  const c=C(); setMain(null);
- let h = hero(c.o?'Смена открыта':'Смена закрыта', esc(st.city)) + `<h2>Шоурум</h2><div class="cities">${Object.keys(D.cities).map(n=>`<button type="button" class="ctile${n===st.city?' on':''}" data-chip="city" data-v="${esc(n)}" style="background-image:url(cities/${CIMG[n]||'karaganda'}.jpg)"><span>${esc(n)}</span></button>`).join('')}</div>`;
+ let h = hero(c.o?'Смена открыта':'Смена закрыта', esc(st.city)) + `<h2>Шоурум</h2><div class="cities">${["Астана","Караганда","Алматы"].filter(n=>D.cities[n]).concat(Object.keys(D.cities).filter(n=>!["Астана","Караганда","Алматы"].includes(n))).map(n=>`<button type="button" class="ctile${n===st.city?' on':''}" data-chip="city" data-v="${esc(n)}" style="background-image:url(cities/${CIMG[n]||'karaganda'}.jpg)"><span>${esc(n)}</span></button>`).join('')}</div>`;
  if(!c.o) return h + `<h2>Начать день</h2><div class="tiles"><button class="tile wide main" data-go="open"><span>🟢</span><b>Открыть смену</b></button></div>`;
  h += `<h2>Сегодня</h2><div class="card">
   <div class="stat"><span>На смене</span><b>${esc((c.st||[]).join(', '))}</b></div>
