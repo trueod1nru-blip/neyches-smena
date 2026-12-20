@@ -253,6 +253,10 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 .rpi.done{opacity:.5;cursor:default}
 .rmi{display:grid;grid-template-columns:1fr 110px auto auto;gap:6px;align-items:center;margin-bottom:6px}.rmi .field{margin:0}
 .rhow{margin:4px 0 10px}.rhow ol.border{font-size:13.5px}
+.srow .sv{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
+.srow .sv small{font-size:11.5px;color:var(--mut);line-height:1.3}.srow .sv .sfee{opacity:.75}.srow .sv .sbar{color:#9a82e8}
+.minfo{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.minfo .stat{font-size:13.5px;color:var(--mut)}.minfo .stat b{font-weight:600}
+.minfo .mnote{font-size:11.5px;font-style:italic;color:var(--mut);opacity:.75;margin-top:6px;line-height:1.35}
 </style></head><body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
@@ -443,7 +447,7 @@ function home(){
  h += `<h2>Сегодня</h2><div class="card">
   <div class="stat"><span>На смене</span><span class="avs">${(c.st||[]).map(n=>`<i${avStyle(n)}>${esc(initials(n))}</i>`).join('')}<b style="margin-left:6px">${esc((c.st||[]).map(n=>n.split(' ')[0]).join(', '))}</b></span></div>
   ${salesDD(c)}${revDD(c)}${c.rn?`<div class="stat"><span>↩️ Возвраты: ${c.rn}</span><b class="fr">−${f(c.rt)}</b></div>`:''}</div>
-  ${(c.sl||[]).length?`<h2>Продажи за смену</h2><div class="card slist">${c.sl.slice().reverse().map(([id,n,t,sum,x])=>`<div class="srow${x?' x':''}" data-sale="${id}|${n}|${x}"><span class="sn">№${n}</span><span class="st">${esc(t)}${x?' · отменена':''}</span><b>${f(sum)}</b></div>`).join('')}</div>`:''}
+  ${(c.sl||[]).length?`<h2>Продажи за смену</h2><div class="card slist">${c.sl.slice().reverse().map(r=>saleRow(r)).join('')}</div>`:''}
   <h2>Действия</h2><div class="tiles">
   <button class="tile wide img big" data-go="sale" style="background-image:url(tiles/sale.jpg);background-position:50% 30%"><span>🧾</span><b>Новая продажа</b></button>
   <button class="tile img sm" data-go="mid" style="background-image:url(tiles/mid.jpg);background-position:55% 40%"><span>📊</span><b>Промежуточный отчёт</b></button>
@@ -756,7 +760,19 @@ function salesDD(c){const k=c.k||{}; const rows=Object.keys(KL).filter(x=>k[x]).
 function revDD(c){const t=c.t||{}, G=D.payment_groups||{}, NM=G['Без денег']||[], sum=Object.entries(t).filter(([m])=>!NM.includes(m)).reduce((a,[,b])=>a+b,0);
  const known=Object.values(G).flat(); const blocks=Object.entries(G).map(([g,l])=>{const r=l.filter(m=>t[m]); const st=r.reduce((a,m)=>a+t[m],0); return r.length?`<h3>${esc(g)} · ${f(st)}</h3>${r.map(m=>`<div class="stat"><span>${esc(m)}</span><b>${f(t[m])}</b></div>`).join('')}`:''}).join('');
  const rest=Object.keys(t).filter(m=>!known.includes(m)); 
- return `<details class="dd"><summary><span>Выручка</span><b>${f(sum)}</b></summary><div class="sub">${blocks+(rest.length?`<h3>Прочее</h3>${rest.map(m=>`<div class="stat"><span>${esc(m)}</span><b>${f(t[m])}</b></div>`).join('')}`:'')||'<div class="muted">Пока пусто</div>'}</div></details>`}
+ return `<details class="dd"><summary><span>Выручка</span><b>${f(sum)}</b></summary><div class="sub">${blocks+(rest.length?`<h3>Прочее</h3>${rest.map(m=>`<div class="stat"><span>${esc(m)}</span><b>${f(t[m])}</b></div>`).join('')}`:'')||'<div class="muted">Пока пусто</div>'}${moneyInfo(c)}</div></details>`}
+const pct=(a,b)=>b?Math.round(a*1000/b)/10:0;
+const pctS=v=>String(v).replace('.',',')+'%';
+function saleRow([id,n,t,sum,x,full,disc,money,fee,barter]){
+ if(full===undefined) return `<div class="srow${x?' x':''}" data-sale="${id}|${n}|${x}"><span class="sn">№${n}</span><span class="st">${esc(t)}${x?' · отменена':''}</span><b>${f(sum)}</b></div>`;
+ return `<div class="srow${x?' x':''}" data-sale="${id}|${n}|${x}"><span class="sn">№${n}</span><span class="st">${esc(t)}${x?' · отменена':''}</span><span class="sv">${disc?`<small class="sfull">${f(full)} · скидка ${pctS(pct(disc,full))}</small>`:''}<b>${f(money)}</b>${barter?`<small class="sbar">+ бартер ${f(barter)}</small>`:''}${fee?`<small class="sfee">≈ ${f(money-fee)} без комиссии</small>`:''}</span></div>`}
+function moneyInfo(c){const m=c.mt; if(!m||!m.full) return '';
+ return `<div class="minfo"><div class="stat"><span>Полная сумма без скидок</span><b>${f(m.full)}</b></div>
+  <div class="stat"><span>Скидки</span><b>${f(m.disc)} · ${pctS(pct(m.disc,m.full))}</b></div>
+  ${m.barter?`<div class="stat"><span>Бартер</span><b>${f(m.barter)}</b></div>`:''}
+  <div class="stat"><span>Банковские комиссии ≈</span><b>${f(m.fee)} · ${pctS(pct(m.fee,m.money))}</b></div>
+  <div class="stat"><span>≈ Останется после комиссий</span><b>${f(m.money-m.fee)}</b></div>
+  <div class="mnote">Комиссии примерные, только для обзора: банки могут поменять тарифы в любой момент.</div></div>`}
 function daySummary(c){return `<h2>За смену</h2><div class="card">${salesDD(c)}${revDD(c)}</div>`}
 
 // --- расход ---
