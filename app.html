@@ -79,6 +79,18 @@ const DEN = [20000,10000,5000,2000,1000,500], COINS = [200,100,50,20,10,5,2,1];
 let S = {cities:{}, me:null};
 try { const raw = new URLSearchParams(location.search).get('s'); if (raw) S = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g,'+').replace(/_/g,'/'))))); } catch(e) {}
 Object.assign(D, {cities: S.cfg || {}, cash_out_to: S.out_to || [], av: S.av || {}});
+async function loadAvatars(){
+ if(!S.ak||!S.af||!crypto.subtle) return;
+ try{
+  const raw=Uint8Array.from(atob(S.ak.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-S.ak.length%4)%4)),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  await Promise.all(Object.entries(S.af).map(async([n,f])=>{try{
+   const b=new Uint8Array(await (await fetch(f)).arrayBuffer());
+   const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
+   D.av[n]=URL.createObjectURL(new Blob([d],{type:'image/jpeg'}));}catch(_){}}));
+  const y=window.scrollY; if(st.screen==='sale') readSale(); render(); window.scrollTo(0,y);
+ }catch(_){}
+}
 const avStyle = n => D.av[n] ? ` style="background-image:url(${D.av[n]})"` : '';
 const initials = n => D.av[n] ? '' : n.split(' ').map(x=>x[0]).join('').slice(0,2);
 const st = {screen:'home', city: S.me || Object.keys(D.cities)[0]};
@@ -310,6 +322,7 @@ document.addEventListener('input',e=>{
 });
 if(tg){tg.ready(); tg.expand(); try{tg.disableVerticalSwipes()}catch(_){} try{tg.setHeaderColor('#2a1a10')}catch(_){}}
 render();
+loadAvatars();
 }
 </script>
 </body></html>
