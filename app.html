@@ -126,6 +126,11 @@ textarea.field{height:76px;padding:12px 14px;resize:none}
 .crow input{width:100%;height:42px;font-size:19px;text-align:center;border:0;border-radius:10px;background:var(--bg);font-weight:700}
 .crow button{height:42px;border:0;border-radius:10px;background:var(--bg);color:var(--acc);font-size:22px;font-weight:700;cursor:pointer}
 .pay{display:grid;grid-template-columns:minmax(0,1fr) 130px 40px;gap:8px;align-items:center;margin-top:8px}
+.pcts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:-2px}
+.pcts button{border:1px solid #d9cfff;background:#f3efff;color:#5a43b3;border-radius:10px;padding:5px 10px;font-size:13px;font-weight:600}
+.pcts button.on{background:#e2d8ff}
+.pcts input.pp{width:92px;height:32px;font-size:14px;text-align:center;border:1px solid #d9cfff}
+.pcts small{color:var(--mut);font-size:11.5px;width:100%}
 .pay input{height:44px;border:0;border-radius:10px;background:var(--bg);text-align:right;padding:0 10px;font-size:17px;font-weight:600}
 .toast{position:fixed;left:14px;right:14px;bottom:20px;background:#222;color:#fff;padding:12px 14px;border-radius:12px;font-size:15px;display:none;z-index:9}
 #fallback{display:none;position:fixed;left:14px;right:14px;bottom:14px;height:52px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-size:17px;font-weight:600}
@@ -187,6 +192,7 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 .rl .r1{display:flex;gap:8px;align-items:flex-start}.rl .rn{flex:1}.rl .rp{white-space:nowrap;font-weight:700}
 .rl{cursor:pointer}.rl:active{background:#f3ede3}
 .rl .rq{color:#8a8176}
+.rcpt>.r1{display:flex;justify-content:space-between;gap:8px;color:#6a4cc2;font-size:12.5px}
 .rl .rd{color:#8a8176;font-size:12.5px;margin-top:2px}.rl .rd .rp{font-weight:400}
 .rhint{text-align:center;font-size:10.5px;color:#b3a99c;padding:6px 0 2px;border-top:1px dashed #d9d0c2}
 .qty{display:flex;align-items:center;gap:14px;margin-top:6px}.qty button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--glass);font-size:22px}.qty b{font-size:26px;min-width:40px;text-align:center}
@@ -448,13 +454,15 @@ const iq=i=>i.q||1, iD=i=>i.dp?Math.round(i.p*iq(i)*i.dp/100):Math.min(i.dx||i.d
 const saleTotal = () => sale.items.reduce((a,i)=>a+iT(i),0);
 const payTotal = () => sale.payOrder.reduce((a,m)=>a+(sale.pay[m]||0),0);
 const SOURCES=['Сарафан: друзья, коллеги','Подписан в Instagram','Подписан в TikTok','Увидел рекламу','Барыс Арена','2GIS','Другое'];
+function pctRow(m,tot){const cur=tot?Math.round((sale.pay[m]||0)*100/tot):0;
+ return `<div class="pcts"><small>Процент от суммы чека (${f(tot)}):</small>${[10,20,30,50,100].map(p=>`<button type="button" class="${cur===p?'on':''}" data-ppct="${esc(m)}|${p}">${p}%</button>`).join('')}<input class="pp" data-ppin="${esc(m)}" inputmode="numeric" placeholder="свой %" value="${cur&&![10,20,30,50,100].includes(cur)?cur:''}"></div>`}
 function receipt(){
  const tot=saleTotal(), now=new Date();
  return `<div class="rcpt"><div class="rt">NEYCHES</div><div class="rm">${esc(st.city||'')} · ${now.toLocaleDateString('ru-RU')} ${now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>
  ${sale.items.length?sale.items.map((i,k)=>`<div class="rl${k===st.newItem?' new':''}" data-item="${k}"><div class="r1"><div class="rn">${esc(i.n)}${iq(i)>1?` <span class="rq">× ${iq(i)}</span>`:''}</div><div class="rp">${f(i.p*iq(i))}</div></div>
   ${iD(i)?`<div class="r1 rd"><div class="rn">скидка${i.dp?' '+i.dp+'%':''}</div><div class="rp">−${f(iD(i))}</div></div>`:''}</div>`).join('')+`<div class="rhint">нажмите на позицию, чтобы изменить</div>`
   :`<div class="rempty">Чек пуст. Добавьте товар из наличия или свою позицию</div>`}
- <div class="rtot"><span>ИТОГО</span><span>${f(tot)}</span></div>${(()=>{const NM=(D.payment_groups||{})['Без денег']||[]; const r=sale.payOrder.filter(m=>NM.includes(m)&&sale.pay[m]>0); return r.length?r.map(m=>`<div class="r1 rd" style="margin-top:6px"><div class="rn">в т.ч. ${esc(m.toLowerCase())}</div><div class="rp">${f(sale.pay[m])}</div></div>`).join(''):''})()}</div>`;
+ <div class="rtot"><span>ИТОГО</span><span>${f(tot)}</span></div>${(()=>{const NM=(D.payment_groups||{})['Без денег']||[]; const r=sale.payOrder.filter(m=>NM.includes(m)&&sale.pay[m]>0); return r.length?r.map(m=>`<div class="r1 rd" style="margin-top:6px"><div class="rn">в т.ч. ${esc(m)}</div><div class="rp">${f(sale.pay[m])}</div></div>`).join(''):''})()}</div>`;
 }
 function saleScr(){
  const cert=sale.type==='Сертификат';
@@ -472,7 +480,7 @@ function saleScr(){
  }
  const tot = cert?num(sale.certv):saleTotal(), left = tot-payTotal();
  h += `<h2>Оплата</h2><div class="card">${Object.entries(D.payment_groups||{}).map(([g,l])=>`<div class="paygrp">${esc(g)}</div>${chips('paym',l,sale.payOrder,true)}`).join('')}
-  ${sale.payOrder.map(m=>`<div class="pay"><span>${esc(m)}</span><input class="money" inputmode="numeric" data-pay="${esc(m)}" value="${fmtIn(sale.pay[m])}" placeholder="0"><button class="x" data-unpay="${esc(m)}">✕</button>${NOTE_PAY[m]?`<input class="pn" data-paynote="${esc(m)}" placeholder="${NOTE_PAY[m]}" value="${esc((sale.payNote||{})[m]||'')}">`:''}</div>`).join('')}
+  ${sale.payOrder.map(m=>`<div class="pay"><span>${esc(m)}</span><input class="money" inputmode="numeric" data-pay="${esc(m)}" value="${fmtIn(sale.pay[m])}" placeholder="0"><button class="x" data-unpay="${esc(m)}">✕</button>${((D.payment_groups||{})['Без денег']||[]).includes(m)?pctRow(m,tot):''}${NOTE_PAY[m]?`<input class="pn" data-paynote="${esc(m)}" placeholder="${NOTE_PAY[m]}" value="${esc((sale.payNote||{})[m]||'')}">`:''}</div>`).join('')}
   <div style="margin-top:10px" class="${left?'bad':'ok'}">${tot?(left>0?'Осталось оплатить: '+f(left):left<0?'Оплачено больше на '+f(-left):'Оплачено полностью ✓'):''}</div>
 </div>`;
  if((D.cities[st.city].ip||[]).length) h += `<h2>ИП</h2>${chips('ip',D.cities[st.city].ip,sale.ip)}`;
@@ -646,6 +654,7 @@ document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]'); if(g){ if(!['open','stock'].includes(g.dataset.go)&&!C().o) return toast('Сначала откройте смену'); if(g.dataset.go==='mid') return submit({a:'mid'}); for(const k in cash) delete cash[k]; go(g.dataset.go); return }
  const dc=e.target.closest('[data-dc]'); if(dc){$('dcity').value=dc.dataset.dc; readDl(); $('dcsug').innerHTML=''; $('dstreet')&&$('dstreet').focus(); return}
  const ds=e.target.closest('[data-ds]'); if(ds){$('dstreet').value=ds.dataset.ds; readDl(); $('dssug').innerHTML=''; $('dhouse')&&$('dhouse').focus(); return}
+ const pp=e.target.closest('[data-ppct]'); if(pp){readSale(); const [m,pc]=pp.dataset.ppct.split('|'); const tot=sale.type==='Сертификат'?num(sale.certv):saleTotal(); sale.pay[m]=Math.round(tot*(+pc)/100); const y=window.scrollY; render(); window.scrollTo(0,y); return}
  const sr=e.target.closest('[data-sale]'); if(sr){const [id,n,x]=sr.dataset.sale.split('|'); if(x==='1') return toast('Продажа уже отменена'); st.sid=+id; st.sn=n; openSheet('sale'); return}
  if(e.target.id==='saleEdit'){submit({a:'sale_editreq', id:st.sid}); return}
  if(e.target.id==='saleCancel'){const go2=()=>submit({a:'sale_cancel', id:st.sid}); if(tg&&tg.showConfirm) tg.showConfirm('Отменить продажу №'+st.sn+'? Сообщение в Receipt будет зачёркнуто.',ok=>{if(ok) go2()}); else if(confirm('Отменить продажу №'+st.sn+'?')) go2(); return}
@@ -686,6 +695,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-cash]'))e.preventDefault()},{passive:false});
 document.addEventListener('input',e=>{
+ if(e.target.dataset&&e.target.dataset.ppin!==undefined){const m=e.target.dataset.ppin, pc=Math.min(100,num(e.target.value)); const tot=sale.type==='Сертификат'?num(sale.certv):saleTotal(); const inp=document.querySelector(`[data-pay="${CSS.escape(m)}"]`); if(inp){inp.value=fmtIn(Math.round(tot*pc/100))} sale.pay[m]=Math.round(tot*pc/100); clearTimeout(window._pp); window._pp=setTimeout(()=>{const y=window.scrollY; readSale(); render(); window.scrollTo(0,y); const n=document.querySelector(`[data-ppin="${CSS.escape(m)}"]`); if(n){n.focus(); const l=n.value.length; try{n.setSelectionRange(l,l)}catch(_){}}},900); return}
  if(e.target.id==='idx'){const i=sale.items[st.ik]; if(i){i.dx=num(e.target.value); i.dp=0} const st2=$('sheet').querySelector('.stat b'); if(st2&&i) st2.textContent=f(iT(i)); refreshSale(); return}
  if(e.target.id==='dcity'){citySug(); return}
  if(e.target.id==='dstreet'){clearTimeout(window._ds); window._ds=setTimeout(streetSug,350); return}
