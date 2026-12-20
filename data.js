@@ -86,10 +86,12 @@ window.NEYCHES = {
    "Kaspi Pay / QR",
    "Kaspi Red",
    "Kaspi рассрочка",
+   "Kaspi Жұма",
    "Halyk",
    "Freedom"
   ]
  },
+ "fees": {"Наличные": "0%", "Kaspi Pay / QR": "0,95%", "Kaspi Red": "10,4%", "Kaspi рассрочка": "10,4%", "Kaspi Жұма": "≈12,5%"},
  "channels": [
   "Оффлайн",
   "Instagram",
