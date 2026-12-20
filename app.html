@@ -19,6 +19,8 @@ button,input,textarea{font:inherit;color:inherit}
 .logo{position:absolute;top:16px;left:18px;height:28px;width:auto;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
 .hero h1{margin:0;font-size:clamp(36px,11.2vw,58px);font-weight:300;line-height:1;letter-spacing:-.02em;white-space:nowrap}
 .hero p{margin:0;opacity:.85;font-size:14px}
+.hero .hcity{position:absolute;left:16px;bottom:12px;font-size:13px;opacity:.85;letter-spacing:.02em}
+.sdiv{margin:18px 2px 4px;padding-top:12px;border-top:1px dashed rgba(127,127,127,.45);font-size:13px;font-weight:600;color:var(--hint,#999)}
 h2{font-size:15px;color:var(--mut);font-weight:600;margin:20px 0 8px}
 .card{background:var(--card);border-radius:16px;padding:14px}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
@@ -200,18 +202,25 @@ function stockList(){
  if(SK.size) list=list.filter(p=>(p.z[SK.size]||[]).some(q=>q>0));
  const tm=new Date(SK.data.t*1000), info=`<div class="sinfo"><span class="muted">Найдено: ${list.length} · обновлено ${tm.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})} ${tm.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span></div>`;
  if(!list.length) return info+`<div class="card muted">Ничего не нашлось</div>`;
- const more=list.length>60?`<div class="muted" style="text-align:center;margin:12px">Показаны первые 60. Уточните поиск.</div>`:'';
- return info+list.slice(0,60).map(p=>{
-  const zs=Object.keys(p.z).filter(z=>!SK.size||z===SK.size).sort(szSort);
+ const ci=C3.indexOf(st.city);
+ const zsOf=p=>Object.keys(p.z).filter(z=>!SK.size||z===SK.size).sort(szSort);
+ const mine=ci<0?list:list.filter(p=>zsOf(p).some(z=>(p.z[z][ci]||0)>0));
+ const other=ci<0?[]:list.filter(p=>!mine.includes(p));
+ const card=p=>{
+  const zs=zsOf(p);
   const tot=C3.map((_,i)=>zs.reduce((a,z)=>a+(p.z[z][i]||0),0));
   return `<div class="card sk"><div class="skh">${p.i?`<img src="${esc(p.i)}" loading="lazy" onerror="this.remove()">`:''}<div><b>${esc(p.n)}</b><div class="muted">${esc(p.f||'')}${p.p?' · '+f(p.p):''}</div></div></div>
   <table class="skt"><tr><th></th>${C3.map(c=>`<th class="${c===st.city?'me':''}">${esc(CAB[c]||c)}</th>`).join('')}</tr>
   ${zs.map(z=>`<tr><td>${esc(z||'шт')}</td>${p.z[z].map((q,i)=>`<td class="${q?'y':''}${C3[i]===st.city?' me':''}">${q||'·'}</td>`).join('')}</tr>`).join('')}
-  ${zs.length>1?`<tr><td>Всего</td>${tot.map((q,i)=>`<td class="${q?'y':''}${C3[i]===st.city?' me':''}">${q||'·'}</td>`).join('')}</tr>`:''}</table></div>`}).join('')+more;
+  ${zs.length>1?`<tr><td>Всего</td>${tot.map((q,i)=>`<td class="${q?'y':''}${C3[i]===st.city?' me':''}">${q||'·'}</td>`).join('')}</tr>`:''}</table></div>`};
+ const LIM=60, a1=mine.slice(0,LIM), a2=other.slice(0,Math.max(0,LIM-a1.length));
+ const more=list.length>LIM?`<div class="muted" style="text-align:center;margin:12px">Показаны первые ${LIM}. Уточните поиск.</div>`:'';
+ return info+a1.map(card).join('')+(a2.length?`<div class="sdiv">${ci>=0?'Нет в '+esc(CITY_IN[st.city]||st.city)+', есть в других городах':'Другие города'}</div>`+a2.map(card).join(''):'')+more;
 }
+const CITY_IN={'Караганда':'Караганде','Астана':'Астане','Алматы':'Алматы'};
 function drawStock(){const e=$('slist'); if(e) e.innerHTML=stockList()}
 function stockScr(){setMain(null); if(!SK.data&&!SK.loading&&!SK.err) loadStock();
- return hero('Остатки','') + `<input class="field" id="sq" placeholder="Поиск: модель, кожа, цвет" value="${esc(SK.q)}" autocomplete="off">
+ return hero('Остатки', esc(st.city||'')) + `<input class="field" id="sq" placeholder="Поиск: модель, кожа, цвет" value="${esc(SK.q)}" autocomplete="off">
   <div class="chips" style="margin-top:8px">${SSZ.map(z=>`<button type="button" class="chip${SK.size===z?' on':''}" data-chip="ssz" data-v="${z}">${z}</button>`).join('')}</div>
   <div id="slist">${stockList()}</div>`}
 
@@ -219,7 +228,7 @@ function render(){
  const fn = {home, open:openScr, sale:saleScr, mid:midScr, exp:expScr, close:closeScr, stock:stockScr}[st.screen];
  $('app').innerHTML = fn(); after(); fitTitle();
 }
-function hero(title, sub){return `<div class="hero ${C().o?'on':'off'}"><img class="logo" src="logo.png" alt="neyches"><h1>${title}</h1></div>`}
+function hero(title, sub){return `<div class="hero ${C().o?'on':'off'}"><img class="logo" src="logo.png" alt="neyches"><h1>${title}</h1>${sub?`<div class="hcity">${sub}</div>`:''}</div>`}
 
 function home(){
  const c=C(); setMain(null);
