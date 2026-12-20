@@ -20,6 +20,18 @@ button,input,textarea{font:inherit;color:inherit}
 .hero h1{margin:0;font-size:clamp(36px,11.2vw,58px);font-weight:300;line-height:1;letter-spacing:-.02em;white-space:nowrap}
 .hero p{margin:0;opacity:.85;font-size:14px}
 .hero .hcity{position:absolute;left:16px;bottom:12px;font-size:13px;opacity:.85;letter-spacing:.02em}
+.sug{margin-top:6px}
+.sug button{display:block;width:100%;text-align:left;border:0;background:var(--card);color:inherit;padding:10px 12px;border-radius:12px;margin-top:6px;font-size:15px}
+.sug button small{display:block;color:var(--hint,#999);font-size:12px;margin-top:2px}
+.pk{padding:10px 0;border-top:1px solid rgba(127,127,127,.15)}
+.pk:first-child{border-top:0}
+.pk b{font-size:14px;line-height:1.2}
+.pk .chips{margin-top:6px}
+.pkh{display:flex;gap:10px;align-items:center}
+.pkh img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px;flex:none}
+.idisc{display:flex;gap:6px;margin-top:6px}
+.idisc button{border:0;border-radius:10px;padding:4px 10px;font-size:12px;background:var(--bg);color:inherit}
+.idisc button.on{background:var(--acc);color:#fff}
 .sdiv{margin:18px 2px 4px;padding-top:12px;border-top:1px dashed rgba(127,127,127,.45);font-size:13px;font-weight:600;color:var(--hint,#999)}
 h2{font-size:15px;color:var(--mut);font-weight:600;margin:20px 0 8px}
 .card{background:var(--card);border-radius:16px;padding:14px}
@@ -138,7 +150,7 @@ async function loadAvatars(){
 }
 const avStyle = n => D.av[n] ? ` style="background-image:url(${D.av[n]})"` : '';
 const initials = n => D.av[n] ? '' : n.split(' ').map(x=>x[0]).join('').slice(0,2);
-const st = {screen:location.hash==='#stock'?'stock':'home', city: S.me || Object.keys(D.cities)[0]};
+const st = {screen:({'#stock':'stock','#sale':'sale'})[location.hash]||'home', city: S.me || Object.keys(D.cities)[0]};
 const _scr = new URLSearchParams(location.search).get('screen'); if (['open','sale','mid','exp','close'].includes(_scr)) st.screen = _scr;
 const f = n => Math.round(n||0).toLocaleString('ru-RU').replace(/\s/g,' ') + ' ₸';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -174,6 +186,53 @@ function cashCounts(){const o={};for(const d in cash)if(cash[d])o[d]=cash[d];ret
 
 // ---------- экраны ----------
 
+// --- зашифрованные данные бота ---
+async function loadEnc(path){
+ if(!S.ak||!crypto.subtle) throw new Error('Переоткройте приложение кнопкой в боте');
+ const key=await crypto.subtle.importKey('raw',b64u(S.ak),'AES-GCM',false,['decrypt']);
+ const r=await fetch(path+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok) throw new Error('Данные ещё не выгружены');
+ const b=new Uint8Array(await r.arrayBuffer());
+ const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
+ if(!window.DecompressionStream) throw new Error('Обновите Telegram');
+ return JSON.parse(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+}
+// --- клиенты ---
+const CL={rows:null,loading:false};
+async function loadClients(){ if(CL.rows||CL.loading) return; CL.loading=true; try{CL.rows=(await loadEnc('s/clients.bin')).r}catch(_){} CL.loading=false }
+function fuzzy(name,q){ // буквы запроса по порядку, первая с начала слова; бонус за начала слов
+ const n=name.toLowerCase(); let i=0,score=0,prev=-2;
+ for(const ch of q){ let j=n.indexOf(ch,i); if(j<0) return -1;
+  if(i===0){ while(j>=0&&j>0&&n[j-1]!==' ') j=n.indexOf(ch,j+1); if(j<0) return -1 }
+  const ws=j===0||n[j-1]===' '; score+=ws?3:(j===prev+1?2:0); prev=j; i=j+1 }
+ return score*100-n.length;
+}
+function fmtPh(p){return p&&p.length===10?`+7 ${p.slice(0,3)} ${p.slice(3,6)} ${p.slice(6,8)} ${p.slice(8)}`:(p||'')}
+function clientSug(){
+ const el=$('clsug'); if(!el) return; if(!CL.rows){el.innerHTML=''; return}
+ const qn=(($('name')||{}).value||'').trim().toLowerCase().replace(/\s+/g,''), qp=(($('phone')||{}).value||'').replace(/\D/g,'');
+ const qph=qp.length>=4?qp.replace(/^8|^7(?=\d{10})/,''):'';
+ let res=[];
+ if(document.activeElement&&document.activeElement.id==='phone'&&qph) res=CL.rows.filter(r=>r[1]&&r[1].includes(qph)).slice(0,6).map(r=>[0,r]);
+ else if(qn.length>=2) res=CL.rows.map(r=>[fuzzy(r[0],qn),r]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]).slice(0,6);
+ el.innerHTML=res.length?`<div class="sug">${res.map(([_,r])=>`<button type="button" data-cl="${esc(r[0])}|${esc(r[1])}">${esc(r[0])}<small>${esc(fmtPh(r[1]))||'без телефона'}</small></button>`).join('')}</div>`:'';
+}
+// --- выбор товара из остатков ---
+function kindOf(p){const f=(p.f||'').toLowerCase(); if(f.includes('обув')) return 'shoe'; if(f.includes('уход')) return 'care'; if(f.includes('курт')) return 'jacket'; if(f.includes('аксесс')||f.includes('сумк')||f.includes('ремн')) return 'acc'; return 'other'}
+function pickList(){
+ const el=$('psug'); if(!el) return;
+ if(SK.err){el.innerHTML=`<div class="muted" style="margin-top:8px">${esc(SK.err)}</div>`; return}
+ if(!SK.data){el.innerHTML='<div class="muted" style="margin-top:8px">Загружаю остатки…</div>'; return}
+ const ci=SK.data.c.indexOf(st.city), words=(SK.pq||'').toLowerCase().split(/\s+/).filter(Boolean);
+ if(!words.length){el.innerHTML='<div class="muted" style="margin-top:8px">Начните вводить модель, кожу или цвет</div>'; return}
+ const list=SK.data.p.map((p,ix)=>[p,ix]).filter(([p])=>{const t=(p.n+' '+p.f).toLowerCase(); return words.every(w=>t.includes(w))&&Object.values(p.z).some(v=>(v[ci]||0)>0)}).slice(0,12);
+ el.innerHTML=list.length?list.map(([p,ix])=>`<div class="pk"><div class="pkh">${p.i?`<img src="${esc(p.i)}" loading="lazy" onerror="this.remove()">`:''}<div><b>${esc(p.n)}</b><div class="muted">${p.p?f(p.p):'цена не указана'}</div></div></div>
+  <div class="chips">${Object.keys(p.z).filter(z=>(p.z[z][ci]||0)>0).sort(szSort).map(z=>`<button type="button" class="chip" data-pick="${ix}|${esc(z)}">${esc(z||'Добавить')}${(p.z[z][ci]||0)>1?' · '+p.z[z][ci]+' шт':''}</button>`).join('')}</div></div>`).join(''):`<div class="muted" style="margin-top:8px">В ${esc(CITY_IN[st.city]||st.city)} ничего не нашлось. Если товара нет в МойСкладе, добавьте его вручную.</div>`;
+}
+function pickItem(ix,z){const p=SK.data.p[ix]; if(!p) return; if(!p.p) return toast('В МойСкладе нет цены, добавьте вручную');
+ const k0=kindOf(p), k=k0==='shoe'&&sale.type==='Заказ (пошив)'?'order':k0;
+ readSale(); sale.items.push({n:p.n+(z?` (${z})`:''),p:p.p,d:0,s:k0==='shoe'?1:0,k}); SK.pq='';
+ tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success'); const y=window.scrollY; render(); window.scrollTo(0,y)}
+
 // --- остатки ---
 const SK={data:null,err:'',loading:false,q:'',size:''};
 const SSZ=['38','39','40','41','42','43','44','45','46','47'];
@@ -191,7 +250,7 @@ async function loadStock(){
   if(!window.DecompressionStream) throw new Error('Обновите Telegram, чтобы видеть остатки');
   SK.data=JSON.parse(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
  }catch(e){SK.err=e.message||'Не удалось загрузить остатки'}
- SK.loading=false; if(st.screen==='stock'){const y=window.scrollY; render(); window.scrollTo(0,y)}
+ SK.loading=false; if(st.screen==='sale') pickList(); if(st.screen==='stock'){const y=window.scrollY; render(); window.scrollTo(0,y)}
 }
 function szSort(a,b){const x=parseFloat(a),y=parseFloat(b); return (isNaN(x)?999:x)-(isNaN(y)?999:y)||a.localeCompare(b)}
 function stockList(){
@@ -284,14 +343,18 @@ const saleTotal = () => sale.items.reduce((a,i)=>a+i.p-i.d,0);
 const payTotal = () => sale.payOrder.reduce((a,m)=>a+(sale.pay[m]||0),0);
 function saleScr(){
  const cat=D.catalog, cert=sale.type==='Сертификат';
- setMain('Провести продажу', saleSubmit);
+ setMain('Провести продажу', saleSubmit); loadClients();
  let h = hero('Новая продажа', esc(st.city)) + `<h2>Операция</h2>${chips('type',['Продажа','Заказ (пошив)','Сертификат'],sale.type)}`;
  if(cert){
   h += `<h2>Сертификат</h2><div class="card">${chips('certk',['Бумажный','Электронный'],sale.certk||'Бумажный')}
    <input class="field money" id="certv" inputmode="numeric" placeholder="Номинал, ₸" value="${sale.certv||''}"></div>`;
  } else {
-  h += `<h2>Товары</h2><div class="card">${sale.items.length?sale.items.map((i,k)=>`<div class="item"><div><b>${esc(i.n)}</b><div class="muted">${f(i.p-i.d)}${i.d?' · скидка '+f(i.d):''}</div></div><button class="x" data-del="${k}">✕</button></div>`).join(''):'<div class="muted">Пока пусто</div>'}</div>`;
-  h += builder(cat);
+  h += `<h2>Товары</h2><div class="card">${sale.items.length?sale.items.map((i,k)=>`<div class="item"><div><b>${esc(i.n)}</b><div class="muted">${f(i.p-i.d)}${i.d?' · скидка '+f(i.d):''}</div></div><button class="x" data-del="${k}">✕</button></div><div class="idisc">${[0,10,20].map(pc=>`<button type="button" class="${Math.round(i.p*pc/100)===i.d?'on':''}" data-idisc="${k}|${pc}">${pc?'−'+pc+'%':'Без скидки'}</button>`).join('')}</div>`).join(''):'<div class="muted">Пока пусто</div>'}</div>`;
+  if(sale.type!=='Заказ (пошив)'){ if(!SK.data&&!SK.loading&&!SK.err) loadStock();
+   h += `<h2>Добавить из наличия</h2><div class="card"><input class="field" id="pq" placeholder="Поиск: модель, кожа, цвет" value="${esc(SK.pq||'')}" autocomplete="off"><div id="psug"></div></div>
+   <button type="button" class="chip" id="customBtn" style="margin-top:10px">${st.custom?'Скрыть ручной ввод':'✏️ Своя позиция (вручную)'}</button>`;
+   if(st.custom) h += builder(cat);
+  } else h += builder(cat);
  }
  const tot = cert?num(sale.certv):saleTotal(), left = tot-payTotal();
  h += `<h2>Итого</h2><div class="card"><div class="big">${f(tot)}</div></div>
@@ -301,7 +364,7 @@ function saleScr(){
   ${sale.payOrder.includes('Наличные')?`<input class="field money" id="given" inputmode="numeric" placeholder="Клиент дал наличными (для сдачи)" value="${sale.given||''}"><div class="muted" style="margin-top:6px">${sale.given&&num(sale.given)>(sale.pay['Наличные']||0)?'Сдача из кассы: <b>'+f(num(sale.given)-(sale.pay['Наличные']||0))+'</b>':''}</div>`:''}</div>`;
  if((D.cities[st.city].ip||[]).length) h += `<h2>ИП</h2>${chips('ip',D.cities[st.city].ip,sale.ip)}`;
  h += `<h2>Покупатель</h2><input class="field" id="phone" type="tel" inputmode="tel" placeholder="Телефон, 8707…" value="${esc(sale.phone||'')}">
-  <input class="field" id="name" placeholder="Имя и фамилия" value="${esc(sale.name||'')}">
+  <input class="field" id="name" placeholder="Имя и фамилия (поиск по базе)" value="${esc(sale.name||'')}" autocomplete="off"><div id="clsug"></div>
   ${cert?`<input class="field" id="to" placeholder="Кому сертификат: имя и телефон" value="${esc(sale.to||'')}">`:''}
   <h2>Откуда клиент</h2>${chips('ch',D.channels,sale.ch)}
   <h2>Как забирает</h2>${chips('get',['Забрал в шоуруме','Самовывоз позже','Доставка'],sale.get)}
@@ -410,11 +473,15 @@ function cashUpdate(){const t=cashTotal(), c=C(); const exp=st.screen==='close'?
  $('noteBox')&&($('noteBox').hidden=!diff)}
 
 // ---------- события ----------
-function after(){}
+function after(){ if(st.screen==='sale'){ pickList() } }
 function fitTitle(){const h=document.querySelector('.hero h1'); if(!h) return; const w=h.parentElement.clientWidth-28; let fs=52; h.style.fontSize=fs+'px'; while(h.scrollWidth>w&&fs>20){fs-=1;h.style.fontSize=fs+'px'}}
 addEventListener('resize',()=>fitTitle());
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]'); if(g){ if(!['open','stock'].includes(g.dataset.go)&&!C().o) return toast('Сначала откройте смену'); if(g.dataset.go==='mid') return submit({a:'mid'}); for(const k in cash) delete cash[k]; go(g.dataset.go); return }
+ const pk=e.target.closest('[data-pick]'); if(pk){const [ix,z]=pk.dataset.pick.split('|'); pickItem(+ix,z); return}
+ const cl=e.target.closest('[data-cl]'); if(cl){const [n,ph]=cl.dataset.cl.split('|'); if($('name')) $('name').value=n; if($('phone')&&ph) $('phone').value='8'+ph; readSale(); $('clsug').innerHTML=''; return}
+ const idc=e.target.closest('[data-idisc]'); if(idc){readSale(); const [k,pc]=idc.dataset.idisc.split('|').map(Number); const it=sale.items[k]; if(it){it.d=Math.round(it.p*pc/100)} const y=window.scrollY; render(); window.scrollTo(0,y); return}
+ if(e.target.id==='customBtn'){readSale(); st.custom=!st.custom; const y=window.scrollY; render(); window.scrollTo(0,y); return}
  const cb=e.target.closest('[data-cash]'); if(cb){const d=+cb.dataset.cash; cash[d]=Math.max(0,(cash[d]||0)+ +cb.dataset.k); $('ci'+d).value=cash[d]||''; cashUpdate(); tg&&tg.HapticFeedback&&tg.HapticFeedback.selectionChanged(); return}
  if(e.target.closest('#addPerson')){st.adding=!st.adding; render(); return}
  if(e.target.id==='addName'){addExtra(($('newName')||{}).value); return}
@@ -440,6 +507,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-cash]'))e.preventDefault()},{passive:false});
 document.addEventListener('input',e=>{
+ if(e.target.id==='pq'){SK.pq=e.target.value; clearTimeout(window._pq); window._pq=setTimeout(pickList,150); return}
+ if(e.target.id==='name'||e.target.id==='phone'){clearTimeout(window._cq); window._cq=setTimeout(clientSug,120)}
  if(e.target.id==='sq'){SK.q=e.target.value; clearTimeout(window._sq); window._sq=setTimeout(drawStock,200); return}
  if(e.target.id&&e.target.id.startsWith('ci')){cash[+e.target.id.slice(2)]=Math.max(0,num(e.target.value)); cashUpdate(); return}
  if(st.screen==='sale'&&(e.target.dataset.pay!==undefined||e.target.id==='given'||e.target.id==='certv')){readSale(); clearTimeout(window._rt); window._rt=setTimeout(()=>{const a=document.activeElement, id=a&&(a.id||a.dataset.pay), y=window.scrollY; render(); window.scrollTo(0,y); const n=id&&($(id)||document.querySelector(`[data-pay="${CSS.escape(id)}"]`)); if(n){n.focus(); const l=n.value.length; try{n.setSelectionRange(l,l)}catch(_){}}},700)}
