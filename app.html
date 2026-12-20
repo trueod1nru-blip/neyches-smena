@@ -352,7 +352,8 @@ function clientSug(){
  el.innerHTML=res.length?`<div class="sug">${res.map(([_,r])=>`<button type="button" data-cl="${esc(r[0])}|${esc(r[1])}">${esc(r[0])}<small>${esc(fmtPh(r[1]))||'без телефона'}</small></button>`).join('')}</div>`:'';
 }
 // --- выбор товара из остатков ---
-function kindOf(p){const f=(p.f||'').toLowerCase(); if(f.includes('обув')) return 'shoe'; if(f.includes('уход')) return 'care'; if(f.includes('курт')) return 'jacket'; if(f.includes('аксесс')||f.includes('сумк')||f.includes('ремн')) return 'acc'; return 'other'}
+const SHOE_W=['ботин','броги','кеды','кэптоу','кептоу','лофер','оксфорд','полуботин','сабо','хайкер','чакка','челси','гармошк','кроссов','мокасин','плейнтоу','моктоу','дерби','сапог','туфл','сандал','слипон','монки'];
+function kindOf(p){const f=(p.f||'').toLowerCase(), n=(p.n||'').toLowerCase(); if(n.includes('носк')) return 'socks'; if(/бальзам|крем|щ[её]тк|воск|губк/.test(n)) return 'care'; if(f.includes('обув')||f==='зима'||SHOE_W.some(w=>n.includes(w))) return 'shoe'; if(f.includes('уход')) return 'care'; if(f.includes('курт')) return 'jacket'; if(f.includes('аксесс')||f.includes('сумк')||f.includes('ремн')) return 'acc'; return 'other'}
 function pickList(){
  const el=$('psug'); if(!el) return;
  if(SK.err){el.innerHTML=`<div class="muted" style="margin-top:8px">${esc(SK.err)}</div>`; return}
@@ -370,7 +371,7 @@ const QTY_RE=/носк|бальзам|крем|щ[её]тк|воск|спрей|
 function pickItem(ix,z){const p=SK.data.p[ix]; if(!p) return; if(!p.p) return toast('В МойСкладе нет цены, добавьте вручную');
  st.pend={ix,z}; st.pc={q:1,mode:'0',dx:0}; st.sheet='add'; drawSheet(); const sh=$('sheet'); if(sh) sh.scrollTop=0}
 function addSheet(){const P=st.pend, p=SK.data.p[P.ix], c=st.pc, ci=SK.data.c.indexOf(st.city);
- const qOk=QTY_RE.test(p.n)||kindOf(p)==='care', max=(p.z[P.z]||[])[ci]||1;
+ const qOk=QTY_RE.test(p.n)||['care','socks'].includes(kindOf(p)), max=(p.z[P.z]||[])[ci]||1;
  const base=p.p*c.q, d=c.mode==='own'?Math.min(c.dx||0,base):Math.round(base*(+c.mode||0)/100);
  return `<div class="card"><div class="pkh">${p.i?`<img src="${esc(p.i)}">`:''}<div><b style="font-size:16px">${esc(p.n)}</b><div class="muted">${P.z?'Размер '+esc(P.z)+' · ':''}${f(p.p)}${qOk?' за шт':''}</div></div></div>
   ${qOk?`<h2>Количество</h2><div class="qty"><button type="button" data-pcq="-1">−</button><b>${c.q}</b><button type="button" data-pcq="1">+</button><span class="muted">в наличии ${max} шт</span></div>`:''}
@@ -491,7 +492,7 @@ const NOTE_PAY = {'Бартер':'На что бартер (необязател
 const sale = {type:'Продажа', items:[], pay:{}, payOrder:[], ch:'Оффлайн', get:'Забрал в шоуруме'};
 const draft = {};
 const EXTRA_CATS = ['Аксессуар','Уход','Куртка','Гравировка','Ремонт','Доставка','Доплата за заказ','Другое'];
-const KL = {shoe:'Обувь из наличия',order:'Обувь на заказ',acc:'Аксессуары',care:'Уход',jacket:'Куртки',engr:'Гравировка',repair:'Ремонты',delivery:'Доставки',extra:'Доплаты за заказ',cert:'Сертификаты',other:'Другое'};
+const KL = {shoe:'Обувь из наличия',order:'Обувь на заказ',socks:'Носки',care:'Уход',banana:'Бананки',bag:'Сумки и рюкзаки',belt:'Ремни',jacket:'Куртки',card:'Картхолдеры',wallet:'Портмоне',longer:'Лонгеры',keys:'Ключницы',kit:'Несессеры',acc:'Другие аксессуары',engr:'Гравировка',repair:'Ремонты',delivery:'Доставки',extra:'Доплаты за заказ',cert:'Сертификаты',other:'Другое'};
 const iq=i=>i.q||1, iD=i=>i.dp?Math.round(i.p*iq(i)*i.dp/100):Math.min(i.dx||i.d||0,i.p*iq(i)), iT=i=>i.p*iq(i)-iD(i);
 const saleTotal = () => sale.items.reduce((a,i)=>a+iT(i),0);
 const payTotal = () => sale.payOrder.reduce((a,m)=>a+(sale.pay[m]||0),0);
