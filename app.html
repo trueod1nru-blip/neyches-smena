@@ -24,6 +24,27 @@ h2{font-size:15px;color:var(--mut);font-weight:600;margin:20px 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip{border:0;background:var(--card);border-radius:999px;padding:9px 14px;min-height:40px;font-size:15px;cursor:pointer}
 [hidden]{display:none!important}
+.hero.on{box-shadow:0 8px 34px -6px rgba(40,200,90,.75),inset 0 -3px 0 rgba(60,220,110,.9)}
+.hero.off{box-shadow:0 8px 34px -6px rgba(230,50,40,.7),inset 0 -3px 0 rgba(240,70,60,.9)}
+.tile.img{position:relative;overflow:hidden;color:#fff;background:#2a1a10 center/cover;min-height:110px}
+.tile.img.wide{min-height:96px}
+.tile.img::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,8,4,.82),rgba(14,8,4,.35))}
+.tile.img>*{position:relative}
+.tile.img b{font-size:18px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.tile.img span{font-size:22px}
+details.dd{border-bottom:1px solid color-mix(in srgb,var(--mut) 20%,transparent)}
+details.dd:last-child{border:0}
+details.dd>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:6px 0;cursor:pointer}
+details.dd>summary::-webkit-details-marker{display:none}
+details.dd>summary span::after{content:" ▸";color:var(--acc);font-size:13px}
+details.dd[open]>summary span::after{content:" ▾"}
+.sub{margin:2px 0 10px;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.sub h3{margin:0 0 4px;font-size:13px;color:var(--mut);font-weight:600}
+.sub h3:not(:first-child){margin-top:10px}
+.sub .stat{padding:4px 0;font-size:15px}
+.paygrp{font-size:13px;color:var(--mut);margin:10px 0 6px}
+.paygrp:first-child{margin-top:0}
+.pay .pn{grid-column:1/-1;height:40px;border:0;border-radius:10px;background:var(--bg);padding:0 10px;font-size:15px;margin-top:-2px}
 .people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
 .person{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-size:13px;line-height:1.15;text-align:center}
 .person i{width:64px;height:64px;border-radius:50%;background:var(--acc2) center/cover;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:20px;color:#fff;transition:filter .15s,box-shadow .15s}
@@ -83,6 +104,7 @@ const D = window.NEYCHES;
 const DEN = [20000,10000,5000,2000,1000,500], COINS = [200,100,50,20,10,5,2,1];
 let S = {cities:{}, me:null};
 try { const raw = new URLSearchParams(location.search).get('s'); if (raw) S = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g,'+').replace(/_/g,'/'))))); } catch(e) {}
+D.payments = Object.values((window.NEYCHES||{}).payment_groups||{}).flat();
 Object.assign(D, {cities: S.cfg || {}, cash_out_to: S.out_to || [], av: S.av || {}, extra_staff: S.xs || []});
 async function loadAvatars(){
  if(!S.ak||!S.af||!crypto.subtle) return;
@@ -135,21 +157,20 @@ function render(){
  const fn = {home, open:openScr, sale:saleScr, mid:midScr, exp:expScr, close:closeScr}[st.screen];
  $('app').innerHTML = fn(); after(); fitTitle();
 }
-function hero(title, sub){return `<div class="hero"><img class="logo" src="logo.png" alt="neyches"><h1>${title}</h1></div>`}
+function hero(title, sub){return `<div class="hero ${C().o?'on':'off'}"><img class="logo" src="logo.png" alt="neyches"><h1>${title}</h1></div>`}
 
 function home(){
  const c=C(); setMain(null);
  let h = hero(c.o?'Смена открыта':'Смена закрыта', esc(st.city)) + `<h2>Шоурум</h2><div class="cities">${["Астана","Караганда","Алматы"].filter(n=>D.cities[n]).concat(Object.keys(D.cities).filter(n=>!["Астана","Караганда","Алматы"].includes(n))).map(n=>`<button type="button" class="ctile${n===st.city?' on':''}" data-chip="city" data-v="${esc(n)}" style="background-image:url(cities/${CIMG[n]||'karaganda'}.jpg)"><span>${esc(n)}</span></button>`).join('')}</div>`;
- if(!c.o) return h + `<h2>Начать день</h2><div class="tiles"><button class="tile wide main" data-go="open"><span>🟢</span><b>Открыть смену</b></button></div>`;
+ if(!c.o) return h + `<h2>Начать день</h2><div class="tiles"><button class="tile wide img" data-go="open" style="background-image:url(tiles/open.jpg);background-position:30% 45%"><span>🟢</span><b>Открыть смену</b></button></div>`;
  h += `<h2>Сегодня</h2><div class="card">
   <div class="stat"><span>На смене</span><span class="avs">${(c.st||[]).map(n=>`<i${avStyle(n)}>${esc(initials(n))}</i>`).join('')}<b style="margin-left:6px">${esc((c.st||[]).map(n=>n.split(' ')[0]).join(', '))}</b></span></div>
-  <div class="stat"><span>Продаж</span><b>${c.n||0}</b></div>
-  <div class="stat"><span>Выручка</span><b>${f(Object.values(c.t||{}).reduce((a,b)=>a+b,0))}</b></div></div>
+  ${salesDD(c)}${revDD(c)}</div>
   <h2>Действия</h2><div class="tiles">
-  <button class="tile wide main" data-go="sale"><span>🧾</span><b>Новая продажа</b></button>
-  <button class="tile" data-go="mid"><span>📊</span><b>Промежуточный отчёт</b></button>
-  <button class="tile" data-go="exp"><span>💸</span><b>Расход / инкассация</b></button>
-  <button class="tile wide" data-go="close"><span>🔴</span><b>Закрыть смену</b></button></div>`;
+  <button class="tile wide img" data-go="sale" style="background-image:url(tiles/sale.jpg);background-position:50% 30%"><span>🧾</span><b>Новая продажа</b></button>
+  <button class="tile img" data-go="mid" style="background-image:url(tiles/mid.jpg);background-position:55% 40%"><span>📊</span><b>Промежуточный отчёт</b></button>
+  <button class="tile img" data-go="exp" style="background-image:url(tiles/expense.jpg);background-position:50% 55%"><span>💸</span><b>Расход / инкассация</b></button>
+  <button class="tile wide img" data-go="close" style="background-image:url(tiles/close.jpg);background-position:75% 55%"><span>🔴</span><b>Закрыть смену</b></button></div>`;
  return h;
 }
 
@@ -183,8 +204,11 @@ function addExtra(n){n=(n||'').trim().replace(/\s+/g,' '); if(!n) return toast('
  if(!st.staff.includes(n)) st.staff.push(n); st.adding=false; render()}
 
 // --- продажа ---
+const NOTE_PAY = {'Перевод на карту':'Кому перевели (имя, банк)','Перевод в валюте':'Валюта и сумма, например 15 000 ₽','Золотая Корона':'Валюта и сумма перевода'};
 const sale = {type:'Продажа', items:[], pay:{}, payOrder:[], ch:'Оффлайн', get:'Забрал в шоуруме'};
 const draft = {};
+const EXTRA_CATS = ['Аксессуар','Уход','Куртка','Гравировка','Ремонт','Доставка','Доплата за заказ','Другое'];
+const KL = {shoe:'Обувь из наличия',order:'Обувь на заказ',acc:'Аксессуары',care:'Уход',jacket:'Куртки',engr:'Гравировка',repair:'Ремонты',delivery:'Доставки',extra:'Доплаты за заказ',cert:'Сертификаты',other:'Другое'};
 const saleTotal = () => sale.items.reduce((a,i)=>a+i.p-i.d,0);
 const payTotal = () => sale.payOrder.reduce((a,m)=>a+(sale.pay[m]||0),0);
 function saleScr(){
@@ -200,8 +224,8 @@ function saleScr(){
  }
  const tot = cert?num(sale.certv):saleTotal(), left = tot-payTotal();
  h += `<h2>Итого</h2><div class="card"><div class="big">${f(tot)}</div></div>
-  <h2>Оплата</h2><div class="card">${chips('paym',D.payments,sale.payOrder,true)}
-  ${sale.payOrder.map(m=>`<div class="pay"><span>${esc(m)}</span><input inputmode="numeric" data-pay="${esc(m)}" value="${sale.pay[m]||''}" placeholder="0"><button class="x" data-unpay="${esc(m)}">✕</button></div>`).join('')}
+  <h2>Оплата</h2><div class="card">${Object.entries(D.payment_groups||{}).map(([g,l])=>`<div class="paygrp">${esc(g)}</div>${chips('paym',l,sale.payOrder,true)}`).join('')}
+  ${sale.payOrder.map(m=>`<div class="pay"><span>${esc(m)}</span><input inputmode="numeric" data-pay="${esc(m)}" value="${sale.pay[m]||''}" placeholder="0"><button class="x" data-unpay="${esc(m)}">✕</button>${NOTE_PAY[m]?`<input class="pn" data-paynote="${esc(m)}" placeholder="${NOTE_PAY[m]}" value="${esc((sale.payNote||{})[m]||'')}">`:''}</div>`).join('')}
   <div style="margin-top:10px" class="${left?'bad':'ok'}">${tot?(left>0?'Осталось оплатить: '+f(left):left<0?'Оплачено больше на '+f(-left):'Оплачено полностью ✓'):''}</div>
   ${sale.payOrder.includes('Наличные')?`<input class="field" id="given" inputmode="numeric" placeholder="Клиент дал наличными (для сдачи)" value="${sale.given||''}"><div class="muted" style="margin-top:6px">${sale.given&&num(sale.given)>(sale.pay['Наличные']||0)?'Сдача из кассы: <b>'+f(num(sale.given)-(sale.pay['Наличные']||0))+'</b>':''}</div>`:''}</div>`;
  if((D.cities[st.city].ip||[]).length) h += `<h2>ИП</h2>${chips('ip',D.cities[st.city].ip,sale.ip)}`;
@@ -215,9 +239,11 @@ function saleScr(){
  return h;
 }
 function builder(cat){
- const b=draft; let h=`<h2>Добавить товар</h2><div class="card">${chips('model',[...cat.models,'Аксессуар','Другое'],b.model)}`;
+ const b=draft; let h=`<h2>Добавить товар</h2><div class="card">${chips('model',[...cat.models,...EXTRA_CATS],b.model)}`;
  if(b.model==='Аксессуар') h+=`<h2>Аксессуар</h2>${chips('acc',cat.accessories,b.acc)}`;
- else if(b.model==='Другое') h+=`<input class="field" id="other" placeholder="Опишите товар" value="${esc(b.other||'')}">`;
+ else if(b.model==='Уход') h+=`<h2>Средство ухода</h2>${chips('acc',cat.care||[],b.acc)}`;
+ else if(b.model==='Доплата за заказ'){ if(b.price==null) b.price='7000'; h+=`<div class="muted" style="margin-top:8px">Доплата за услугу заказа, обычно 7 000 ₸</div>` }
+ else if(EXTRA_CATS.includes(b.model)) h+=`<input class="field" id="other" placeholder="${{'Куртка':'Модель, цвет, размер','Гравировка':'Что и где гравировали','Ремонт':'Что ремонтируем, какая пара','Доставка':'Куда и чем доставляем','Другое':'Опишите товар'}[b.model]}" value="${esc(b.other||'')}">`;
  else if(b.model){
   h+=`<h2>Кожа</h2>${chips('leather',[...cat.leathers,'Другая'],b.leather)}${b.leather==='Другая'?`<input class="field" id="leatherX" placeholder="Какая кожа" value="${esc(b.leatherX||'')}">`:''}
   <h2>Подклад</h2>${chips('lining',cat.linings,b.lining)}
@@ -231,27 +257,30 @@ function builder(cat){
  return h+'</div>';
 }
 function addItem(){
- const b=draft, cat=D.catalog; let n, shoe=false;
+ const b=draft, cat=D.catalog; let n, shoe=false, k;
  if(!b.model) return toast('Выберите товар');
- if(b.model==='Аксессуар'){ if(!b.acc) return toast('Выберите аксессуар'); n=b.acc }
- else if(b.model==='Другое'){ if(!(b.other||'').trim()) return toast('Опишите товар'); n=b.other.trim() }
+ const KMAP={'Аксессуар':'acc','Уход':'care','Куртка':'jacket','Гравировка':'engr','Ремонт':'repair','Доставка':'delivery','Доплата за заказ':'extra','Другое':'other'};
+ if(b.model==='Аксессуар'||b.model==='Уход'){ if(!b.acc) return toast('Выберите товар'); n=b.acc; k=KMAP[b.model] }
+ else if(b.model==='Доплата за заказ'){ n='Доплата за услугу заказа'; k='extra' }
+ else if(EXTRA_CATS.includes(b.model)){ const o=(b.other||'').trim(); if(!o&&b.model!=='Доставка') return toast('Опишите, что это'); n=(b.model==='Другое'?'':b.model+(o?': ':''))+o; k=KMAP[b.model] }
  else {
   const l=b.leather==='Другая'?(b.leatherX||'').trim():b.leather, so=b.sole==='Другая'?(b.soleX||'').trim():b.sole;
   if(!l) return toast('Выберите кожу'); if(!b.lining) return toast('Выберите подклад'); if(!so) return toast('Выберите подошву'); if(!b.size) return toast('Выберите размер');
-  n=`${b.model} ${l}, ${b.lining}, ${so} (${b.size})`; shoe=true }
- const p=num(b.price); if(!p) return toast('Укажите цену');
+  n=`${b.model} ${l}, ${b.lining}, ${so} (${b.size})`; shoe=true; k=sale.type==='Заказ (пошив)'?'order':'shoe' }
+ const p=num(b.price); if(!p&&k!=='repair') return toast('Укажите цену');
  const d=b.disc==='−10%'?Math.round(p*.1):b.disc==='−20%'?Math.round(p*.2):b.disc==='Своя сумма'?Math.min(num(b.discX),p):0;
- sale.items.push({n,p,d,s:shoe?1:0}); for(const k in draft) delete draft[k];
+ sale.items.push({n,p,d,s:shoe?1:0,k}); for(const k in draft) delete draft[k];
  tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success'); render();
 }
 function saleSubmit(){
  readSale(); const cert=sale.type==='Сертификат';
  let items=sale.items;
- if(cert){const v=num(sale.certv); if(!v) return toast('Укажите номинал'); items=[{n:`Сертификат ${(sale.certk||'Бумажный').toLowerCase()} на ${f(v)}`,p:v,d:0,s:0}]}
+ if(cert){const v=num(sale.certv); if(!v) return toast('Укажите номинал'); items=[{n:`Сертификат ${(sale.certk||'Бумажный').toLowerCase()} на ${f(v)}`,p:v,d:0,s:0,k:'cert'}]}
  if(!items.length) return toast('Добавьте товар в чек');
  const tot=items.reduce((a,i)=>a+i.p-i.d,0);
- const pay=sale.payOrder.filter(m=>sale.pay[m]>0).map(m=>({m,s:sale.pay[m]}));
- if(!pay.length) return toast('Укажите оплату');
+ const pay=sale.payOrder.filter(m=>sale.pay[m]>0).map(m=>({m,s:sale.pay[m],n:((sale.payNote||{})[m]||'').trim()}));
+ for(const p of pay) if(NOTE_PAY[p.m]&&!p.n) return toast(p.m+': '+NOTE_PAY[p.m].toLowerCase());
+ if(!pay.length&&tot>0) return toast('Укажите оплату');
  const pt=pay.reduce((a,p)=>a+p.s,0); if(pt!==tot) return toast(pt<tot?'Не хватает оплаты: '+f(tot-pt):'Оплата больше итога на '+f(pt-tot));
  if((D.cities[st.city].ip||[]).length && !sale.ip) return toast('Выберите ИП');
  if(String(sale.phone||'').replace(/\D/g,'').length<10) return toast('Проверьте телефон');
@@ -264,13 +293,19 @@ function saleSubmit(){
 }
 function readSale(){for(const k of ['phone','name','to','addr','note','certv','given']){const e=$(k); if(e) sale[k]=e.value}
  document.querySelectorAll('[data-pay]').forEach(e=>sale.pay[e.dataset.pay]=num(e.value));
+ sale.payNote=sale.payNote||{}; document.querySelectorAll('[data-paynote]').forEach(e=>sale.payNote[e.dataset.paynote]=e.value);
  for(const k of ['other','leatherX','soleX','price','discX']){const e=$(k); if(e) draft[k]=e.value}}
 
 // --- промежуточный ---
 function midScr(){const c=C(); setMain('Отправить отчёт', ()=>submit({a:'mid'}));
  return hero('Промежуточный отчёт', esc(st.city)) + daySummary(c) + `<div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото</b><div class="muted" style="margin-top:4px">🏬 Все стеллажи и витрины по очереди, чтобы был виден весь зал.</div></div>`}
-function daySummary(c){const t=c.t||{}; const sum=Object.values(t).reduce((a,b)=>a+b,0);
- return `<h2>За смену</h2><div class="card"><div class="stat"><span>Продаж</span><b>${c.n||0}</b></div>${Object.entries(t).map(([k,v])=>`<div class="stat"><span>${esc(k)}</span><b>${f(v)}</b></div>`).join('')}<div class="stat"><span>Выручка</span><b>${f(sum)}</b></div></div>`}
+function salesDD(c){const k=c.k||{}; const rows=Object.keys(KL).filter(x=>k[x]).map(x=>`<div class="stat"><span>${KL[x]}</span><b>${k[x]} шт</b></div>`).join('');
+ return `<details class="dd"><summary><span>Продаж</span><b>${c.n||0}</b></summary><div class="sub">${rows||'<div class="muted">Пока продаж нет</div>'}</div></details>`}
+function revDD(c){const t=c.t||{}, sum=Object.values(t).reduce((a,b)=>a+b,0), G=D.payment_groups||{};
+ const known=Object.values(G).flat(); const blocks=Object.entries(G).map(([g,l])=>{const r=l.filter(m=>t[m]); const st=r.reduce((a,m)=>a+t[m],0); return r.length?`<h3>${esc(g)} · ${f(st)}</h3>${r.map(m=>`<div class="stat"><span>${esc(m)}</span><b>${f(t[m])}</b></div>`).join('')}`:''}).join('');
+ const rest=Object.keys(t).filter(m=>!known.includes(m)); 
+ return `<details class="dd"><summary><span>Выручка</span><b>${f(sum)}</b></summary><div class="sub">${blocks+(rest.length?`<h3>Прочее</h3>${rest.map(m=>`<div class="stat"><span>${esc(m)}</span><b>${f(t[m])}</b></div>`).join('')}`:'')||'<div class="muted">Пока пусто</div>'}</div></details>`}
+function daySummary(c){return `<h2>За смену</h2><div class="card">${salesDD(c)}${revDD(c)}</div>`}
 
 // --- расход ---
 function expScr(){st.ek=st.ek||'Расход из кассы';
@@ -322,7 +357,7 @@ document.addEventListener('click',e=>{
  if(k==='city'){st.city=v; st.staff=[]; st.extra=[]; st.adding=false; go('home'); return}
  if(k==='extra'){addExtra(v); return}
  if(k==='staff'){st.staff=st.staff.includes(v)?st.staff.filter(x=>x!==v):[...st.staff,v]}
- else if(k==='type'){sale.type=v}
+ else if(k==='type'){sale.type=v; sale.items.forEach(i=>{if(i.k==='shoe'||i.k==='order') i.k=v==='Заказ (пошив)'?'order':'shoe'})}
  else if(k==='paym'){ if(sale.payOrder.includes(v)){sale.payOrder=sale.payOrder.filter(x=>x!==v);delete sale.pay[v]}
    else{const tot=sale.type==='Сертификат'?num(sale.certv):saleTotal(); sale.payOrder.push(v); sale.pay[v]=Math.max(0,tot-payTotal())} }
  else if(['ip','ch','get','certk'].includes(k)){sale[k]=v}
