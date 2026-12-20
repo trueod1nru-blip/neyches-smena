@@ -83,13 +83,11 @@ window.NEYCHES = {
    "Сертификат"
   ],
   "Банк": [
-   "Kaspi Gold",
    "Kaspi Pay / QR",
    "Kaspi Red",
    "Kaspi рассрочка",
    "Halyk",
-   "Freedom",
-   "Jusan"
+   "Freedom"
   ]
  },
  "channels": [
