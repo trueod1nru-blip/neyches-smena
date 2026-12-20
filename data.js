@@ -98,6 +98,6 @@ window.NEYCHES = {
   "WhatsApp",
   "TikTok",
   "Kaspi",
-  "Повторный клиент"
+  "Другое"
  ]
 };
