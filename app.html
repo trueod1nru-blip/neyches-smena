@@ -27,6 +27,7 @@ button,input,textarea{font:inherit;color:inherit}
 .pk:first-child{border-top:0}
 .pk b{font-size:14px;line-height:1.2}
 .pk .chips{margin-top:6px}
+.pkq{display:flex;align-items:center;gap:10px;margin-top:8px}.pkq>button:not(.chip){width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--glass);font-size:20px}.pkq b{min-width:22px;text-align:center;font-size:18px}.pkq .muted{font-size:12px}.pkq .chip{margin-left:auto}
 .pkh{display:flex;gap:10px;align-items:center}
 .pkh img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px;flex:none}
 .idisc{display:flex;gap:6px;margin-top:6px}
@@ -333,11 +334,13 @@ function pickList(){
  if(!words.length&&!sizes.length){el.innerHTML='<div class="muted" style="margin-top:8px">Начните вводить модель, кожу или цвет</div>'; return}
  const list=SK.data.p.map((p,ix)=>[p,ix]).filter(([p])=>{const t=(p.n+' '+p.f).toLowerCase(); return words.every(w=>t.includes(w))&&Object.keys(p.z).some(z=>okZ(p,z))}).slice(0,30);
  el.innerHTML=list.length?list.map(([p,ix])=>`<div class="pk"><div class="pkh">${p.i?`<img src="${esc(p.i)}" loading="lazy" onerror="this.remove()">`:''}<div><b>${esc(p.n)}</b><div class="muted">${p.p?f(p.p):'цена не указана'}</div></div></div>
-  <div class="chips">${Object.keys(p.z).filter(z=>okZ(p,z)).sort(szSort).map(z=>`<button type="button" class="chip" data-pick="${ix}|${esc(z)}">${esc(z||'Добавить')}${(p.z[z][ci]||0)>1?' · '+p.z[z][ci]+' шт':''}</button>`).join('')}</div></div>`).join(''):`<div class="muted" style="margin-top:8px">В ${esc(CITY_IN[st.city]||st.city)} ничего не нашлось. Если товара нет в МойСкладе, добавьте его вручную.</div>`;
+  ${(Object.keys(p.z).length===1&&p.z['']&&okZ(p,''))?qtyPick(p,ix,ci):`<div class="chips">${Object.keys(p.z).filter(z=>okZ(p,z)).sort(szSort).map(z=>`<button type="button" class="chip" data-pick="${ix}|${esc(z)}">${esc(z||'Добавить')}${(p.z[z][ci]||0)>1?' · '+p.z[z][ci]+' шт':''}</button>`).join('')}</div>`}</div>`).join(''):`<div class="muted" style="margin-top:8px">В ${esc(CITY_IN[st.city]||st.city)} ничего не нашлось. Если товара нет в МойСкладе, добавьте его вручную.</div>`;
 }
+function qtyPick(p,ix,ci){const q=(SK.qty||{})[ix]||1, max=p.z[''][ci]||1;
+ return `<div class="pkq"><button type="button" data-pkq="${ix}|-1">−</button><b>${q}</b><button type="button" data-pkq="${ix}|1">+</button><span class="muted">из ${max} шт</span><button type="button" class="chip on" data-pick="${ix}|">Добавить${q>1?' '+q+' шт':''}</button></div>`}
 function pickItem(ix,z){const p=SK.data.p[ix]; if(!p) return; if(!p.p) return toast('В МойСкладе нет цены, добавьте вручную');
  const k0=kindOf(p), k=k0==='shoe'&&sale.type==='Заказ (пошив)'?'order':k0;
- readSale(); const nm=p.n+(z?` (${z})`:''), ex=sale.items.findIndex(i=>i.n===nm&&i.p===p.p); if(ex>=0){sale.items[ex].q=iq(sale.items[ex])+1; st.newItem=ex} else {sale.items.push({n:nm,p:p.p,d:0,q:1,s:k0==='shoe'?1:0,k}); st.newItem=sale.items.length-1} SK.pq=''; closeSheet();
+ readSale(); const add=z?1:((SK.qty||{})[ix]||1); if(SK.qty) delete SK.qty[ix]; const nm=p.n+(z?` (${z})`:''), ex=sale.items.findIndex(i=>i.n===nm&&i.p===p.p); if(ex>=0){sale.items[ex].q=iq(sale.items[ex])+add; st.newItem=ex} else {sale.items.push({n:nm,p:p.p,d:0,q:add,s:k0==='shoe'?1:0,k}); st.newItem=sale.items.length-1} SK.pq=''; closeSheet();
  tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success'); const y=window.scrollY; render(); window.scrollTo(0,y)}
 
 // --- остатки ---
@@ -664,6 +667,7 @@ document.addEventListener('click',e=>{
  if(e.target.id==='itemDel'){sale.items.splice(st.ik,1); closeSheet(); const y=window.scrollY; render(); window.scrollTo(0,y); return}
  const shb=e.target.closest('[data-sheet]'); if(shb){openSheet(shb.dataset.sheet); return}
  if(e.target.id==='shClose'||e.target.id==='sheetBg'){closeSheet(); const y=window.scrollY; render(); window.scrollTo(0,y); return}
+ const pq2=e.target.closest('[data-pkq]'); if(pq2){const [ix,dq]=pq2.dataset.pkq.split('|').map(Number); const p=SK.data.p[ix], ci=SK.data.c.indexOf(st.city), max=(p&&p.z['']&&p.z[''][ci])||1; SK.qty=SK.qty||{}; SK.qty[ix]=Math.min(max,Math.max(1,(SK.qty[ix]||1)+dq)); pickList(); return}
  const pk=e.target.closest('[data-pick]'); if(pk){const [ix,z]=pk.dataset.pick.split('|'); pickItem(+ix,z); return}
  const cl=e.target.closest('[data-cl]'); if(cl){const [n,ph]=cl.dataset.cl.split('|'); if($('name')) $('name').value=n; if($('phone')&&ph) $('phone').value='8'+ph; readSale(); $('clsug').innerHTML=''; return}
  const idc=e.target.closest('[data-idisc]'); if(idc){readSale(); const [k,pc]=idc.dataset.idisc.split('|').map(Number); const it=sale.items[k]; if(it){it.d=Math.round(it.p*pc/100)} const y=window.scrollY; render(); window.scrollTo(0,y); return}
