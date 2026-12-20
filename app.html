@@ -164,6 +164,17 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 /* кнопки добавления */
 .addrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .addbtn{border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-radius:22px;padding:16px 14px;text-align:left;display:flex;flex-direction:column;gap:4px;font-size:16px;font-weight:600;cursor:pointer;box-shadow:0 12px 30px -20px rgba(0,0,0,.4)}
+.addrow{grid-template-columns:1.65fr 1fr;align-items:center;perspective:900px}
+.addrow .addbtn{transition:transform .55s var(--ease),opacity .55s,min-height .55s}
+.addrow.p-stock .stock,.addrow.p-custom .custom{min-height:128px;font-size:18px;z-index:2}
+.addrow.p-stock .stock span,.addrow.p-custom .custom span{font-size:34px}
+.addrow.p-stock .custom,.addrow.p-custom .stock{transform:scale(.9) rotateY(-16deg);opacity:.78;padding:12px}
+.addrow.p-stock .custom{transform-origin:left center}.addrow.p-custom .stock{transform-origin:left center}
+.addrow.p-custom .custom{order:1}.addrow.p-custom .stock{order:2}
+.addrow.spin.p-stock .stock,.addrow.spin.p-custom .custom{animation:discIn .7s var(--ease) both}
+.addrow.spin.p-stock .custom,.addrow.spin.p-custom .stock{animation:discOut .7s var(--ease) both}
+@keyframes discIn{from{transform:translateX(55%) scale(.8) rotateY(-35deg);opacity:.5}to{transform:none;opacity:1}}
+@keyframes discOut{from{transform:translateX(-90%) scale(1.15) rotateY(25deg);opacity:1}to{transform:scale(.9) rotateY(-16deg);opacity:.78}}
 .addbtn span{font-size:26px}.addbtn small{font-weight:400;color:var(--mut);font-size:12px;line-height:1.25}
 /* чек */
 .rcpt{position:relative;margin:16px 4px 26px;background:#fffdf7;color:#2b2723;border-radius:8px 8px 0 0;padding:18px 16px 20px;font:13.5px/1.45 ui-monospace,"SF Mono",Menlo,Consolas,monospace;box-shadow:0 18px 34px -22px rgba(0,0,0,.55)}
@@ -452,9 +463,10 @@ function saleScr(){
   h += `<h2>Сертификат</h2><div class="card">${chips('certk',['Бумажный','Электронный'],sale.certk||'Бумажный')}
    <input class="field money" id="certv" inputmode="numeric" placeholder="Номинал, ₸" value="${sale.certv||''}"></div>`;
  } else {
-  h += `<h2>Товары</h2><div class="addrow">
-   <button type="button" class="addbtn" data-sheet="stock"><span>📦</span>Из наличия<small>Поиск по остаткам ${esc(CITY_IN[st.city]||st.city||'')}</small></button>
-   <button type="button" class="addbtn" data-sheet="custom"><span>✏️</span>Своя позиция<small>${sale.type==='Заказ (пошив)'?'Пошив, кожа, подошва, размер':'Вручную: услуга, доплата, другое'}</small></button></div><div class="rcpt-inline">${receipt()}</div>`;
+  const prim=sale.type==='Заказ (пошив)'?'custom':'stock', spin=st.lastType&&st.lastType!==sale.type?' spin':''; st.lastType=sale.type;
+  h += `<h2>Товары</h2><div class="addrow p-${prim}${spin}">
+   <button type="button" class="addbtn stock" data-sheet="stock"><span>📦</span>Из наличия<small>Поиск по остаткам ${esc(CITY_IN[st.city]||st.city||'')}</small></button>
+   <button type="button" class="addbtn custom" data-sheet="custom"><span>✏️</span>Своя позиция<small>${sale.type==='Заказ (пошив)'?'Пошив, кожа, подошва, размер':'Вручную: услуга, доплата, другое'}</small></button></div><div class="rcpt-inline">${receipt()}</div>`;
  }
  const tot = cert?num(sale.certv):saleTotal(), left = tot-payTotal();
  h += `<h2>Оплата</h2><div class="card">${Object.entries(D.payment_groups||{}).map(([g,l])=>`<div class="paygrp">${esc(g)}</div>${chips('paym',l,sale.payOrder,true)}`).join('')}
