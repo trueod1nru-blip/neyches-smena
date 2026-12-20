@@ -320,7 +320,7 @@ function expScr(){st.ek=st.ek||'Расход из кассы';
   submit({a:'exp', kind:st.ek==='Расход из кассы'?'expense':'cash_out', amount:v, what:w})});
  return hero('Расход / инкассация', esc(st.city)) + `<h2>Что записать</h2>${chips('ek',['Расход из кассы','Инкассация / перевод'],st.ek)}
   <h2>Сумма</h2><input class="field" id="ev" inputmode="numeric" placeholder="Сумма, ₸">
-  ${st.ek==='Расход из кассы'?`<h2>На что</h2><input class="field" id="ew" placeholder="Например: игрушки на ёлку"><p class="muted">После записи бот попросит фото чека.</p>`
+  ${st.ek==='Расход из кассы'?`<h2>На что:</h2><input class="field" id="ew" placeholder="Например: влажные салфетки"><p class="muted">После записи бот попросит фото чека.</p>`
   :`<h2>Кому или куда</h2>${chips('eto',[...D.cash_out_to,'Другое'],st.eto)}${st.eto==='Другое'?'<input class="field" id="eo" placeholder="Кому">':''}`}`}
 
 // --- закрытие ---
