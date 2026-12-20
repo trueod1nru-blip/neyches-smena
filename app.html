@@ -443,7 +443,8 @@ function addExtra(n){n=(n||'').trim().replace(/\s+/g,' '); if(!n) return toast('
  if(!st.staff.includes(n)) st.staff.push(n); st.adding=false; render()}
 
 // --- продажа ---
-const NOTE_PAY = {'Бартер':'С кем и на что бартер','Подарок':'Кому и почему дарим','Перевод на карту':'Кому перевели (имя, банк)','Перевод в валюте':'Валюта и сумма, например 15 000 ₽','Золотая Корона':'Валюта и сумма перевода'};
+const NOTE_OPT = new Set(['Бартер','Подарок']);
+const NOTE_PAY = {'Бартер':'На что бартер (необязательно)','Подарок':'Почему дарим (необязательно)','Перевод на карту':'Кому перевели (имя, банк)','Перевод в валюте':'Валюта и сумма, например 15 000 ₽','Золотая Корона':'Валюта и сумма перевода'};
 const sale = {type:'Продажа', items:[], pay:{}, payOrder:[], ch:'Оффлайн', get:'Забрал в шоуруме'};
 const draft = {};
 const EXTRA_CATS = ['Аксессуар','Уход','Куртка','Гравировка','Ремонт','Доставка','Доплата за заказ','Другое'];
@@ -584,7 +585,7 @@ function saleSubmit(){
  if(!cert) items=items.map(i=>({n:i.n+(iq(i)>1?` × ${iq(i)}`:''),p:i.p*iq(i),d:iD(i),s:i.s,k:i.k}));
  const tot=items.reduce((a,i)=>a+i.p-i.d,0);
  const pay=sale.payOrder.filter(m=>sale.pay[m]>0).map(m=>({m,s:sale.pay[m],n:((sale.payNote||{})[m]||'').trim()}));
- for(const p of pay) if(NOTE_PAY[p.m]&&!p.n) return toast(p.m+': '+NOTE_PAY[p.m].toLowerCase());
+ for(const p of pay) if(NOTE_PAY[p.m]&&!NOTE_OPT.has(p.m)&&!p.n) return toast(p.m+': '+NOTE_PAY[p.m].toLowerCase());
  if(!pay.length&&tot>0) return toast('Укажите оплату');
  const pt=pay.reduce((a,p)=>a+p.s,0); if(pt!==tot) return toast(pt<tot?'Не хватает оплаты: '+f(tot-pt):'Оплата больше итога на '+f(pt-tot));
  if((D.cities[st.city].ip||[]).length && !sale.ip) return toast('Выберите ИП');
