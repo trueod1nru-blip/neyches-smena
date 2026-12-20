@@ -77,6 +77,17 @@ button{touch-action:manipulation}
 .tile b{font-size:17px}.tile span{font-size:26px}
 .tile.wide{grid-column:1/-1;min-height:72px;flex-direction:row;align-items:center;gap:12px;justify-content:flex-start}
 .tile.main{background:var(--acc);color:#fff}
+.sk{margin-top:10px;padding:12px}
+.skh{display:flex;gap:10px;align-items:center}
+.skh img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:10px;flex:none}
+.skh b{font-size:15px;line-height:1.2}
+.skt{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px;text-align:center}
+.skt th{font-weight:600;color:var(--hint,#999);padding:3px 2px;font-size:12px}
+.skt td{padding:4px 2px;border-top:1px solid rgba(127,127,127,.15);color:var(--hint,#999)}
+.skt td:first-child{text-align:left;font-weight:700;color:inherit}
+.skt td.y{color:inherit;font-weight:700}
+.skt .me{background:rgba(255,140,40,.13)}
+.sinfo{display:flex;justify-content:space-between;align-items:center;margin:8px 2px;font-size:13px}
 .field{display:block;width:100%;height:48px;border:0;border-radius:12px;background:var(--card);padding:0 14px;font-size:16px;margin-top:8px}
 textarea.field{height:76px;padding:12px 14px;resize:none}
 .row{display:flex;gap:8px;align-items:center}
@@ -125,7 +136,7 @@ async function loadAvatars(){
 }
 const avStyle = n => D.av[n] ? ` style="background-image:url(${D.av[n]})"` : '';
 const initials = n => D.av[n] ? '' : n.split(' ').map(x=>x[0]).join('').slice(0,2);
-const st = {screen:'home', city: S.me || Object.keys(D.cities)[0]};
+const st = {screen:location.hash==='#stock'?'stock':'home', city: S.me || Object.keys(D.cities)[0]};
 const _scr = new URLSearchParams(location.search).get('screen'); if (['open','sale','mid','exp','close'].includes(_scr)) st.screen = _scr;
 const f = n => Math.round(n||0).toLocaleString('ru-RU').replace(/\s/g,' ') + ' ₸';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -160,8 +171,52 @@ const cashTotal = () => Object.entries(cash).reduce((a,[d,c])=>a+d*c,0);
 function cashCounts(){const o={};for(const d in cash)if(cash[d])o[d]=cash[d];return o}
 
 // ---------- экраны ----------
+
+// --- остатки ---
+const SK={data:null,err:'',loading:false,q:'',size:''};
+const SSZ=['38','39','40','41','42','43','44','45','46','47'];
+const CAB={'Караганда':'Крг','Астана':'Аст','Алматы':'Алм'};
+function b64u(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0))}
+async function loadStock(){
+ if(SK.loading) return; SK.loading=true; SK.err='';
+ try{
+  if(!S.ak||!crypto.subtle) throw new Error('Переоткройте приложение кнопкой в боте');
+  const key=await crypto.subtle.importKey('raw',b64u(S.ak),'AES-GCM',false,['decrypt']);
+  const r=await fetch('s/stock.bin?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok) throw new Error('Остатки ещё не выгружены');
+  const b=new Uint8Array(await r.arrayBuffer());
+  const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
+  if(!window.DecompressionStream) throw new Error('Обновите Telegram, чтобы видеть остатки');
+  SK.data=JSON.parse(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+ }catch(e){SK.err=e.message||'Не удалось загрузить остатки'}
+ SK.loading=false; if(st.screen==='stock'){const y=window.scrollY; render(); window.scrollTo(0,y)}
+}
+function szSort(a,b){const x=parseFloat(a),y=parseFloat(b); return (isNaN(x)?999:x)-(isNaN(y)?999:y)||a.localeCompare(b)}
+function stockList(){
+ if(SK.err) return `<div class="card muted" style="margin-top:10px">${esc(SK.err)}</div>`;
+ if(!SK.data) return `<div class="card muted" style="margin-top:10px">Загружаю остатки…</div>`;
+ const C3=SK.data.c, words=SK.q.toLowerCase().split(/\s+/).filter(Boolean);
+ let list=SK.data.p.filter(p=>{const t=(p.n+' '+p.f).toLowerCase(); return words.every(w=>t.includes(w))});
+ if(SK.size) list=list.filter(p=>(p.z[SK.size]||[]).some(q=>q>0));
+ const tm=new Date(SK.data.t*1000), info=`<div class="sinfo"><span class="muted">Найдено: ${list.length} · обновлено ${tm.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})} ${tm.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span></div>`;
+ if(!list.length) return info+`<div class="card muted">Ничего не нашлось</div>`;
+ const more=list.length>60?`<div class="muted" style="text-align:center;margin:12px">Показаны первые 60. Уточните поиск.</div>`:'';
+ return info+list.slice(0,60).map(p=>{
+  const zs=Object.keys(p.z).filter(z=>!SK.size||z===SK.size).sort(szSort);
+  const tot=C3.map((_,i)=>zs.reduce((a,z)=>a+(p.z[z][i]||0),0));
+  return `<div class="card sk"><div class="skh">${p.i?`<img src="${esc(p.i)}" loading="lazy" onerror="this.remove()">`:''}<div><b>${esc(p.n)}</b><div class="muted">${esc(p.f||'')}${p.p?' · '+f(p.p):''}</div></div></div>
+  <table class="skt"><tr><th></th>${C3.map(c=>`<th class="${c===st.city?'me':''}">${esc(CAB[c]||c)}</th>`).join('')}</tr>
+  ${zs.map(z=>`<tr><td>${esc(z||'шт')}</td>${p.z[z].map((q,i)=>`<td class="${q?'y':''}${C3[i]===st.city?' me':''}">${q||'·'}</td>`).join('')}</tr>`).join('')}
+  ${zs.length>1?`<tr><td>Всего</td>${tot.map((q,i)=>`<td class="${q?'y':''}${C3[i]===st.city?' me':''}">${q||'·'}</td>`).join('')}</tr>`:''}</table></div>`}).join('')+more;
+}
+function drawStock(){const e=$('slist'); if(e) e.innerHTML=stockList()}
+function stockScr(){setMain(null); if(!SK.data&&!SK.loading&&!SK.err) loadStock();
+ return hero('Остатки','') + `<input class="field" id="sq" placeholder="Поиск: модель, кожа, цвет" value="${esc(SK.q)}" autocomplete="off">
+  <div class="chips" style="margin-top:8px">${SSZ.map(z=>`<button type="button" class="chip${SK.size===z?' on':''}" data-chip="ssz" data-v="${z}">${z}</button>`).join('')}</div>
+  <div id="slist">${stockList()}</div>`}
+
 function render(){
- const fn = {home, open:openScr, sale:saleScr, mid:midScr, exp:expScr, close:closeScr}[st.screen];
+ const fn = {home, open:openScr, sale:saleScr, mid:midScr, exp:expScr, close:closeScr, stock:stockScr}[st.screen];
  $('app').innerHTML = fn(); after(); fitTitle();
 }
 function hero(title, sub){return `<div class="hero ${C().o?'on':'off'}"><img class="logo" src="logo.png" alt="neyches"><h1>${title}</h1></div>`}
@@ -169,7 +224,7 @@ function hero(title, sub){return `<div class="hero ${C().o?'on':'off'}"><img cla
 function home(){
  const c=C(); setMain(null);
  let h = hero(c.o?'Смена открыта':'Смена закрыта', esc(st.city)) + `<h2>Шоурум</h2><div class="cities">${["Астана","Караганда","Алматы"].filter(n=>D.cities[n]).concat(Object.keys(D.cities).filter(n=>!["Астана","Караганда","Алматы"].includes(n))).map(n=>`<button type="button" class="ctile${n===st.city?' on':''}" data-chip="city" data-v="${esc(n)}" style="background-image:url(cities/${CIMG[n]||'karaganda'}.jpg)"><span>${esc(n)}</span></button>`).join('')}</div>`;
- if(!c.o) return h + `<h2>Начать день</h2><div class="tiles"><button class="tile wide img" data-go="open" style="background-image:url(tiles/open.jpg);background-position:30% 45%"><span>🟢</span><b>Открыть смену</b></button></div>`;
+ if(!c.o) return h + `<h2>Начать день</h2><div class="tiles"><button class="tile wide img" data-go="open" style="background-image:url(tiles/open.jpg);background-position:30% 45%"><span>🟢</span><b>Открыть смену</b></button><button class="tile wide" data-go="stock"><span>📦</span><b>Остатки по складам</b></button></div>`;
  h += `<h2>Сегодня</h2><div class="card">
   <div class="stat"><span>На смене</span><span class="avs">${(c.st||[]).map(n=>`<i${avStyle(n)}>${esc(initials(n))}</i>`).join('')}<b style="margin-left:6px">${esc((c.st||[]).map(n=>n.split(' ')[0]).join(', '))}</b></span></div>
   ${salesDD(c)}${revDD(c)}</div>
@@ -177,7 +232,7 @@ function home(){
   <button class="tile wide img big" data-go="sale" style="background-image:url(tiles/sale.jpg);background-position:50% 30%"><span>🧾</span><b>Новая продажа</b></button>
   <button class="tile img sm" data-go="mid" style="background-image:url(tiles/mid.jpg);background-position:55% 40%"><span>📊</span><b>Промежуточный отчёт</b></button>
   <button class="tile img sm" data-go="exp" style="background-image:url(tiles/expense.jpg);background-position:50% 55%"><span>💸</span><b>Расход / инкассация</b></button>
-  <button class="tile wide img sm" data-go="close" style="background-image:url(tiles/close.jpg);background-position:75% 55%"><span>🔴</span><b>Закрыть смену</b></button></div>`;
+  <button class="tile wide img sm" data-go="close" style="background-image:url(tiles/close.jpg);background-position:75% 55%"><span>🔴</span><b>Закрыть смену</b></button><button class="tile wide" data-go="stock"><span>📦</span><b>Остатки по складам</b></button></div>`;
  return h;
 }
 
@@ -350,7 +405,7 @@ function after(){}
 function fitTitle(){const h=document.querySelector('.hero h1'); if(!h) return; const w=h.parentElement.clientWidth-28; let fs=52; h.style.fontSize=fs+'px'; while(h.scrollWidth>w&&fs>20){fs-=1;h.style.fontSize=fs+'px'}}
 addEventListener('resize',()=>fitTitle());
 document.addEventListener('click',e=>{
- const g=e.target.closest('[data-go]'); if(g){ if(g.dataset.go!=='open'&&!C().o) return toast('Сначала откройте смену'); if(g.dataset.go==='mid') return submit({a:'mid'}); for(const k in cash) delete cash[k]; go(g.dataset.go); return }
+ const g=e.target.closest('[data-go]'); if(g){ if(!['open','stock'].includes(g.dataset.go)&&!C().o) return toast('Сначала откройте смену'); if(g.dataset.go==='mid') return submit({a:'mid'}); for(const k in cash) delete cash[k]; go(g.dataset.go); return }
  const cb=e.target.closest('[data-cash]'); if(cb){const d=+cb.dataset.cash; cash[d]=Math.max(0,(cash[d]||0)+ +cb.dataset.k); $('ci'+d).value=cash[d]||''; cashUpdate(); tg&&tg.HapticFeedback&&tg.HapticFeedback.selectionChanged(); return}
  if(e.target.closest('#addPerson')){st.adding=!st.adding; render(); return}
  if(e.target.id==='addName'){addExtra(($('newName')||{}).value); return}
@@ -361,6 +416,7 @@ document.addEventListener('click',e=>{
  const ch=e.target.closest('[data-chip]'); if(!ch) return;
  const k=ch.dataset.chip, v=ch.dataset.v;
  if(st.screen==='sale') readSale();
+ if(k==='ssz'){SK.size=SK.size===v?'':v; render(); return}
  if(k==='city'){st.city=v; st.staff=[]; st.extra=[]; st.adding=false; go('home'); return}
  if(k==='extra'){addExtra(v); return}
  if(k==='staff'){st.staff=st.staff.includes(v)?st.staff.filter(x=>x!==v):[...st.staff,v]}
@@ -375,6 +431,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-cash]'))e.preventDefault()},{passive:false});
 document.addEventListener('input',e=>{
+ if(e.target.id==='sq'){SK.q=e.target.value; clearTimeout(window._sq); window._sq=setTimeout(drawStock,200); return}
  if(e.target.id&&e.target.id.startsWith('ci')){cash[+e.target.id.slice(2)]=Math.max(0,num(e.target.value)); cashUpdate(); return}
  if(st.screen==='sale'&&(e.target.dataset.pay!==undefined||e.target.id==='given'||e.target.id==='certv')){readSale(); clearTimeout(window._rt); window._rt=setTimeout(()=>{const a=document.activeElement, id=a&&(a.id||a.dataset.pay), y=window.scrollY; render(); window.scrollTo(0,y); const n=id&&($(id)||document.querySelector(`[data-pay="${CSS.escape(id)}"]`)); if(n){n.focus(); const l=n.value.length; try{n.setSelectionRange(l,l)}catch(_){}}},700)}
 });
