@@ -135,7 +135,8 @@ function openScr(){
   <h2>Касса на начало</h2><div class="muted" style="margin-bottom:8px">Пересчитайте кассу, чтобы убедиться, что всё на месте.${exp!=null?' По прошлому закрытию должно быть <b>'+f(exp)+'</b>.':''}</div>
   <div class="card stick"><div class="big" id="ctot">${f(t)}</div><div id="cdiff" class="${diff?'bad':'ok'}">${exp!=null&&t?(diff?'Разница '+(diff>0?'+':'')+f(diff):'Сходится ✓'):''}</div></div>
   <div style="margin-top:10px">${cashHtml()}</div>
-  <div id="noteBox" ${exp!=null&&t&&diff?'':'hidden'}><h2>Почему не сходится?</h2><textarea class="field" id="note" placeholder="Объясните разницу"></textarea></div>`;
+  <div id="noteBox" ${exp!=null&&t&&diff?'':'hidden'}><h2>Почему не сходится?</h2><textarea class="field" id="note" placeholder="Объясните разницу"></textarea></div>
+  <div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото</b><div class="muted" style="margin-top:4px">🤳 Селфи на рабочем месте, чтобы были видны часы.</div></div>`;
 }
 
 // --- продажа ---
@@ -224,7 +225,7 @@ function readSale(){for(const k of ['phone','name','to','addr','note','certv','g
 
 // --- промежуточный ---
 function midScr(){const c=C(); setMain('Отправить отчёт', ()=>submit({a:'mid'}));
- return hero('Промежуточный отчёт', esc(st.city)) + daySummary(c) + `<p class="muted">После отправки бот попросит фото экранов терминалов.</p>`}
+ return hero('Промежуточный отчёт', esc(st.city)) + daySummary(c) + `<div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото</b><div class="muted" style="margin-top:4px">🏬 Все стеллажи и витрины по очереди, чтобы был виден весь зал.</div></div>`}
 function daySummary(c){const t=c.t||{}; const sum=Object.values(t).reduce((a,b)=>a+b,0);
  return `<h2>За смену</h2><div class="card"><div class="stat"><span>Продаж</span><b>${c.n||0}</b></div>${Object.entries(t).map(([k,v])=>`<div class="stat"><span>${esc(k)}</span><b>${f(v)}</b></div>`).join('')}<div class="stat"><span>Выручка</span><b>${f(sum)}</b></div></div>`}
 
@@ -250,7 +251,7 @@ function closeScr(){const c=C(), exp=c.e||0, t=cashTotal(), diff=t-exp;
   <h2>Пересчёт по купюрам</h2><div class="card stick"><div class="big" id="ctot">${f(t)}</div><div id="cdiff" class="${diff?'bad':'ok'}">${t?(diff?'Разница '+(diff>0?'+':'')+f(diff):'Сходится ✓'):''}</div></div>
   <div style="margin-top:10px">${cashHtml()}</div>
   <div id="noteBox" ${t&&diff?'':'hidden'}><h2>Почему не сходится?</h2><textarea class="field" id="note" placeholder="Без объяснения закрыть смену нельзя"></textarea></div>
-  <p class="muted">После закрытия бот попросит фото Z-отчётов терминалов.</p>`}
+  <div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото по шагам</b><div class="muted" style="margin-top:4px">1. 🖥 Отчёты всех терминалов: Halyk, Kaspi, Freedom<br>2. 🧾 X/Z-отчёт кассы на экране<br>3. 📋 Таблицу продаж за сегодня<br>4. 🏬 Весь магазин: все стеллажи и витрины</div></div>`}
 
 function cashUpdate(){const t=cashTotal(), c=C(); const exp=st.screen==='close'?(c.e||0):c.last;
  for(const d of [...DEN,...COINS]){const e=$('cs'+d); if(e) e.textContent=f(d*(cash[d]||0))}
