@@ -9,8 +9,14 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:0 14px 110px}
 button,input,textarea{font:inherit;color:inherit}
-.hero{margin:0 -14px 14px;padding:20px 18px 18px;background:linear-gradient(135deg,#2a1a10,#6b3a1c 60%,#a5652f);color:#fff;border-radius:0 0 22px 22px}
-.brand{font-weight:800;letter-spacing:.16em;font-size:13px;opacity:.85}
+.hero{margin:0 -14px 14px;padding:56px 18px 18px;min-height:200px;background:linear-gradient(180deg,rgba(20,12,6,.05) 30%,rgba(20,12,6,.85)),url(hero.jpg) center/cover,#2a1a10;color:#fff;border-radius:0 0 22px 22px;display:flex;flex-direction:column;justify-content:flex-end}
+.cities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ctile{position:relative;height:100px;border:0;border-radius:16px;overflow:hidden;background:#333 center/cover;color:#fff;font-size:16px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding:10px 4px;cursor:pointer;transition:transform .15s,filter .15s}
+.ctile::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.7))}
+.ctile span{position:relative;text-shadow:0 1px 6px #000}
+.ctile:not(.on){filter:saturate(.55) brightness(.75)}
+.ctile.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--acc2);transform:scale(1.02)}
+.brand{font-weight:700;letter-spacing:.06em;font-size:14px;opacity:.9}
 .hero h1{margin:6px 0 2px;font-size:26px;line-height:1.1}
 .hero p{margin:0;opacity:.85;font-size:14px}
 h2{font-size:15px;color:var(--mut);font-weight:600;margin:20px 0 8px}
@@ -70,6 +76,7 @@ const f = n => Math.round(n||0).toLocaleString('ru-RU').replace(/\s/g,' ') + ' �
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = v => parseInt(String(v||'').replace(/\D/g,'')) || 0;
 const $ = id => document.getElementById(id);
+const CIMG = {'Караганда':'karaganda','Астана':'astana','Алматы':'almaty'};
 const C = () => S.cities[st.city] || {};
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600);tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('error')}
 function chips(name, opts, sel, multi){return `<div class="chips">${opts.map(o=>`<button type="button" class="chip${(multi?sel.includes(o):sel===o)?' on':''}" data-chip="${esc(name)}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
@@ -100,11 +107,11 @@ function render(){
  const fn = {home, open:openScr, sale:saleScr, mid:midScr, exp:expScr, close:closeScr}[st.screen];
  $('app').innerHTML = fn(); after();
 }
-function hero(title, sub){return `<div class="hero"><div class="brand">NEYCHES · СМЕНА</div><h1>${title}</h1><p>${sub||''}</p></div>`}
+function hero(title, sub){return `<div class="hero"><div class="brand">neyches.showroom</div><h1>${title}</h1><p>${sub||''}</p></div>`}
 
 function home(){
  const c=C(); setMain(null);
- let h = hero(c.o?'Смена идёт':'Смена закрыта', esc(st.city)) + `<h2>Шоурум</h2>${chips('city',Object.keys(D.cities),st.city)}`;
+ let h = hero(c.o?'Смена открыта':'Смена закрыта', esc(st.city)) + `<h2>Шоурум</h2><div class="cities">${Object.keys(D.cities).map(n=>`<button type="button" class="ctile${n===st.city?' on':''}" data-chip="city" data-v="${esc(n)}" style="background-image:url(cities/${CIMG[n]||'karaganda'}.jpg)"><span>${esc(n)}</span></button>`).join('')}</div>`;
  if(!c.o) return h + `<h2>Начать день</h2><div class="tiles"><button class="tile wide main" data-go="open"><span>🟢</span><b>Открыть смену</b></button></div>`;
  h += `<h2>Сегодня</h2><div class="card">
   <div class="stat"><span>На смене</span><b>${esc((c.st||[]).join(', '))}</b></div>
