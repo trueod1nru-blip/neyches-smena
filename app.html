@@ -150,6 +150,7 @@ details.dd[open] .sub{animation:drop .4s var(--ease)}
 #sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .4s;z-index:50}
 #sheet{position:fixed;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;z-index:51;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border-radius:28px 28px 0 0;padding:8px 16px 48px;transform:translateY(105%);transition:transform .55s var(--ease);box-shadow:0 -12px 40px -12px rgba(0,0,0,.4);overscroll-behavior:contain}
 body.sh #sheet{transform:none}body.sh #sheetBg{opacity:1;pointer-events:auto}body.sh{overflow:hidden}
+body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),visibility 0s .55s}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--mut);opacity:.35;margin:4px auto 12px}
 .shh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.shh b{font-size:21px;letter-spacing:-.01em}
 .shh button{border:0;background:var(--glass);border-radius:50%;width:32px;height:32px;font-size:15px;color:var(--mut)}
@@ -174,6 +175,24 @@ body.sh #sheet{transform:none}body.sh #sheetBg{opacity:1;pointer-events:auto}bod
 .rempty{color:#a39a8e;text-align:center;padding:16px 0 6px;border-top:1px dashed #d9d0c2;font-size:12.5px}
 .rl.new{animation:print .6s var(--ease)}
 @keyframes print{from{opacity:0;transform:translateY(-10px);filter:blur(2px)}}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rcpt-side{display:none}
+.skg{display:block}
+@media (min-width:760px){
+ body{max-width:1180px;margin:0 auto;padding:0 28px 120px}
+ .hero{margin:0 -28px 18px;min-height:230px}
+ .sgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
+ .rcpt-side{display:block;position:sticky;top:16px}
+ .rcpt-inline{display:none}
+ .skg{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+ .skg .sk{margin-top:0}
+ .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .tile.img.big{grid-column:1/-1}
+ .cities .ctile{height:130px}
+ #sheet{left:50%;right:auto;width:600px;margin-left:-300px;bottom:24px;border-radius:28px;max-height:80vh}
+ body.sh #sheet{transform:none}
+ #sheet{transform:translateY(calc(100% + 40px))}
+}
 </style></head><body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
@@ -326,7 +345,7 @@ function stockList(){
   ${zs.length>1?`<tr><td>Всего</td>${tot.map((q,i)=>`<td class="${q?'y':''}${C3[i]===st.city?' me':''}">${q||'·'}</td>`).join('')}</tr>`:''}</table></div>`};
  const LIM=60, a1=mine.slice(0,LIM), a2=other.slice(0,Math.max(0,LIM-a1.length));
  const more=list.length>LIM?`<div class="muted" style="text-align:center;margin:12px">Показаны первые ${LIM}. Уточните поиск.</div>`:'';
- return info+a1.map(card).join('')+(a2.length?`<div class="sdiv">${ci>=0?'Нет в '+esc(CITY_IN[st.city]||st.city)+', есть в других городах':'Другие города'}</div>`+a2.map(card).join(''):'')+more;
+ return info+`<div class="skg">${a1.map(card).join('')}</div>`+(a2.length?`<div class="sdiv">${ci>=0?'Нет в '+esc(CITY_IN[st.city]||st.city)+', есть в других городах':'Другие города'}</div><div class="skg">${a2.map(card).join('')}</div>`:'')+more;
 }
 const CITY_IN={'Караганда':'Караганде','Астана':'Астане','Алматы':'Алматы'};
 function drawStock(){const e=$('slist'); if(e) e.innerHTML=stockList()}
@@ -413,7 +432,7 @@ function saleScr(){
  } else {
   h += `<h2>Товары</h2><div class="addrow">
    <button type="button" class="addbtn" data-sheet="stock"><span>📦</span>Из наличия<small>Поиск по остаткам ${esc(CITY_IN[st.city]||st.city||'')}</small></button>
-   <button type="button" class="addbtn" data-sheet="custom"><span>✏️</span>Своя позиция<small>${sale.type==='Заказ (пошив)'?'Пошив, кожа, подошва, размер':'Вручную: услуга, доплата, другое'}</small></button></div>` + receipt();
+   <button type="button" class="addbtn" data-sheet="custom"><span>✏️</span>Своя позиция<small>${sale.type==='Заказ (пошив)'?'Пошив, кожа, подошва, размер':'Вручную: услуга, доплата, другое'}</small></button></div><div class="rcpt-inline">${receipt()}</div>`;
  }
  const tot = cert?num(sale.certv):saleTotal(), left = tot-payTotal();
  h += `<h2>Оплата</h2><div class="card">${Object.entries(D.payment_groups||{}).map(([g,l])=>`<div class="paygrp">${esc(g)}</div>${chips('paym',l,sale.payOrder,true)}`).join('')}
@@ -427,13 +446,42 @@ function saleScr(){
   <h2>Откуда клиент</h2>${chips('ch',D.channels,sale.ch)}
   ${sale.ch==='Другое'?`<input class="field" id="chx" placeholder="Откуда именно" value="${esc(sale.chx||'')}">`:''}
   <h2>Как забирает</h2>${chips('get',['Забрал в шоуруме','Самовывоз позже','Доставка'],sale.get)}
-  ${sale.get==='Доставка'?`<input class="field" id="addr" placeholder="Город, улица, дом, кв." value="${esc(sale.addr||'')}">`:''}
+  ${sale.get==='Доставка'?deliveryHtml():''}
   <h2>Как узнал о нас</h2>${chips('src',SOURCES,sale.src)}
   ${sale.src==='Другое'?`<input class="field" id="srcx" placeholder="Как именно узнал" value="${esc(sale.srcx||'')}">`:''}
   <h2>Комментарий</h2><textarea class="field" id="note" placeholder="Необязательно">${esc(sale.note||'')}</textarea>`;
  st.newItem=null;
- return h;
+ const top=hero('Новая продажа', esc(st.city)); const body=h.slice(top.length);
+ return top+`<div class="sgrid"><div>${body}</div><div class="rcpt-side">${cert?'':receipt()}</div></div>`;
 }
+// --- доставка ---
+const DMETH=['Казпочта','СДЭК','Курьер / такси','DHL','Другое'];
+const KZC=['Алматы','Астана','Шымкент','Караганда','Актобе','Тараз','Павлодар','Усть-Каменогорск','Семей','Атырау','Костанай','Кызылорда','Уральск','Петропавловск','Актау','Темиртау','Туркестан','Кокшетау','Талдыкорган','Экибастуз','Рудный','Жезказган','Жанаозен','Балхаш','Кентау','Сатпаев','Конаев','Каскелен','Степногорск','Риддер','Аксу','Шахтинск','Сарань','Абай','Щучинск','Лисаковск','Арыс','Аральск','Байконур','Жаркент','Текели','Сарыагаш','Шу','Кульсары','Житикара','Аягоз','Алтай','Есик','Талгар','Хромтау','Алга','Кандыагаш','Приозерск','Каражал','Каратау','Ленгер','Шардара','Жетысай','Атбасар','Макинск','Акколь','Ерейментау','Есиль','Аркалык','Тобыл','Булаево','Тайынча','Курчатов','Шемонаиха','Серебрянск','Каркаралинск','Косшы','Эмба','Шалкар','Казалинск','Жанатас','Ушарал','Уштобе','Сарканд','Кордай','Мерке','Талас','Каратобе','Тараз','Атасу','Осакаровка','Топар','Новая Дубовка','Ботакара'];
+function deliveryHtml(){const d=sale.dl=sale.dl||{};
+ return `<div class="card" style="margin-top:10px">${chips('dm',DMETH,d.m)}
+  ${d.m==='Другое'?`<input class="field" id="dmx" placeholder="Чем отправляем" value="${esc(d.mx||'')}">`:''}
+  <input class="field" id="dcity" placeholder="Город или посёлок" value="${esc(d.city||'')}" autocomplete="off"><div id="dcsug"></div>
+  <input class="field" id="dstreet" placeholder="Улица или микрорайон" value="${esc(d.street||'')}" autocomplete="off"><div id="dssug"></div>
+  <div class="dgrid"><input class="field" id="dhouse" placeholder="Дом" value="${esc(d.house||'')}"><input class="field" id="dapt" placeholder="Кв. / офис" value="${esc(d.apt||'')}"></div>
+  <input class="field" id="dnote" placeholder="Индекс, отделение, примечание (необязательно)" value="${esc(d.note||'')}"></div>`}
+function readDl(){const d=sale.dl=sale.dl||{}; for(const [k,id] of [['mx','dmx'],['city','dcity'],['street','dstreet'],['house','dhouse'],['apt','dapt'],['note','dnote']]){const e=$(id); if(e) d[k]=e.value}}
+function dlAddr(){const d=sale.dl||{}; const m=d.m==='Другое'?(d.mx||'').trim()||'Другое':(d.m||'');
+ const parts=[(d.city||'').trim(),(d.street||'').trim(),d.house&&d.house.trim()?'д. '+d.house.trim():'',d.apt&&d.apt.trim()?'кв. '+d.apt.trim():'',(d.note||'').trim()].filter(Boolean);
+ return (m?m+': ':'')+parts.join(', ')}
+function citySug(){const el=$('dcsug'); if(!el) return; const q=(($('dcity')||{}).value||'').trim().toLowerCase();
+ const r=q?[...new Set(KZC)].filter(c=>c.toLowerCase().startsWith(q)).slice(0,6):[];
+ el.innerHTML=r.length&&!(r.length===1&&r[0].toLowerCase()===q)?`<div class="sug">${r.map(c=>`<button type="button" data-dc="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+let stSeq=0;
+async function streetSug(){const el=$('dssug'); if(!el) return; const q=(($('dstreet')||{}).value||'').trim(), c=(($('dcity')||{}).value||'').trim();
+ if(q.length<3){el.innerHTML=''; return} const my=++stSeq;
+ try{const r=await fetch('https://photon.komoot.io/api/?limit=8&osm_tag=highway&q='+encodeURIComponent(q+(c?' '+c:'')));
+  const j=await r.json(); if(my!==stSeq) return;
+  const seen=new Set(), out=[];
+  for(const f of j.features||[]){const p=f.properties||{}; if(p.countrycode&&p.countrycode!=='KZ') continue; const nm=p.name; if(!nm) continue;
+   const town=p.city||p.town||p.village||p.county||''; if(c&&town&&!town.toLowerCase().includes(c.toLowerCase().slice(0,4))) continue;
+   const key=nm+'|'+town; if(seen.has(key)) continue; seen.add(key); out.push([nm,town]); if(out.length>=5) break}
+  el.innerHTML=out.length?`<div class="sug">${out.map(([n,t])=>`<button type="button" data-ds="${esc(n)}">${esc(n)}<small>${esc(t)}</small></button>`).join('')}</div>`:'';
+ }catch(_){el.innerHTML=''}}
 // --- шторка ---
 function openSheet(kind){readSale(); st.sheet=kind; if(kind==='stock'){SK.pq=''} drawSheet(); setMain(null,null); const fb=$('fallback'); if(fb) fb.style.display='none'; requestAnimationFrame(()=>document.body.classList.add('sh')); if(kind==='stock') setTimeout(()=>{const q=$('pq'); q&&q.focus()},450)}
 function closeSheet(silent){ if(!st.sheet) return; readSale(); st.sheet=null; document.body.classList.remove('sh'); if(!silent){ if(st.screen==='sale') setMain('Провести продажу', saleSubmit) } setTimeout(()=>{ if(!st.sheet) $('sheet').innerHTML='' },550)}
@@ -491,13 +539,13 @@ function saleSubmit(){
  if(String(sale.phone||'').replace(/\D/g,'').length<10) return toast('Проверьте телефон');
  if(!(sale.name||'').trim()) return toast('Укажите имя покупателя');
  if(cert && !(sale.to||'').trim()) return toast('Кому сертификат?');
- if(sale.get==='Доставка' && !(sale.addr||'').trim()) return toast('Укажите адрес доставки');
+ if(sale.get==='Доставка'){const d=sale.dl||{}; if(!d.m) return toast('Чем отправляем?'); if(!(d.city||'').trim()) return toast('Укажите город доставки'); if(!(d.street||'').trim()&&!(d.note||'').trim()) return toast('Укажите улицу или отделение')}
  if(!sale.src) return toast('Как клиент узнал о нас?');
  const ch = sale.given && num(sale.given) > (sale.pay['Наличные']||0) ? num(sale.given)-(sale.pay['Наличные']||0) : 0;
  let note=(sale.note||'').trim(); if(sale.get==='Самовывоз позже') note=('Самовывоз. '+note).trim();
- submit({a:'sale', type:sale.type, items, pay, change:ch, ip:sale.ip||'', phone:sale.phone.trim(), name:sale.name.trim(), to:(sale.to||'').trim(), ch:sale.ch==='Другое'&&(sale.chx||'').trim()?'Другое: '+sale.chx.trim():sale.ch, src:sale.src==='Другое'&&(sale.srcx||'').trim()?sale.srcx.trim():(sale.src||''), addr:sale.get==='Доставка'?sale.addr.trim():'', note});
+ submit({a:'sale', type:sale.type, items, pay, change:ch, ip:sale.ip||'', phone:sale.phone.trim(), name:sale.name.trim(), to:(sale.to||'').trim(), ch:sale.ch==='Другое'&&(sale.chx||'').trim()?'Другое: '+sale.chx.trim():sale.ch, src:sale.src==='Другое'&&(sale.srcx||'').trim()?sale.srcx.trim():(sale.src||''), addr:sale.get==='Доставка'?dlAddr():'', note});
 }
-function readSale(){for(const k of ['phone','name','to','addr','note','certv','given','chx','srcx']){const e=$(k); if(e) sale[k]=e.value}
+function readSale(){readDl(); for(const k of ['phone','name','to','note','certv','given','chx','srcx']){const e=$(k); if(e) sale[k]=e.value}
  document.querySelectorAll('[data-pay]').forEach(e=>sale.pay[e.dataset.pay]=num(e.value));
  sale.payNote=sale.payNote||{}; document.querySelectorAll('[data-paynote]').forEach(e=>sale.payNote[e.dataset.paynote]=e.value);
  for(const k of ['other','leatherX','soleX','price','discX']){const e=$(k); if(e) draft[k]=e.value}}
@@ -550,6 +598,8 @@ function fitTitle(){const h=document.querySelector('.hero h1'); if(!h) return; c
 addEventListener('resize',()=>fitTitle());
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]'); if(g){ if(!['open','stock'].includes(g.dataset.go)&&!C().o) return toast('Сначала откройте смену'); if(g.dataset.go==='mid') return submit({a:'mid'}); for(const k in cash) delete cash[k]; go(g.dataset.go); return }
+ const dc=e.target.closest('[data-dc]'); if(dc){$('dcity').value=dc.dataset.dc; readDl(); $('dcsug').innerHTML=''; $('dstreet')&&$('dstreet').focus(); return}
+ const ds=e.target.closest('[data-ds]'); if(ds){$('dstreet').value=ds.dataset.ds; readDl(); $('dssug').innerHTML=''; $('dhouse')&&$('dhouse').focus(); return}
  const shb=e.target.closest('[data-sheet]'); if(shb){openSheet(shb.dataset.sheet); return}
  if(e.target.id==='shClose'||e.target.id==='sheetBg'){closeSheet(); const y=window.scrollY; render(); window.scrollTo(0,y); return}
  const pk=e.target.closest('[data-pick]'); if(pk){const [ix,z]=pk.dataset.pick.split('|'); pickItem(+ix,z); return}
@@ -574,6 +624,7 @@ document.addEventListener('click',e=>{
  else if(k==='paym'){ if(sale.payOrder.includes(v)){sale.payOrder=sale.payOrder.filter(x=>x!==v);delete sale.pay[v]}
    else{const tot=sale.type==='Сертификат'?num(sale.certv):saleTotal(); sale.payOrder.push(v); sale.pay[v]=Math.max(0,tot-payTotal())} }
  else if(['ip','ch','get','certk','src'].includes(k)){sale[k]=v}
+ else if(k==='dm'){readDl(); sale.dl.m=v}
  else if(['model','acc','leather','lining','sole','size','disc'].includes(k)){ if(k==='model'&&draft.model!==v){for(const x in draft) delete draft[x]} draft[k]=v }
  else if(k==='ek'||k==='eto'){st[k]=v}
  tg&&tg.HapticFeedback&&tg.HapticFeedback.selectionChanged();
@@ -581,6 +632,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-cash]'))e.preventDefault()},{passive:false});
 document.addEventListener('input',e=>{
+ if(e.target.id==='dcity'){citySug(); return}
+ if(e.target.id==='dstreet'){clearTimeout(window._ds); window._ds=setTimeout(streetSug,350); return}
  if(e.target.id==='pq'){SK.pq=e.target.value; clearTimeout(window._pq); window._pq=setTimeout(pickList,150); return}
  if(e.target.id==='name'||e.target.id==='phone'){clearTimeout(window._cq); window._cq=setTimeout(clientSug,120)}
  if(e.target.id==='sq'){SK.q=e.target.value; clearTimeout(window._sq); window._sq=setTimeout(drawStock,200); return}
