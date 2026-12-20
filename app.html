@@ -9,7 +9,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:0 14px 110px}
 button,input,textarea{font:inherit;color:inherit}
-.hero{margin:0 -14px 14px;padding:56px 18px 18px;min-height:200px;background:linear-gradient(180deg,rgba(14,8,4,.35),rgba(14,8,4,.6) 45%,rgba(14,8,4,.92)),url(hero.jpg) center/cover,#2a1a10;color:#fff;border-radius:0 0 22px 22px;position:relative;display:flex;flex-direction:column;justify-content:flex-end}
+.hero{margin:0 -14px 14px;padding:50px 12px;min-height:200px;background:linear-gradient(180deg,rgba(14,8,4,.45),rgba(14,8,4,.6)),url(hero.jpg) center/cover,#2a1a10;color:#fff;border-radius:0 0 22px 22px;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .cities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ctile{position:relative;height:100px;border:0;border-radius:16px;overflow:hidden;background:#333 center/cover;color:#fff;font-size:16px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding:10px 4px;cursor:pointer;transition:transform .15s,filter .15s}
 .ctile::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.7))}
@@ -105,7 +105,7 @@ function cashCounts(){const o={};for(const d in cash)if(cash[d])o[d]=cash[d];ret
 // ---------- экраны ----------
 function render(){
  const fn = {home, open:openScr, sale:saleScr, mid:midScr, exp:expScr, close:closeScr}[st.screen];
- $('app').innerHTML = fn(); after();
+ $('app').innerHTML = fn(); after(); fitTitle();
 }
 function hero(title, sub){return `<div class="hero"><img class="logo" src="logo.png" alt="neyches"><h1>${title}</h1></div>`}
 
@@ -269,6 +269,8 @@ function cashUpdate(){const t=cashTotal(), c=C(); const exp=st.screen==='close'?
 
 // ---------- события ----------
 function after(){}
+function fitTitle(){const h=document.querySelector('.hero h1'); if(!h) return; const w=h.parentElement.clientWidth-28; let fs=52; h.style.fontSize=fs+'px'; while(h.scrollWidth>w&&fs>20){fs-=1;h.style.fontSize=fs+'px'}}
+addEventListener('resize',()=>fitTitle());
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]'); if(g){ if(g.dataset.go!=='open'&&!C().o) return toast('Сначала откройте смену'); for(const k in cash) delete cash[k]; go(g.dataset.go); return }
  const cb=e.target.closest('[data-cash]'); if(cb){const d=+cb.dataset.cash; cash[d]=Math.max(0,(cash[d]||0)+ +cb.dataset.k); $('ci'+d).value=cash[d]||''; cashUpdate(); tg&&tg.HapticFeedback&&tg.HapticFeedback.selectionChanged(); return}
