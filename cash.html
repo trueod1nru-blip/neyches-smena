@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Пересчёт кассы</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:var(--tg-theme-bg-color,#fff);--ink:var(--tg-theme-text-color,#111);--mut:var(--tg-theme-hint-color,#8a94a0);--card:var(--tg-theme-secondary-bg-color,#f1f3f6);--acc:var(--tg-theme-button-color,#2481cc);--acc-ink:var(--tg-theme-button-text-color,#fff);--red:#d9480f;--green:#2b8a3e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:14px 14px 90px}
+h1{font-size:22px;margin:0 0 2px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.list{display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 46px 74px 46px;gap:6px;align-items:center;background:var(--card);border-radius:12px;padding:6px 6px 6px 14px}
+.row b{font-size:17px}
+.row small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.row input{width:100%;height:44px;font-size:20px;text-align:center;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font-weight:600}
+.row button,.coins{height:44px;border:0;border-radius:10px;background:var(--bg);color:var(--acc);font-size:22px;font-weight:600;cursor:pointer}
+.coins{width:100%;margin:10px 0 6px;font-size:15px;background:var(--card)}
+.sum{position:sticky;top:0;background:var(--bg);padding:8px 0 10px;margin-bottom:8px;border-bottom:1px solid var(--card);z-index:2}
+.big{font-size:30px;font-weight:700;line-height:1.1}
+.diff{font-size:15px;font-weight:600;margin-top:2px}
+.ok{color:var(--green)}.bad{color:var(--red)}
+#done{display:none;position:fixed;left:14px;right:14px;bottom:14px;height:52px;border:0;border-radius:12px;background:var(--acc);color:var(--acc-ink);font-size:17px;font-weight:600}
+</style></head><body>
+<h1>Пересчёт кассы</h1>
+<p class="sub" id="who"></p>
+<div class="sum"><div class="big" id="total">0 ₸</div><div class="diff" id="diff"></div></div>
+<div class="list" id="notes"></div>
+<button class="coins" id="toggle" type="button">Мелочь: 200 и ниже ▾</button>
+<div class="list" id="coins" hidden></div>
+<button id="done" type="button">Готово</button>
+<script>
+{
+const tg=window.Telegram&&Telegram.WebApp;
+const NOTES=[20000,10000,5000,2000,1000,500], COINS=[200,100,50,20,10,5,2,1];
+const q=new URLSearchParams(location.search), exp=q.get('e')!==null?+q.get('e'):null;
+const c={};
+const f=n=>Math.round(n).toLocaleString('ru-RU').replace(/\s/g,' ')+' ₸';
+const lbl=d=>d.toLocaleString('ru-RU').replace(/\s/g,' ');
+if(q.get('t'))document.getElementById('who').textContent=q.get('t');
+function rows(list,box){box.innerHTML=list.map(d=>`<div class="row"><div><b>${lbl(d)}</b><small id="s${d}">0 ₸</small></div><button type="button" data-d="${d}" data-k="-1" aria-label="минус">−</button><input id="i${d}" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="${lbl(d)}"><button type="button" data-d="${d}" data-k="1" aria-label="плюс">+</button></div>`).join('')}
+rows(NOTES,document.getElementById('notes'));rows(COINS,document.getElementById('coins'));
+function calc(){let t=0;for(const d of [...NOTES,...COINS]){const v=Math.max(0,parseInt(document.getElementById('i'+d).value)||0);c[d]=v;t+=d*v;document.getElementById('s'+d).textContent=f(d*v)}
+ document.getElementById('total').textContent=f(t);
+ const el=document.getElementById('diff');
+ if(exp!==null){const x=t-exp;el.className='diff '+(x?'bad':'ok');el.textContent=x?`Должно быть ${f(exp)} · разница ${x>0?'+':''}${f(x)}`:`Сходится с ожидаемой ${f(exp)} ✓`}
+ const label='Готово · '+f(t);
+ if(tg&&tg.MainButton){tg.MainButton.setText(label);t?tg.MainButton.show():tg.MainButton.hide()}else{const b=document.getElementById('done');b.textContent=label;b.style.display=t?'block':'none'}
+ return t}
+document.addEventListener('input',calc);
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const i=document.getElementById('i'+b.dataset.d);i.value=Math.max(0,(parseInt(i.value)||0)+ +b.dataset.k)||'';calc();tg&&tg.HapticFeedback&&tg.HapticFeedback.selectionChanged()});
+document.getElementById('toggle').onclick=e=>{const box=document.getElementById('coins');box.hidden=!box.hidden;e.target.textContent=box.hidden?'Мелочь: 200 и ниже ▾':'Скрыть мелочь ▴'};
+function send(){const t=calc();if(!t)return;const out={};for(const d in c)if(c[d])out[d]=c[d];
+ if(tg&&tg.sendData)tg.sendData(JSON.stringify({cash:out}));}
+document.getElementById('done').onclick=send;
+if(tg){tg.ready();tg.expand();tg.MainButton.onClick(send)}
+calc();
+}
+</script>
+</body></html>
