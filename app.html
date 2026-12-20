@@ -348,7 +348,7 @@ function after(){}
 function fitTitle(){const h=document.querySelector('.hero h1'); if(!h) return; const w=h.parentElement.clientWidth-28; let fs=52; h.style.fontSize=fs+'px'; while(h.scrollWidth>w&&fs>20){fs-=1;h.style.fontSize=fs+'px'}}
 addEventListener('resize',()=>fitTitle());
 document.addEventListener('click',e=>{
- const g=e.target.closest('[data-go]'); if(g){ if(g.dataset.go!=='open'&&!C().o) return toast('Сначала откройте смену'); for(const k in cash) delete cash[k]; go(g.dataset.go); return }
+ const g=e.target.closest('[data-go]'); if(g){ if(g.dataset.go!=='open'&&!C().o) return toast('Сначала откройте смену'); if(g.dataset.go==='mid') return submit({a:'mid'}); for(const k in cash) delete cash[k]; go(g.dataset.go); return }
  const cb=e.target.closest('[data-cash]'); if(cb){const d=+cb.dataset.cash; cash[d]=Math.max(0,(cash[d]||0)+ +cb.dataset.k); $('ci'+d).value=cash[d]||''; cashUpdate(); tg&&tg.HapticFeedback&&tg.HapticFeedback.selectionChanged(); return}
  if(e.target.closest('#addPerson')){st.adding=!st.adding; render(); return}
  if(e.target.id==='addName'){addExtra(($('newName')||{}).value); return}
