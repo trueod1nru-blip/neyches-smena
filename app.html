@@ -31,6 +31,11 @@ h2{font-size:15px;color:var(--mut);font-weight:600;margin:20px 0 8px}
 .person.on i{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--acc)}
 .person.on b{color:var(--acc)}
 .person small{color:var(--mut);font-size:11px}
+.person.add i{background:var(--card);color:var(--acc);font-size:30px;font-weight:400;filter:none}
+.addbox{margin-top:12px}
+.addbox .row input{flex:1;margin:0}
+.addbox .row button{flex:none;width:auto;padding:0 18px;margin:0;height:48px}
+h2 .who{color:var(--ink);font-weight:600}
 .avs{display:flex;align-items:center;justify-content:flex-end;gap:4px}
 .avs i{width:28px;height:28px;border-radius:50%;background:var(--acc2) center/cover;display:inline-grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:#fff;margin-left:-8px;box-shadow:0 0 0 2px var(--card)}
 html,body{overscroll-behavior:none}
@@ -78,7 +83,7 @@ const D = window.NEYCHES;
 const DEN = [20000,10000,5000,2000,1000,500], COINS = [200,100,50,20,10,5,2,1];
 let S = {cities:{}, me:null};
 try { const raw = new URLSearchParams(location.search).get('s'); if (raw) S = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g,'+').replace(/_/g,'/'))))); } catch(e) {}
-Object.assign(D, {cities: S.cfg || {}, cash_out_to: S.out_to || [], av: S.av || {}});
+Object.assign(D, {cities: S.cfg || {}, cash_out_to: S.out_to || [], av: S.av || {}, extra_staff: S.xs || []});
 async function loadAvatars(){
  if(!S.ak||!S.af||!crypto.subtle) return;
  try{
@@ -161,13 +166,21 @@ function openScr(){
   submit({a:'open', staff:st.staff, cash:cashCounts(), note:note.trim()});
  });
  return hero('Открытие смены', esc(st.city)) +
-  `<h2>Кто на смене</h2><div class="people">${D.cities[st.city].managers.map(n=>{const [a,...b]=n.split(' ');return `<button type="button" class="person${st.staff.includes(n)?' on':''}" data-chip="staff" data-v="${esc(n)}"><i${avStyle(n)}>${esc(initials(n))}</i><span><b>${esc(a)}</b><br><small>${esc(b.join(' '))}</small></span></button>`}).join('')}</div>
+  `<h2>Кто на смене:${st.staff.length?` <span class="who">${esc(st.staff.map(n=>n.split(' ')[0]).join(', '))}</span>`:''}</h2><div class="people">${[...D.cities[st.city].managers,...(st.extra||[]).filter(n=>!D.cities[st.city].managers.includes(n))].map(n=>{const [a,...b]=n.split(' ');return `<button type="button" class="person${st.staff.includes(n)?' on':''}" data-chip="staff" data-v="${esc(n)}"><i${avStyle(n)}>${esc(initials(n))}</i><span><b>${esc(a)}</b><br><small>${esc(b.join(' '))}</small></span></button>`}).join('')}<button type="button" class="person add" id="addPerson"><i>+</i><span><b>Ещё</b><br><small>сотрудник</small></span></button></div>${st.adding?addBox():''}
   <h2>Касса на начало</h2><div class="muted" style="margin-bottom:8px">Пересчитайте кассу, чтобы убедиться, что всё на месте.${exp!=null?' По прошлому закрытию должно быть <b>'+f(exp)+'</b>.':''}</div>
   <div class="card stick"><div class="big" id="ctot">${f(t)}</div><div id="cdiff" class="${diff?'bad':'ok'}">${exp!=null&&t?(diff?'Разница '+(diff>0?'+':'')+f(diff):'Сходится ✓'):''}</div></div>
   <div style="margin-top:10px">${cashHtml()}</div>
   <div id="noteBox" ${exp!=null&&t&&diff?'':'hidden'}><h2>Почему не сходится?</h2><textarea class="field" id="note" placeholder="Объясните разницу"></textarea></div>
   <div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото</b><div class="muted" style="margin-top:4px">🤳 Селфи на рабочем месте, чтобы были видны часы.</div></div>`;
 }
+
+function addBox(){const here=D.cities[st.city].managers, shown=st.extra||[];
+ const others=[...Object.entries(D.cities).filter(([c])=>c!==st.city).flatMap(([c,v])=>v.managers),...(D.extra_staff||[])].filter(n=>!here.includes(n)&&!shown.includes(n));
+ return `<div class="card addbox"><b>Кто ещё выходит на смену?</b>${others.length?`<div class="muted" style="margin:8px 0 6px">Из других шоурумов и команды:</div>${chips('extra',others,[])}`:''}
+ <div class="muted" style="margin:12px 0 0">Или впишите имя:</div><div class="row"><input class="field" id="newName" placeholder="Имя и фамилия" maxlength="40"><button type="button" class="btn" id="addName">Добавить</button></div></div>`}
+function addExtra(n){n=(n||'').trim().replace(/\s+/g,' '); if(!n) return toast('Впишите имя');
+ st.extra=st.extra||[]; if(!st.extra.includes(n)&&!D.cities[st.city].managers.includes(n)) st.extra.push(n);
+ if(!st.staff.includes(n)) st.staff.push(n); st.adding=false; render()}
 
 // --- продажа ---
 const sale = {type:'Продажа', items:[], pay:{}, payOrder:[], ch:'Оффлайн', get:'Забрал в шоуруме'};
@@ -297,6 +310,8 @@ addEventListener('resize',()=>fitTitle());
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]'); if(g){ if(g.dataset.go!=='open'&&!C().o) return toast('Сначала откройте смену'); for(const k in cash) delete cash[k]; go(g.dataset.go); return }
  const cb=e.target.closest('[data-cash]'); if(cb){const d=+cb.dataset.cash; cash[d]=Math.max(0,(cash[d]||0)+ +cb.dataset.k); $('ci'+d).value=cash[d]||''; cashUpdate(); tg&&tg.HapticFeedback&&tg.HapticFeedback.selectionChanged(); return}
+ if(e.target.closest('#addPerson')){st.adding=!st.adding; render(); return}
+ if(e.target.id==='addName'){addExtra(($('newName')||{}).value); return}
  if(e.target.id==='coinsBtn'){st.coins=!st.coins; if(st.screen==='sale')readSale(); render(); return}
  if(e.target.id==='addItem'){readSale(); addItem(); return}
  const del=e.target.closest('[data-del]'); if(del){readSale(); sale.items.splice(+del.dataset.del,1); render(); return}
@@ -304,7 +319,8 @@ document.addEventListener('click',e=>{
  const ch=e.target.closest('[data-chip]'); if(!ch) return;
  const k=ch.dataset.chip, v=ch.dataset.v;
  if(st.screen==='sale') readSale();
- if(k==='city'){st.city=v; st.staff=[]; go('home'); return}
+ if(k==='city'){st.city=v; st.staff=[]; st.extra=[]; st.adding=false; go('home'); return}
+ if(k==='extra'){addExtra(v); return}
  if(k==='staff'){st.staff=st.staff.includes(v)?st.staff.filter(x=>x!==v):[...st.staff,v]}
  else if(k==='type'){sale.type=v}
  else if(k==='paym'){ if(sale.payOrder.includes(v)){sale.payOrder=sale.payOrder.filter(x=>x!==v);delete sale.pay[v]}
