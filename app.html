@@ -189,7 +189,7 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 .rcpt .rm{text-align:center;font-size:11px;color:#9a9186;margin:2px 0 10px}
 .rl{padding:9px 0;border-top:1px dashed #d9d0c2}
 .rl .r1{display:flex;gap:8px;align-items:flex-start}.rl .rn{flex:1}.rl .rp{white-space:nowrap;font-weight:700}
-.rl{cursor:pointer}.rl:active{background:#f3ede3}
+.editrc{display:block;margin:-14px auto 22px;border:0;background:none;color:var(--acc);font-size:14px;font-weight:600;padding:6px 12px}
 .rl .rq{color:#8a8176}
 .rcpt>.r1{display:flex;justify-content:space-between;gap:8px;color:#6a4cc2;font-size:12.5px}
 .rl .rd{color:#8a8176;font-size:12.5px;margin-top:2px}.rl .rd .rp{font-weight:400}
@@ -334,13 +334,25 @@ function pickList(){
  if(!words.length&&!sizes.length){el.innerHTML='<div class="muted" style="margin-top:8px">Начните вводить модель, кожу или цвет</div>'; return}
  const list=SK.data.p.map((p,ix)=>[p,ix]).filter(([p])=>{const t=(p.n+' '+p.f).toLowerCase(); return words.every(w=>t.includes(w))&&Object.keys(p.z).some(z=>okZ(p,z))}).slice(0,30);
  el.innerHTML=list.length?list.map(([p,ix])=>`<div class="pk"><div class="pkh">${p.i?`<img src="${esc(p.i)}" loading="lazy" onerror="this.remove()">`:''}<div><b>${esc(p.n)}</b><div class="muted">${p.p?f(p.p):'цена не указана'}</div></div></div>
-  ${(Object.keys(p.z).length===1&&p.z['']&&okZ(p,''))?qtyPick(p,ix,ci):`<div class="chips">${Object.keys(p.z).filter(z=>okZ(p,z)).sort(szSort).map(z=>`<button type="button" class="chip" data-pick="${ix}|${esc(z)}">${esc(z||'Добавить')}${(p.z[z][ci]||0)>1?' · '+p.z[z][ci]+' шт':''}</button>`).join('')}</div>`}</div>`).join(''):`<div class="muted" style="margin-top:8px">В ${esc(CITY_IN[st.city]||st.city)} ничего не нашлось. Если товара нет в МойСкладе, добавьте его вручную.</div>`;
+  ${`<div class="chips">${Object.keys(p.z).filter(z=>okZ(p,z)).sort(szSort).map(z=>`<button type="button" class="chip" data-pick="${ix}|${esc(z)}">${esc(z||'Добавить')}${(p.z[z][ci]||0)>1?' · '+p.z[z][ci]+' шт':''}</button>`).join('')}</div>`}</div>`).join(''):`<div class="muted" style="margin-top:8px">В ${esc(CITY_IN[st.city]||st.city)} ничего не нашлось. Если товара нет в МойСкладе, добавьте его вручную.</div>`;
 }
 function qtyPick(p,ix,ci){const q=(SK.qty||{})[ix]||1, max=p.z[''][ci]||1;
  return `<div class="pkq"><button type="button" data-pkq="${ix}|-1">−</button><b>${q}</b><button type="button" data-pkq="${ix}|1">+</button><span class="muted">из ${max} шт</span><button type="button" class="chip on" data-pick="${ix}|">Добавить${q>1?' '+q+' шт':''}</button></div>`}
+const QTY_RE=/носк|бальзам|крем|щ[её]тк|воск|спрей|пропитк|шнурк|стельк|губк|салфетк/i;
 function pickItem(ix,z){const p=SK.data.p[ix]; if(!p) return; if(!p.p) return toast('В МойСкладе нет цены, добавьте вручную');
- const k0=kindOf(p), k=k0==='shoe'&&sale.type==='Заказ (пошив)'?'order':k0;
- readSale(); const add=z?1:((SK.qty||{})[ix]||1); if(SK.qty) delete SK.qty[ix]; const nm=p.n+(z?` (${z})`:''), ex=sale.items.findIndex(i=>i.n===nm&&i.p===p.p); if(ex>=0){sale.items[ex].q=iq(sale.items[ex])+add; st.newItem=ex} else {sale.items.push({n:nm,p:p.p,d:0,q:add,s:k0==='shoe'?1:0,k}); st.newItem=sale.items.length-1} SK.pq=''; closeSheet();
+ st.pend={ix,z}; st.pc={q:1,mode:'0',dx:0}; st.sheet='add'; drawSheet(); const sh=$('sheet'); if(sh) sh.scrollTop=0}
+function addSheet(){const P=st.pend, p=SK.data.p[P.ix], c=st.pc, ci=SK.data.c.indexOf(st.city);
+ const qOk=QTY_RE.test(p.n)||kindOf(p)==='care', max=(p.z[P.z]||[])[ci]||1;
+ const base=p.p*c.q, d=c.mode==='own'?Math.min(c.dx||0,base):Math.round(base*(+c.mode||0)/100);
+ return `<div class="card"><div class="pkh">${p.i?`<img src="${esc(p.i)}">`:''}<div><b style="font-size:16px">${esc(p.n)}</b><div class="muted">${P.z?'Размер '+esc(P.z)+' · ':''}${f(p.p)}${qOk?' за шт':''}</div></div></div>
+  ${qOk?`<h2>Количество</h2><div class="qty"><button type="button" data-pcq="-1">−</button><b>${c.q}</b><button type="button" data-pcq="1">+</button><span class="muted">в наличии ${max} шт</span></div>`:''}
+  <h2>Скидка на этот товар</h2><div class="chips">${[['0','Без скидки'],['10','−10%'],['20','−20%'],['own','Своя сумма']].map(([v,t])=>`<button type="button" class="chip${c.mode===v?' on':''}" data-pcd="${v}">${t}</button>`).join('')}</div>
+  ${c.mode==='own'?`<input class="field money" id="pcx" inputmode="numeric" placeholder="Скидка, ₸" value="${fmtIn(c.dx)}">`:''}
+  <div class="stat" style="margin-top:14px"><span>В чек</span><b id="pctot">${d?`<s style="color:var(--mut);font-weight:400">${f(base)}</s> `:''}${f(base-d)}</b></div></div>
+  <button type="button" class="btn" id="pcAdd">Добавить в чек</button><button type="button" class="btn ghost" id="pcBack" style="color:var(--ink)">← Назад к поиску</button>`}
+function addPending(){const P=st.pend, p=SK.data.p[P.ix], c=st.pc; const k0=kindOf(p), k=k0==='shoe'&&sale.type==='Заказ (пошив)'?'order':k0;
+ readSale(); const dp=c.mode==='own'?0:(+c.mode||0), dx=c.mode==='own'?(c.dx||0):0;
+ sale.items.push({n:p.n+(P.z?` (${P.z})`:''),p:p.p,d:0,q:c.q,dp,dx,s:k0==='shoe'?1:0,k}); st.newItem=sale.items.length-1; SK.pq=''; st.pend=null; closeSheet();
  tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success'); const y=window.scrollY; render(); window.scrollTo(0,y)}
 
 // --- остатки ---
@@ -461,8 +473,8 @@ function pctRow(m,tot){const cur=tot?Math.round((sale.pay[m]||0)*100/tot):0;
 function receipt(){
  const tot=saleTotal(), now=new Date();
  return `<div class="rcpt"><div class="rt">NEYCHES</div><div class="rm">${esc(st.city||'')} · ${now.toLocaleDateString('ru-RU')} ${now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>
- ${sale.items.length?sale.items.map((i,k)=>`<div class="rl${k===st.newItem?' new':''}" data-item="${k}"><div class="r1"><div class="rn">${esc(i.n)}${iq(i)>1?` <span class="rq">× ${iq(i)}</span>`:''}</div><div class="rp">${f(i.p*iq(i))}</div></div>
-  ${iD(i)?`<div class="r1 rd"><div class="rn">скидка${i.dp?' '+i.dp+'%':''}</div><div class="rp">−${f(iD(i))}</div></div>`:''}</div>`).join('')+`<div class="rhint">нажмите на позицию, чтобы изменить</div>`
+ ${sale.items.length?sale.items.map((i,k)=>`<div class="rl${k===st.newItem?' new':''}"><div class="r1"><div class="rn">${esc(i.n)}${iq(i)>1?` <span class="rq">× ${iq(i)}</span>`:''}</div><div class="rp">${f(i.p*iq(i))}</div></div>
+  ${iD(i)?`<div class="r1 rd"><div class="rn">скидка${i.dp?' '+i.dp+'%':''}</div><div class="rp">−${f(iD(i))}</div></div>`:''}</div>`).join('')
   :`<div class="rempty">Чек пуст. Добавьте товар из наличия или свою позицию</div>`}
  <div class="rtot"><span>ИТОГО</span><span>${f(tot)}</span></div>${(()=>{const NM=(D.payment_groups||{})['Без денег']||[]; const r=sale.payOrder.filter(m=>NM.includes(m)&&sale.pay[m]>0); return r.length?r.map(m=>`<div class="r1 rd" style="margin-top:6px"><div class="rn">в т.ч. ${esc(m)}</div><div class="rp">${f(sale.pay[m])}</div></div>`).join(''):''})()}</div>`;
 }
@@ -478,7 +490,7 @@ function saleScr(){
   const prim=sale.type==='Заказ (пошив)'?'custom':'stock', spin=st.lastType&&st.lastType!==sale.type?' spin':''; st.lastType=sale.type;
   h += `<h2>Товары</h2><div class="addrow p-${prim}${spin}">
    <button type="button" class="addbtn stock" data-sheet="stock"><span>📦</span>Из наличия<small>Поиск по остаткам ${esc(CITY_IN[st.city]||st.city||'')}</small></button>
-   <button type="button" class="addbtn custom" data-sheet="custom"><span>✏️</span>Своя позиция<small>${sale.type==='Заказ (пошив)'?'Пошив, кожа, подошва, размер':'Вручную: услуга, доплата, другое'}</small></button></div><div class="rcpt-inline">${receipt()}</div>`;
+   <button type="button" class="addbtn custom" data-sheet="custom"><span>✏️</span>Своя позиция<small>${sale.type==='Заказ (пошив)'?'Пошив, кожа, подошва, размер':'Вручную: услуга, доплата, другое'}</small></button></div><div class="rcpt-inline">${receipt()}${sale.items.length?'<button type="button" class="editrc" data-sheet="items">✏️ Изменить позиции</button>':''}</div>`;
  }
  const tot = cert?num(sale.certv):saleTotal(), left = tot-payTotal();
  h += `<h2>Оплата</h2><div class="card">${Object.entries(D.payment_groups||{}).map(([g,l])=>`<div class="paygrp">${esc(g)}</div>${chips('paym',l,sale.payOrder,true)}`).join('')}
@@ -498,7 +510,7 @@ function saleScr(){
   <h2>Комментарий</h2><textarea class="field" id="note" placeholder="Необязательно">${esc(sale.note||'')}</textarea>`;
  st.newItem=null;
  const top=hero(st.editId?'Исправление №'+st.editN:'Новая продажа', esc(st.city)); const body=h.slice(top.length);
- return top+`<div class="sgrid"><div>${body}</div><div class="rcpt-side">${cert?'':receipt()}</div></div>`;
+ return top+`<div class="sgrid"><div>${body}</div><div class="rcpt-side">${cert?'':receipt()+(sale.items.length?'<button type="button" class="editrc" data-sheet="items">✏️ Изменить позиции</button>':'')}</div></div>`;
 }
 // --- доставка ---
 const DMETH=['Казпочта','СДЭК','Курьер / такси','DHL','Другое'];
@@ -532,6 +544,7 @@ async function streetSug(){const el=$('dssug'); if(!el) return; const q=(($('dst
 function openSheet(kind){readSale(); st.sheet=kind; if(kind==='stock'){SK.pq=''} drawSheet(); setMain(null,null); const fb=$('fallback'); if(fb) fb.style.display='none'; requestAnimationFrame(()=>document.body.classList.add('sh')); if(kind==='stock') setTimeout(()=>{const q=$('pq'); q&&q.focus()},450)}
 function closeSheet(silent){ if(!st.sheet) return; readSale(); st.sheet=null; document.body.classList.remove('sh'); if(!silent){ if(st.screen==='sale') setMain(st.editId?'Сохранить изменения':'Провести продажу', saleSubmit) } setTimeout(()=>{ if(!st.sheet) $('sheet').innerHTML='' },550)}
 function refreshSale(){ if(st.screen!=='sale') return; readSale(); const y=window.scrollY; $('app').innerHTML=saleScr(); window.scrollTo(0,y) }
+function itemsList(){return sale.items.length?`<div class="card slist">${sale.items.map((i,k)=>`<div class="srow" data-ei="${k}"><span class="st">${esc(i.n)}${iq(i)>1?' × '+iq(i):''}${iD(i)?` · скидка ${f(iD(i))}`:''}</span><b>${f(iT(i))}</b></div>`).join('')}</div><div class="muted" style="margin:8px 4px">Нажмите на позицию, чтобы изменить количество, скидку или удалить её.</div>`:'<div class="muted">Чек пуст</div>'}
 function itemSheet(){const i=sale.items[st.ik]; if(!i) return '<div class="muted">Позиция удалена</div>';
  const mode=i.dp?String(i.dp):(i.dx?'own':'0');
  return `<div class="card"><b style="font-size:16px">${esc(i.n)}</b><div class="muted">${f(i.p)} за шт</div>
@@ -541,9 +554,9 @@ function itemSheet(){const i=sale.items[st.ik]; if(!i) return '<div class="muted
   <div class="stat" style="margin-top:14px"><span>Итого по позиции</span><b>${f(iT(i))}</b></div></div>
   <button type="button" class="btn" id="itemDone">Готово</button><button type="button" class="btn ghost" id="itemDel">Удалить из чека</button>`}
 function drawSheet(){ const el=$('sheet'); if(!el||!st.sheet) return; const sy=el.scrollTop;
- const t=st.sheet==='stock'?'Из наличия':st.sheet==='item'?'Позиция':st.sheet==='sale'?'Продажа №'+st.sn:'Своя позиция';
+ const t=st.sheet==='stock'?'Из наличия':st.sheet==='add'?'Добавить в чек':st.sheet==='items'?'Изменить чек':st.sheet==='item'?'Позиция':st.sheet==='sale'?'Продажа №'+st.sn:'Своя позиция';
  el.innerHTML=`<div class="shtop"><div class="grab"></div><div class="shh"><b>${t}</b><button type="button" id="shClose">✕</button></div>${st.sheet==='stock'?`<input class="field" id="pq" placeholder="Модель, кожа, цвет" value="${esc(SK.pq||'')}" autocomplete="off">`:''}</div>`+
-  (st.sheet==='stock'?`<div id="psug"></div>`:st.sheet==='item'?itemSheet():st.sheet==='sale'?`<div class="muted" style="margin:4px 2px 8px">Исправление обновит сообщение в Receipt, отмена зачеркнёт его. Касса пересчитается.</div><button type="button" class="btn" id="saleEdit">✏️ Исправить продажу</button><button type="button" class="btn ghost" id="saleCancel">❌ Отменить продажу</button>`:builder(D.catalog));
+  (st.sheet==='stock'?`<div id="psug"></div>`:st.sheet==='add'?addSheet():st.sheet==='items'?itemsList():st.sheet==='item'?itemSheet():st.sheet==='sale'?`<div class="muted" style="margin:4px 2px 8px">Исправление обновит сообщение в Receipt, отмена зачеркнёт его. Касса пересчитается.</div><button type="button" class="btn" id="saleEdit">✏️ Исправить продажу</button><button type="button" class="btn ghost" id="saleCancel">❌ Отменить продажу</button>`:builder(D.catalog));
  if(st.sheet==='stock') pickList(); el.scrollTop=sy;
 }
 function builder(cat){
@@ -667,6 +680,11 @@ document.addEventListener('click',e=>{
  if(e.target.id==='itemDel'){sale.items.splice(st.ik,1); closeSheet(); const y=window.scrollY; render(); window.scrollTo(0,y); return}
  const shb=e.target.closest('[data-sheet]'); if(shb){openSheet(shb.dataset.sheet); return}
  if(e.target.id==='shClose'||e.target.id==='sheetBg'){closeSheet(); const y=window.scrollY; render(); window.scrollTo(0,y); return}
+ const pcq=e.target.closest('[data-pcq]'); if(pcq&&st.pc){const P=st.pend, p=SK.data.p[P.ix], ci=SK.data.c.indexOf(st.city), max=(p.z[P.z]||[])[ci]||99; st.pc.q=Math.min(max,Math.max(1,st.pc.q+ +pcq.dataset.pcq)); drawSheet(); return}
+ const pcd=e.target.closest('[data-pcd]'); if(pcd&&st.pc){st.pc.mode=pcd.dataset.pcd; drawSheet(); if(st.pc.mode==='own') setTimeout(()=>{const x=$('pcx'); x&&x.focus()},50); return}
+ if(e.target.id==='pcAdd'){addPending(); return}
+ if(e.target.id==='pcBack'){st.pend=null; st.sheet='stock'; drawSheet(); return}
+ const ei=e.target.closest('[data-ei]'); if(ei){st.ik=+ei.dataset.ei; st.sheet='item'; drawSheet(); return}
  const pq2=e.target.closest('[data-pkq]'); if(pq2){const [ix,dq]=pq2.dataset.pkq.split('|').map(Number); const p=SK.data.p[ix], ci=SK.data.c.indexOf(st.city), max=(p&&p.z['']&&p.z[''][ci])||1; SK.qty=SK.qty||{}; SK.qty[ix]=Math.min(max,Math.max(1,(SK.qty[ix]||1)+dq)); pickList(); return}
  const pk=e.target.closest('[data-pick]'); if(pk){const [ix,z]=pk.dataset.pick.split('|'); pickItem(+ix,z); return}
  const cl=e.target.closest('[data-cl]'); if(cl){const [n,ph]=cl.dataset.cl.split('|'); if($('name')) $('name').value=n; if($('phone')&&ph) $('phone').value='8'+ph; readSale(); $('clsug').innerHTML=''; return}
@@ -699,6 +717,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-cash]'))e.preventDefault()},{passive:false});
 document.addEventListener('input',e=>{
  if(e.target.dataset&&e.target.dataset.ppin!==undefined){const m=e.target.dataset.ppin, pc=Math.min(100,num(e.target.value)); const tot=sale.type==='Сертификат'?num(sale.certv):saleTotal(); const inp=document.querySelector(`[data-pay="${CSS.escape(m)}"]`); if(inp){inp.value=fmtIn(Math.round(tot*pc/100))} sale.pay[m]=Math.round(tot*pc/100); clearTimeout(window._pp); window._pp=setTimeout(()=>{const y=window.scrollY; readSale(); render(); window.scrollTo(0,y); const n=document.querySelector(`[data-ppin="${CSS.escape(m)}"]`); if(n){n.focus(); const l=n.value.length; try{n.setSelectionRange(l,l)}catch(_){}}},900); return}
+ if(e.target.id==='pcx'&&st.pc){st.pc.dx=num(e.target.value); const P=st.pend, p=SK.data.p[P.ix], base=p.p*st.pc.q, d=Math.min(st.pc.dx,base); const t=$('pctot'); if(t) t.innerHTML=(d?`<s style="color:var(--mut);font-weight:400">${f(base)}</s> `:'')+f(base-d); return}
  if(e.target.id==='idx'){const i=sale.items[st.ik]; if(i){i.dx=num(e.target.value); i.dp=0} const st2=$('sheet').querySelector('.stat b'); if(st2&&i) st2.textContent=f(iT(i)); refreshSale(); return}
  if(e.target.id==='dcity'){citySug(); return}
  if(e.target.id==='dstreet'){clearTimeout(window._ds); window._ds=setTimeout(streetSug,350); return}
