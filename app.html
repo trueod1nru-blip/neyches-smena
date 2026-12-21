@@ -748,16 +748,17 @@ function deliveryHtml(){const d=sale.dl=sale.dl||{}, b=buyer(), ad=(b&&b.a)||[],
   ${ad.length?`<div class="ahist">${ad.slice(0,st.allAddr?6:2).map((x,k)=>`<button type="button" class="aline" data-addr="${k}">📍 ${esc(x[0])}<small>${rDate(x[2])}</small></button>`).join('')}${ad.length>2&&!st.allAddr?`<button type="button" class="aline more" id="allAddr">ещё ${ad.length-2}</button>`:''}</div>`:''}
   ${d.show?`<div class="muted" style="margin:6px 2px">Отправляем в шоурум ${esc(WH_GEN[d.show])}: ${esc((D.showrooms||{})[d.show]||'')}</div><input class="field" id="dnote" placeholder="Примечание (необязательно)" value="${esc(d.note||'')}"></div>`:`
   ${d.m==='Другое'?`<input class="field" id="dmx" placeholder="Чем отправляем" value="${esc(d.mx||'')}">`:''}
+  <input class="field" id="dctry" placeholder="Страна" list="ctryl" value="${esc(d.ctry==null?'Казахстан':d.ctry)}" autocomplete="off"><datalist id="ctryl">${['Казахстан','Россия','Кыргызстан','Узбекистан','Беларусь','Таджикистан','Армения','Грузия','Азербайджан'].map(c=>`<option value="${c}">`).join('')}</datalist>
   <input class="field" id="dcity" placeholder="Город или посёлок" value="${esc(d.city||'')}" autocomplete="off"><div id="dcsug"></div>
   <input class="field" id="dstreet" placeholder="Улица или микрорайон" value="${esc(d.street||'')}" autocomplete="off"><div id="dssug"></div>
   <div class="dgrid"><input class="field" id="dhouse" placeholder="Дом" value="${esc(d.house||'')}"><input class="field" id="dapt" placeholder="Кв. / офис" value="${esc(d.apt||'')}"></div>
   <input class="field" id="dnote" placeholder="Индекс, отделение, примечание (необязательно)" value="${esc(d.note||'')}"></div>`}`}
-function readDl(){const d=sale.dl=sale.dl||{}; for(const [k,id] of [['mx','dmx'],['city','dcity'],['street','dstreet'],['house','dhouse'],['apt','dapt'],['note','dnote']]){const e=$(id); if(e) d[k]=e.value}}
+function readDl(){const d=sale.dl=sale.dl||{}; for(const [k,id] of [['mx','dmx'],['ctry','dctry'],['city','dcity'],['street','dstreet'],['house','dhouse'],['apt','dapt'],['note','dnote']]){const e=$(id); if(e) d[k]=e.value}}
 function dlAddr(){const d=sale.dl||{}; if(d.show) return `В шоурум ${WH_GEN[d.show]||d.show}: ${(D.showrooms||{})[d.show]||''}${(d.note||'').trim()?', '+d.note.trim():''}`; if(d.raw&&!d.m&&!(d.city||'').trim()) return (d.note||d.raw).trim(); const m=d.m==='Другое'?(d.mx||'').trim()||'Другое':(d.m||'');
- const parts=[(d.city||'').trim(),(d.street||'').trim(),d.house&&d.house.trim()?'д. '+d.house.trim():'',d.apt&&d.apt.trim()?'кв. '+d.apt.trim():'',(d.note||'').trim()].filter(Boolean);
+ const ct=(d.ctry==null?'Казахстан':d.ctry).trim(), parts=[ct&&!/^казахстан$/i.test(ct)?ct:'',(d.city||'').trim(),(d.street||'').trim(),d.house&&d.house.trim()?'д. '+d.house.trim():'',d.apt&&d.apt.trim()?'кв. '+d.apt.trim():'',(d.note||'').trim()].filter(Boolean);
  return (m?m+': ':'')+parts.join(', ')}
 function citySug(){const el=$('dcsug'); if(!el) return; const q=(($('dcity')||{}).value||'').trim().toLowerCase();
- const r=q?[...new Set(KZC)].filter(c=>c.toLowerCase().startsWith(q)).slice(0,6):[];
+ const ctv=(($('dctry')||{}).value||'Казахстан').trim(); const r=q&&/^(казахстан|)$/i.test(ctv)?[...new Set(KZC)].filter(c=>c.toLowerCase().startsWith(q)).slice(0,6):[];
  el.innerHTML=r.length&&!(r.length===1&&r[0].toLowerCase()===q)?`<div class="sug">${r.map(c=>`<button type="button" data-dc="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
 let stSeq=0;
 async function streetSug(){const el=$('dssug'); if(!el) return; const q=(($('dstreet')||{}).value||'').trim(), c=(($('dcity')||{}).value||'').trim();
@@ -765,7 +766,7 @@ async function streetSug(){const el=$('dssug'); if(!el) return; const q=(($('dst
  try{const r=await fetch('https://photon.komoot.io/api/?limit=8&osm_tag=highway&q='+encodeURIComponent(q+(c?' '+c:'')));
   const j=await r.json(); if(my!==stSeq) return;
   const seen=new Set(), out=[];
-  for(const f of j.features||[]){const p=f.properties||{}; if(p.countrycode&&p.countrycode!=='KZ') continue; const nm=p.name; if(!nm) continue;
+  for(const f of j.features||[]){const p=f.properties||{}; if(p.countrycode&&p.countrycode!=='KZ'&&/^(казахстан|)$/i.test((($('dctry')||{}).value||'').trim())) continue; const nm=p.name; if(!nm) continue;
    const town=p.city||p.town||p.village||p.county||''; if(c&&town&&!town.toLowerCase().includes(c.toLowerCase().slice(0,4))) continue;
    const key=nm+'|'+town; if(seen.has(key)) continue; seen.add(key); out.push([nm,town]); if(out.length>=5) break}
   el.innerHTML=out.length?`<div class="sug">${out.map(([n,t])=>`<button type="button" data-ds="${esc(n)}">${esc(n)}<small>${esc(t)}</small></button>`).join('')}</div>`:'';
