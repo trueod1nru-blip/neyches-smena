@@ -241,8 +241,9 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
  body.sh #sheet{transform:none}
  #sheet{transform:translateY(calc(100% + 40px))}
 }
-.tile.img.ret::before{background:linear-gradient(90deg,rgba(60,6,6,.85),rgba(120,14,14,.35))}
-.tile.img.ret::after{box-shadow:inset 0 0 0 1px rgba(255,140,140,.55),inset 0 0 34px 8px rgba(200,30,30,.55)}
+.tile.img.ret::before{background:linear-gradient(90deg,rgba(38,8,6,.82),rgba(60,12,10,.32))}
+.tile.img.new::after{box-shadow:inset 0 0 0 1px rgba(150,230,170,.5),inset 0 0 30px 6px rgba(40,160,70,.26)}
+.tile.img.ret::after{box-shadow:inset 0 0 0 1px rgba(255,150,150,.45),inset 0 0 30px 6px rgba(200,30,30,.26)}
 .rcpt.ret .rt{color:#c0392b}.rcpt.ret .rtot{color:#c0392b}
 .rsrow .st small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}.rsrow .st small.bad{color:#d6453d}
 .rpick{display:flex;flex-direction:column;gap:6px}
@@ -479,17 +480,17 @@ function home(){
  let h = hero(c.o?'Смена открыта':'Смена закрыта', esc(st.city)) + `<h2>Шоурум</h2><div class="cities">${["Астана","Караганда","Алматы"].filter(n=>D.cities[n]).concat(Object.keys(D.cities).filter(n=>!["Астана","Караганда","Алматы"].includes(n))).map(n=>`<button type="button" class="ctile${n===st.city?' on':''}" data-chip="city" data-v="${esc(n)}" style="background-image:url(cities/${CIMG[n]||'karaganda'}.jpg)"><span>${esc(n)}</span></button>`).join('')}</div>`;
  h += notesBlock(c);
  const T=(go,img,pos,ico,t,w)=>`<button class="tile img sm${w?' wide':''}" data-go="${go}" style="background-image:url(tiles/${img}.jpg);background-position:${pos}"><span>${ico}</span><b>${t}</b></button>`;
- const more=`<div class="tiles" style="margin-top:10px">${c.o?T('stats','stats','25% 70%','📊','Моя статистика')+T('sched','sched','50% 40%','📅','График')+T('note','parcel','70% 45%','📦','Принял возврат',1):T('sched','sched','50% 40%','📅','График')+T('note','parcel','70% 45%','📦','Принял возврат')}</div>`;
+ const more=`<div class="tiles" style="margin-top:10px">${c.o?T('stats','stats','25% 70%','📊','Моя статистика')+T('sched','sched','50% 40%','📅','График'):T('sched','sched','50% 40%','📅','График')+T('note','parcel','60% 45%','📥','Принять возврат')}</div>`;
  if(!c.o) return h + `<h2>Начать день</h2><div class="tiles"><button class="tile wide img" data-go="open" style="background-image:url(tiles/open.jpg);background-position:30% 45%"><span>🟢</span><b>Открыть смену</b></button><button class="tile wide img sm" data-go="stock" style="background-image:url(tiles/stock.jpg);background-position:50% 50%"><span>📦</span><b>Остатки по складам</b></button></div>`+more;
  h += `<h2>Сегодня</h2><div class="card">
   <div class="stat"><span>На смене</span><span class="avs">${(c.st||[]).map(n=>`<i${avStyle(n)}>${esc(initials(n))}</i>`).join('')}<b style="margin-left:6px">${esc((c.st||[]).map(n=>n.split(' ')[0]).join(', '))}</b></span></div>
   ${salesDD(c)}${revDD(c)}${c.rn?`<div class="stat"><span>↩️ Возвраты: ${c.rn}</span><b class="fr">−${f(c.rt)}</b></div>`:''}</div>
   ${(c.sl||[]).length?`<h2>Продажи за смену</h2><div class="card slist">${c.sl.slice().reverse().map(r=>saleRow(r)).join('')}</div>`:''}
   <h2>Действия</h2><div class="tiles">
-  <button class="tile wide img big" data-go="sale" style="background-image:url(tiles/sale.jpg);background-position:50% 30%"><span>🧾</span><b>Новая продажа</b></button>
-  <button class="tile img sm" data-go="mid" style="background-image:url(tiles/mid.jpg);background-position:55% 40%"><span>📊</span><b>Промежуточный отчёт</b></button>
+  <button class="tile wide img big new" data-go="sale" style="background-image:url(tiles/sale.jpg);background-position:50% 30%"><span>🧾</span><b>Новая продажа</b></button>
+  <button class="tile img sm" data-go="mid" style="background-image:url(tiles/mid.jpg);background-position:55% 40%"><span>📋</span><b>Промежуточный отчёт</b></button>
   <button class="tile img sm" data-go="exp" style="background-image:url(tiles/expense.jpg);background-position:50% 55%"><span>💸</span><b>Расход / инкассация</b></button>
-  <button class="tile wide img sm ret" data-go="ret" style="background-image:url(tiles/return.jpg);background-position:50% 45%"><span>↩️</span><b>Возврат</b></button><button class="tile wide img sm" data-go="close" style="background-image:url(tiles/close.jpg);background-position:75% 55%"><span>🔴</span><b>Закрыть смену</b></button><button class="tile wide img sm" data-go="stock" style="background-image:url(tiles/stock.jpg);background-position:50% 50%"><span>📦</span><b>Остатки по складам</b></button></div>`+more;
+  <button class="tile wide img sm ret" data-go="ret" style="background-image:url(tiles/return.jpg);background-position:50% 45%"><span>↩️</span><b>Оформить возврат</b></button>${T('note','parcel','60% 45%','📥','Принять возврат',1)}<button class="tile wide img sm" data-go="close" style="background-image:url(tiles/close.jpg);background-position:75% 55%"><span>🔴</span><b>Закрыть смену</b></button><button class="tile wide img sm" data-go="stock" style="background-image:url(tiles/stock.jpg);background-position:50% 50%"><span>📦</span><b>Остатки по складам</b></button></div>`+more;
  return h;
 }
 
@@ -850,7 +851,7 @@ function noteScr(){ loadClients(); st.nto=st.nto||st.city;
  setMain('Отправить уведомление', ()=>{const g=id=>(($(id)||{}).value||'').trim(); const what=g('nwhat'), phone=g('nphone'), name=g('nname');
   if(!what) return toast('Что пришло на возврат?'); if(!phone&&!name) return toast('Укажите покупателя');
   submit({a:'note_add', to:st.nto, what, phone, name, note:g('nnote')})});
- return hero('Принял возврат', esc(st.city))+`<div class="muted" style="margin:0 4px 10px">Покупатель отправил товар на возврат, и он пришёл к вам? Отметьте здесь: менеджеры шоурума увидят уведомление при открытии смены и начнут процедуру возврата.</div>
+ return hero('Принять возврат', esc(st.city))+`<div class="muted" style="margin:0 4px 10px">Покупатель отправил товар на возврат, и он пришёл к вам? Отметьте здесь: менеджеры шоурума увидят уведомление при открытии смены и начнут процедуру возврата.</div>
   <h2>Чей возврат (какой шоурум продавал)</h2>${chips('nto',Object.keys(D.cities),st.nto)}
   <h2>Что пришло</h2><input class="field" id="nwhat" placeholder="Например: Челси кор краст 43, коробка">
   <h2>Покупатель</h2><input class="field" id="nphone" type="tel" inputmode="tel" placeholder="Телефон"><input class="field" id="nname" placeholder="Имя">
