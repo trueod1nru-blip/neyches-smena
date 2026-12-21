@@ -407,6 +407,18 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 .warnbtn{display:block;width:100%;margin-top:8px;border:1px dashed #d9480f;background:rgba(217,72,15,.07);color:#d9480f;border-radius:12px;padding:9px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left}
 .warnbtn.sm{display:inline-block;width:auto;margin:0 0 0 auto;padding:4px 10px;font-size:12px;text-transform:none;letter-spacing:0}
 h2.hrow{display:flex;align-items:center;gap:8px}
+
+/* ===== блоки формы ===== */
+body{background:color-mix(in srgb,var(--bg) 91%,#6b4a30)}
+.sec{background:color-mix(in srgb,var(--bg) 90%,#fff);border:1px solid var(--line);border-radius:22px;padding:2px 14px 14px;margin:14px 0;box-shadow:0 12px 28px -20px rgba(60,30,10,.45)}
+.sec>h2{margin:14px 2px 10px}
+.sec .card{background:transparent;border:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.sec .chip,.sec .field,.sec .addbtn,.sec .qbtn{background:color-mix(in srgb,var(--ink) 5%,var(--bg));-webkit-backdrop-filter:none;backdrop-filter:none}
+.sec .chip.on{background:var(--acc)}
+.sec .addbtn{box-shadow:none}
+.ch-type{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}
+.ch-type .chip{padding:9px 4px;font-size:14px;margin:0;white-space:nowrap;text-align:center}
+.rcpt-inline{margin:14px 0}
 </style></head><body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
@@ -447,7 +459,7 @@ const $ = id => document.getElementById(id);
 const CIMG = {'Караганда':'karaganda','Астана':'astana','Алматы':'almaty'};
 const C = () => S.cities[st.city] || {};
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600);tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('error')}
-function chips(name, opts, sel, multi){const fee=name==='paym'?(D.fees||{}):{}; return `<div class="chips">${opts.map(o=>`<button type="button" class="chip${(multi?sel.includes(o):sel===o)?' on':''}" data-chip="${esc(name)}" data-v="${esc(o)}">${esc(o)}${fee[o]?`<small class="fee">${esc(fee[o])}</small>`:''}</button>`).join('')}</div>`}
+function chips(name, opts, sel, multi){const fee=name==='paym'?(D.fees||{}):{}; return `<div class="chips ch-${esc(name)}">${opts.map(o=>`<button type="button" class="chip${(multi?sel.includes(o):sel===o)?' on':''}" data-chip="${esc(name)}" data-v="${esc(o)}">${esc(o)}${fee[o]?`<small class="fee">${esc(fee[o])}</small>`:''}</button>`).join('')}</div>`}
 
 // ---------- главная кнопка ----------
 let mainAction = null;
@@ -729,15 +741,22 @@ function saleScr(){
   ${phHtml('sale')}
   <h2>Откуда клиент</h2>${chips('ch',D.channels,sale.ch)}
   ${sale.ch==='Другое'?`<input class="field" id="chx" placeholder="Откуда именно" value="${esc(sale.chx||'')}">`:''}
-  <h2>Как забирает</h2>${chips('get',['Забрал в шоуруме','Самовывоз позже','Доставка'],sale.get)}
-  ${sale.get==='Доставка'?deliveryHtml():''}
   <h2>Как узнал о нас</h2>${sale.srcAuto&&sale.src?'<div class="muted" style="margin:-4px 2px 6px">из прошлой покупки</div>':''}${chips('src',SOURCES,sale.src)}
   ${sale.src==='Другое'?`<input class="field" id="srcx" placeholder="Как именно узнал" value="${esc(sale.srcx||'')}">`:''}
+  <h2>Как забирает</h2>${chips('get',['Забрал в шоуруме','Самовывоз позже','Доставка'],sale.get)}
+  ${sale.get==='Доставка'?deliveryHtml():''}
   <h2 class="hrow">Комментарий${warnOn()?`<button type="button" class="warnbtn sm" data-warn="note">⚠️ Предупреждение о доплате</button>`:''}</h2><textarea class="field" id="note" placeholder="Необязательно">${esc(sale.note||'')}</textarea>`;
  st.newItem=null;
- const top=hero(st.editId?'Исправление №'+st.editN:'Новая продажа', esc(st.city)); const body=h.slice(top.length);
+ const top=hero(st.editId?'Исправление №'+st.editN:'Новая продажа', esc(st.city)); const body=secWrap(h.slice(top.length));
  return top+`<div class="sgrid"><div>${body}</div><div class="rcpt-side">${cert?'':receipt()}</div></div>`;
 }
+const SEC_START={'Операция':'op','Товары':'items','Сертификат':'items','Заказ для доплаты':'items','Оплата':'pay','Кто продал':'seller','Покупатель':'buyer','Как забирает':'get','Комментарий':'note'};
+function secWrap(html){let out='', open=false, tail='';
+ for(const part of html.split(/(?=<h2[ >])/)){const m=part.match(/^<h2[^>]*>([^<]*)/); const t=m?m[1].trim():'';
+  if(!open||SEC_START[t]){if(open) out+='</section>'+tail; tail=''; out+=`<section class="sec sec-${SEC_START[t]||'x'}">`; open=true}
+  let p=part; const ri=p.indexOf('<div class="rcpt-inline">'); if(ri>=0){tail+=p.slice(ri); p=p.slice(0,ri)}
+  out+=p}
+ return out+(open?'</section>':'')+tail}
 const WH_GEN={'Астана':'Астаны','Караганда':'Караганды','Алматы':'Алматы'};
 function postRow(){return sale.postId&&R.data?R.data.find(x=>x[0]===sale.postId):null}
 function postPicker(){const r=postRow();
