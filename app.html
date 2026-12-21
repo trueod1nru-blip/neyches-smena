@@ -491,6 +491,14 @@ body.hasnav[data-scr=rep] #app{max-width:1400px}
 .rpselbar .chips{gap:6px}.rpselbar .act[disabled]{opacity:.45}
 .rpck{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:6px;border:2px solid var(--mut);margin-right:7px;font-style:normal;font-size:12px;vertical-align:-3px}
 .rpc.pick{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}.rpc.pick .rpck{background:var(--acc);border-color:var(--acc);color:#fff}
+
+.rpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:7px}
+.rpsr{position:relative;display:block;margin:0;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);background:color-mix(in srgb,var(--bg) 70%,#fff);border-radius:14px;box-shadow:0 6px 16px -10px rgba(0,0,0,.45)}
+.rpsr.wide{grid-column:1/-1}
+.rpsm{display:block;width:100%;padding:8px 26px 8px 10px;font-size:13px}.rpsm b{display:block;font-size:14px}.rpsm span{display:block;font-weight:600;font-size:12.5px;line-height:1.2;margin-top:2px}.rpsm small{font-size:11.5px;margin-top:2px}
+.rpex{position:absolute;top:4px;right:4px;border:0;border-radius:8px;padding:4px 6px;font-size:11px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.rpsd{padding:0 10px 9px}
+#sheet .rphb{background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:16px;padding:10px;border-top:0}
 </style></head><body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
@@ -1259,8 +1267,10 @@ async function rpLoad(force){ if(RP.loading||(RP.items&&!force)) return; RP.load
  try{const j=await rpCall('list'); if(j.ok){RP.items=j.items; RP.role=j.role} else RP.err=j.err||'Ошибка'}catch(e){RP.err='Нет связи с ботом. Ремонты работают, пока бот запущен на компьютере.'}
  RP.loading=false; if(st.screen==='rep'){const y=window.scrollY; render(); window.scrollTo(0,y)} const sel=$('rpsel'); if(sel) sel.innerHTML=rpSelHtml()}
 function rpDays(x){if(!x.due||!RP_ACT.includes(x.st)) return null; return Math.ceil((new Date(x.due+'T23:59')-Date.now())/864e5)}
+const LEATH=/краст|кх|замш|гладк|зерн|нубук|велюр|лак|кож|crazy|horse|пулл|оил|наппа/i;
+function rpShort(it){const p=String(it||'').replace(/\s*\([^)]*\)\s*$/,'').split(',').map(z=>z.trim()).filter(Boolean); if(!p.length) return ''; return LEATH.test(p[0])||p.length<2?p[0]:p[0]+', '+p[1]}
 const rpWorks=x=>[...(x.works||[]),x.wx].filter(Boolean).join(', ');
-function rpCard(x){const sel=RP.sel&&RP_ACT.includes(x.st), on=sel&&RP.sel.has(x.id), d=rpDays(x), late=d!=null&&d<0, item=(x.item||'').replace(/\s*\([^)]*\)\s*$/,'');
+function rpCard(x){const sel=RP.sel&&RP_ACT.includes(x.st), on=sel&&RP.sel.has(x.id), d=rpDays(x), late=d!=null&&d<0, item=rpShort(x.item);
  return `<button type="button" class="rpc${late?' late':''}${x.urg&&RP_ACT.includes(x.st)?' urg':''}${on?' pick':''}" ${sel?`data-rpk="${x.id}"`:`data-rp="${x.id}"`}><div class="rpt"><b>${sel?`<i class="rpck">${on?'✓':''}</i>`:''}№${esc(x.num)}</b>${isDesk()?'':`<span class="rps" style="background:${RP_COL[x.st]}">${esc(x.st)}</span>`}</div><div class="rpcI">${esc(item)}</div>${x.name?`<div class="rpcN">${esc(x.name)}</div>`:''}</button>`}
 function rpMatch(x,q){q=(q||'').trim().toLowerCase().replace(/^№/,''); if(!q) return true;
  return q.split(/\s+/).every(w=>/^\d[\d-]*$/.test(w)?String(x.num).includes(w):((x.name||'')+' '+(x.item||'')+' '+rpWorks(x)).toLowerCase().includes(w))}
@@ -1317,8 +1327,8 @@ function rpSelHtml(){ if(!phOn()) return ''; if(!RP.items){rpLoad(); return '<di
  const q=draft.rp?'':((draft.other||'')+'').trim().toLowerCase(), words=q.split(/\s+/).filter(Boolean);
  const list=open.filter(x=>{const hay=(x.num+' '+(x.name||'')+' '+(x.item||'')).toLowerCase(); return words.every(w=>hay.includes(w))}).slice(0,10);
  RP.exp=RP.exp||{};
- return `<div class="rphb"><div class="rphh">Принятые ремонты · поиск по номеру, фамилии, модели</div>${list.map(x=>{const item=(x.item||'').replace(/\s*\([^)]*\)\s*$/,''), op=RP.exp[x.id];
-  return `<div class="rpsr${draft.rp===x.id?' on':''}"><button type="button" class="rpsm" data-rpsel="${x.id}"><b>№${esc(x.num)}</b> ${esc(item)}<small>${esc(x.name||'')}</small></button><button type="button" class="rpex" data-rpex="${x.id}" aria-label="Подробнее">${op?'▴':'▾'}</button>${op?`<div class="rpsd">${esc(rpWorks(x))} · ${esc(x.st)} · ${x.paid?(x.price?f(x.price):'платный'):'гарантия'}${x.phone?' · '+esc(fmtPh(ph10(x.phone))):''}${x.due?' · срок '+x.due.slice(8,10)+'.'+x.due.slice(5,7):''}</div>`:''}</div>`}).join('')||'<div class="muted rphl">Ничего не нашёл по запросу</div>'}</div>`}
+ return `<div class="rphb"><div class="rphh">Принятые ремонты · поиск по номеру, фамилии, модели</div><div class="rpgrid">${list.map(x=>{const item=rpShort(x.item), op=RP.exp[x.id];
+  return `<div class="rpsr${draft.rp===x.id?' on':''}${op?' wide':''}"><button type="button" class="rpsm" data-rpsel="${x.id}"><b>№${esc(x.num)}</b><span>${esc(item)}</span><small>${esc(x.name||'')}</small></button><button type="button" class="rpex" data-rpex="${x.id}" aria-label="Подробнее">${op?'▴':'▾'}</button>${op?`<div class="rpsd">${esc(rpWorks(x))} · ${esc(x.st)} · ${x.paid?(x.price?f(x.price):'платный'):'гарантия'}${x.phone?' · '+esc(fmtPh(ph10(x.phone))):''}${x.due?' · срок '+x.due.slice(8,10)+'.'+x.due.slice(5,7):''}</div>`:''}</div>`}).join('')||'<div class="muted rphl">Ничего не нашёл по запросу</div>'}</div></div>`}
 function rpToSale(x){const F=sale; draft.rp=x.id; draft.other='№'+x.num+' · '+(x.item||'')+(rpWorks(x)?' · '+rpWorks(x):''); if(x.paid&&x.price) draft.price=String(x.price);
  const pe=$('phone'), ne=$('name'); if(pe&&!pe.value.trim()&&x.phone) pe.value='8'+ph10(x.phone); if(ne&&!ne.value.trim()&&x.name) ne.value=x.name; if(!(F.phone||'').trim()&&x.phone) F.phone='8'+ph10(x.phone); if(!(F.name||'').trim()&&x.name) F.name=x.name}
 function rpTitle(){const x=(RP.items||[]).find(z=>z.id===RP.id); return x?'Ремонт №'+esc(x.num):'Ремонт'}
