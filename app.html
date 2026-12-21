@@ -9,7 +9,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:0 14px 110px}
 button,input,textarea{font:inherit;color:inherit}
-.hero{margin:0 -14px 14px;padding:50px 12px;min-height:200px;background:linear-gradient(180deg,rgba(14,8,4,.45),rgba(14,8,4,.6)),url(hero.jpg) center/cover,#2a1a10;color:#fff;border-radius:0 0 22px 22px;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.hero{margin:0 -14px 14px;padding:50px 12px;min-height:200px;background:linear-gradient(180deg,rgba(14,8,4,.45),rgba(14,8,4,.6)),url(hero.jpg?v=2) center/cover,#2a1a10;color:#fff;border-radius:0 0 22px 22px;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .cities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ctile{position:relative;height:100px;border:0;border-radius:16px;overflow:hidden;background:#333 center/cover;color:#fff;font-size:16px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding:10px 4px;cursor:pointer;transition:transform .15s,filter .15s}
 .ctile::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.7))}
@@ -145,7 +145,7 @@ textarea.field{height:76px;padding:12px 14px;resize:none}
 
 /* ===== стекло и анимации ===== */
 :root{--glass:color-mix(in srgb,var(--card) 60%,transparent);--line:color-mix(in srgb,var(--ink) 9%,transparent);--ease:cubic-bezier(.32,.72,0,1)}
-body::before{content:"";position:fixed;inset:-60px;z-index:-1;background:url(hero.jpg) center/cover;filter:blur(70px) saturate(1.5);opacity:.22;pointer-events:none}
+body::before{content:"";position:fixed;inset:-60px;z-index:-1;background:url(hero.jpg?v=2) center/cover;filter:blur(70px) saturate(1.5);opacity:.22;pointer-events:none}
 .card,.field,.chip,.tile:not(.img),.sug button{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--line)}
 .card{border-radius:22px;box-shadow:0 12px 30px -20px rgba(0,0,0,.4)}
 .card .chip,.sub{background:color-mix(in srgb,var(--bg) 55%,transparent)}
