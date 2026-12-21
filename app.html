@@ -229,6 +229,7 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 .car .ctile span{font-size:17px}
 .trip{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,#f59f00 16%,var(--card));border:1px solid color-mix(in srgb,#f59f00 45%,transparent);border-radius:14px;padding:10px 12px;margin:4px 0 12px;font-size:14px;line-height:1.3}
 .trip b{font-size:22px}.trip small{display:block;color:var(--mut);font-size:12.5px}
+.cd .dots i.fact{width:10px;height:10px}.cd .dots i.plan,.legend i.plan{opacity:.3;width:6px;height:6px}
 .rs-demo{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#7048e8;background:color-mix(in srgb,#7048e8 12%,transparent);border-radius:999px;padding:4px 10px;margin:0 2px 10px}
 .rs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .rs-c{background:var(--card);border-radius:22px;padding:14px 15px 13px;box-shadow:0 12px 30px -22px rgba(0,0,0,.45);overflow:hidden;position:relative}
@@ -893,7 +894,7 @@ function ymTitle(ym){const [y,m]=ym.split('-').map(Number); return ['январ�
 function calGrid(ym, cell){const [y,m]=ym.split('-').map(Number), n=new Date(y,m,0).getDate(), off=(new Date(y,m-1,1).getDay()+6)%7, today=new Date();
  let h=`<div class="cal">${['пн','вт','ср','чт','пт','сб','вс'].map(d=>`<div class="cwd">${d}</div>`).join('')}${'<div></div>'.repeat(off)}`;
  for(let d=1;d<=n;d++){const isT=today.getFullYear()===y&&today.getMonth()+1===m&&today.getDate()===d; h+=cell(d,isT)} return h+'</div>'}
-function statsScr(){ setMain(null); const c=C(), ps=c.ps||{}, names=[...new Set([...mgrs().filter(n=>ps[n]),...Object.keys(ps)])];
+function statsScr(){ setMain(null); const c=C(), ps=c.ps||{}, names=S.pv==='all'?[...new Set([...mgrs(),...(S.u?[S.u]:[])])]:(S.u?[S.u]:[]);
  st.sp=st.sp&&names.includes(st.sp)?st.sp:(S.u&&names.includes(S.u)?S.u:((c.st||[]).find(n=>names.includes(n))||names[0]));
  const p=ps[st.sp]||{n:0,k:{},t:{},full:0,disc:0,money:0,fee:0,barter:0,sh:0}, G=D.payment_groups||{}, ym=c.ym||new Date().toISOString().slice(0,7);
  const grp=Object.entries(G).map(([g,l])=>[g,l.reduce((a,m)=>a+(p.t[m]||0),0)]).filter(x=>x[1]);
@@ -906,8 +907,10 @@ function statsScr(){ setMain(null); const c=C(), ps=c.ps||{}, names=[...new Set(
   <details class="dd"><summary class="stat"><span>Выручка</span><b>${f(p.money)}</b></summary><div class="ddb">${grp.map(([g,v])=>`<div class="stat"><span>${esc(g)}</span><b>${f(v)}</b></div>`).join('')}
    <div class="minfo"><div class="stat"><span>Полная сумма без скидок</span><b>${f(p.full)}</b></div><div class="stat"><span>Скидки</span><b>${f(p.disc)} · ${pctS(pct(p.disc,p.full))}</b></div>${p.barter?`<div class="stat"><span>Бартер</span><b>${f(p.barter)}</b></div>`:''}<div class="stat"><span>Банковские комиссии ≈</span><b>${f(p.fee)}</b></div><div class="stat"><span>≈ За вычетом эквайринга</span><b>${f(p.money-p.fee)}</b></div><div class="mnote">Комиссии примерные, только для обзора.</div></div></div></details>
   <div class="stat"><span>Смен в этом месяце</span><b>${my} из ${new Date(y,m,0).getDate()} дн.</b></div></div>
-  <h2>Отработанные смены</h2><div class="card">${calGrid(ym,(d,isT)=>{const l=wk[String(d)]||[]; return `<div class="cd${isT?' today':''}${l.includes(st.sp)?' mine':''}"><span>${d}</span><div class="dots">${l.map(n=>`<i style="background:${colorOf(n)}" title="${esc(n)}"></i>`).join('')}</div></div>`})}
-  <div class="legend">${mgrs().map(n=>`<span><i style="background:${colorOf(n)}"></i>${esc(first(n))}</span>`).join('')}</div></div>`;
+  <h2>Смены: по графику и фактически</h2><div class="card">${calGrid(ym,(d,isT)=>{const plan=((c.gr||{})[ym]||{})[String(d)]||[], act=mgrs().filter(n=>{const r=resData(n)[d]; return r&&r[5]}).concat((wk[String(d)]||[]).filter(n=>!mgrs().includes(n)));
+   const all=[...new Set([...act,...plan])]; return `<div class="cd${isT?' today':''}${act.includes(st.sp)?' mine':''}"><span>${d}</span><div class="dots">${all.map(n=>`<i class="${act.includes(n)?'fact':'plan'}" style="background:${colorOf(n)}" title="${esc(n)}"></i>`).join('')}</div></div>`})}
+  <div class="legend">${mgrs().map(n=>`<span><i style="background:${colorOf(n)}"></i>${esc(first(n))}</span>`).join('')}</div>
+  <div class="legend" style="margin-top:4px"><span><i style="background:var(--ink)"></i>отработал</span><span><i class="plan" style="background:var(--ink)"></i>по графику</span></div></div>`;
  return h}
 
 // --- свой город, командировка, карусель ---
@@ -939,32 +942,33 @@ function carSetup(){const el=$('car'); if(!el) return; const items=[...el.queryS
 }
 
 // --- мои результаты ---
-const DEMO={"Ольга Оленева": {"1": [10, 2, 3, 2, 362184], "2": [10, 2, 5, 1, 303702], "4": [11, 5, 4, 4, 559271], "5": [15, 9, 3, 9, 823889], "8": [10, 1, 2, 1, 283096], "9": [8, 2, 2, 1, 349543], "12": [5, 4, 1, 4, 418975], "13": [12, 5, 1, 4, 334400], "16": [11, 5, 3, 5, 494629], "17": [5, 3, 3, 1, 330230], "20": [4, 2, 2, 2, 186923], "21": [7, 3, 2, 2, 359860]}, "Виктория Мельник": {"1": [10, 2, 3, 2, 320508], "3": [12, 3, 2, 2, 370773], "6": [5, 6, 0, 4, 343020], "7": [7, 3, 5, 2, 479951], "10": [10, 4, 3, 3, 458247], "11": [6, 5, 3, 4, 454407], "14": [8, 3, 1, 1, 184799], "15": [8, 2, 5, 2, 396882], "16": [11, 5, 3, 5, 526715], "19": [4, 5, 0, 4, 319455]}, "Виктория Лыкова": {"3": [12, 3, 3, 2, 369383], "4": [11, 5, 6, 3, 558003], "6": [5, 6, 0, 4, 341479], "9": [8, 2, 3, 1, 348334], "10": [10, 3, 0, 4, 441436], "13": [12, 5, 2, 4, 334034], "14": [8, 2, 1, 2, 184574], "17": [4, 2, 2, 2, 330642], "18": [7, 5, 1, 4, 299644], "21": [7, 3, 0, 2, 306621]}, "Айна Баятова": {"2": [10, 2, 2, 3, 269601], "5": [15, 9, 3, 9, 789200], "7": [7, 3, 6, 1, 519546], "8": [10, 3, 1, 2, 283406], "11": [8, 5, 3, 4, 447418], "12": [5, 4, 1, 4, 419494], "15": [8, 2, 4, 1, 364478], "18": [8, 5, 1, 4, 299156], "19": [4, 5, 1, 4, 352570], "20": [4, 2, 2, 2, 188969]}};
-function resData(name){const keys=Object.keys(DEMO); const k=DEMO[name]?name:keys[Math.abs([...(name||'x')].reduce((a,c)=>a+c.charCodeAt(0),0))%keys.length]; return DEMO[k]}
+let DEMO=null, DEMO_LOADING=false;
+async function loadRes(){ if(DEMO||DEMO_LOADING) return; DEMO_LOADING=true; try{DEMO=(await loadEnc('s/res.bin')).d||{}}catch(_){DEMO={}} DEMO_LOADING=false; if(st.screen==='stats') render() }
+function resData(name){return (DEMO||{})[name]||{}}
 function cuStart(){const els=document.querySelectorAll('[data-cu]'); els.forEach(el=>{const to=+el.dataset.cu, dec=+(el.dataset.dec||0), t0=performance.now(), dur=1100+Math.random()*300;
   const fmt=v=>dec?v.toFixed(dec).replace('.',','):Math.round(v).toLocaleString('ru-RU');
   const step=t=>{const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,4); el.textContent=fmt(to*e); if(p<1) requestAnimationFrame(step)}; el.textContent=fmt(0); requestAnimationFrame(step)});
  requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelectorAll('[data-h]').forEach(b=>b.style.height=b.dataset.h); document.querySelectorAll('[data-w]').forEach(b=>b.style.width=b.dataset.w);
   document.querySelectorAll('.rs-in').forEach((x,i)=>setTimeout(()=>x.classList.add('go'),60+i*70))}))}
-function resultsHtml(name){const d=resData(name), days=Object.keys(d).map(Number).sort((a,b)=>a-b);
- let lon=0,loff=0,son=0,soff=0,rev=0; for(const k of days){const r=d[k]; lon+=r[0];loff+=r[1];son+=r[2];soff+=r[3];rev+=r[4]}
- const leads=lon+loff, sales=son+soff, cv=leads?sales*100/leads:0, plan=5000000, shifts=days.length, avg=sales?rev/sales:0;
+function resultsHtml(name){if(!DEMO){loadRes(); return `<div class="muted" style="margin:10px 4px 16px">Загружаю данные из таблицы…</div>`} const d=resData(name), days=Object.keys(d).map(Number).sort((a,b)=>a-b);
+ let lon=0,loff=0,son=0,soff=0,rev=0,shifts=0; for(const k of days){const r=d[k]; lon+=r[0];loff+=r[1];son+=r[2];soff+=r[3];rev+=r[4];shifts+=r[5]?1:0}
+ const leads=lon+loff, sales=son+soff, cv=leads?sales*100/leads:0, plan=5000000, avg=sales?rev/sales:(shifts?rev/shifts:0), noLead=!leads&&!sales;
  const rate=6000, pctv=0.05, base=shifts*rate, bonus=Math.round(rev*pctv), kpi=rev>=plan*0.85?30000:0, total=base+bonus+kpi;
  const ym='2026-12', [y,m]=ym.split('-').map(Number), nd=new Date(y,m,0).getDate(), mx=Math.max(...days.map(k=>d[k][4]),1);
- st.rsDay=st.rsDay&&d[st.rsDay]?st.rsDay:days[days.length-1];
+ st.rsDay=st.rsDay&&d[st.rsDay]?st.rsDay:(days.filter(k=>d[k][4]&&d[k][5]).pop()||days.filter(k=>d[k][4]).pop()||1);
  const cur=d[st.rsDay]||[0,0,0,0,0];
- const bars=Array.from({length:nd},(_,i)=>{const k=i+1, r=d[k]; return `<button type="button" class="${r?'w':''}${k===st.rsDay?' on':''}" ${r?`data-rsd="${k}"`:''}><i data-h="${r?Math.max(6,Math.round(r[4]*100/mx)):3}%"></i><em>${k%5===0||k===1?k:''}</em></button>`}).join('');
- return `<div class="rs-demo">Демо · данные из таблицы, декабрь</div>
+ const bars=Array.from({length:nd},(_,i)=>{const k=i+1, r=d[k]&&d[k][4]?d[k]:null; return `<button type="button" class="${r?'w':''}${k===st.rsDay?' on':''}" ${r?`data-rsd="${k}"`:''}><i data-h="${r?Math.max(6,Math.round(r[4]*100/mx)):3}%"></i><em>${k%5===0||k===1?k:''}</em></button>`}).join('');
+ return `<div class="rs-demo">Из таблицы продаж · декабрь</div>
  <div class="rs-grid">
   <div class="rs-c w rs-in"><div class="rs-l"><i style="background:#2b8a3e"></i>Личная выручка за месяц</div><div class="rs-n"><span data-cu="${rev}">0</span><small>₸</small></div>
    <div class="rs-bar"><span data-w="${Math.min(100,rev*100/plan).toFixed(1)}%" style="background:linear-gradient(90deg,#40c057,#2b8a3e)"></span></div>
    <div class="rs-s">План ${f(plan)} · выполнено <b>${(rev*100/plan).toFixed(0)}%</b> · осталось ${f(Math.max(0,plan-rev))}</div></div>
-  <div class="rs-c rs-in"><div class="rs-l"><i style="background:#1c7ed6"></i>Лиды</div><div class="rs-n"><span data-cu="${leads}">0</span></div><div class="rs-s">онлайн ${lon} · офлайн ${loff}</div>
+  <div class="rs-c rs-in"><div class="rs-l"><i style="background:#1c7ed6"></i>Лиды</div><div class="rs-n">${noLead?'—':`<span data-cu="${leads}">0</span>`}</div><div class="rs-s">${noLead?'в таблице не ведутся':`онлайн ${lon} · офлайн ${loff}`}</div>
    <div class="rs-bar"><span data-w="${(lon*100/Math.max(1,leads)).toFixed(1)}%" style="background:#4dabf7;border-radius:999px 0 0 999px"></span><span data-w="${(loff*100/Math.max(1,leads)).toFixed(1)}%" style="background:#1864ab;border-radius:0 999px 999px 0"></span></div></div>
-  <div class="rs-c rs-in"><div class="rs-l"><i style="background:#f08c00"></i>Продажи</div><div class="rs-n"><span data-cu="${sales}">0</span></div><div class="rs-s">онлайн ${son} · офлайн ${soff}</div>
+  <div class="rs-c rs-in"><div class="rs-l"><i style="background:#f08c00"></i>Продажи</div><div class="rs-n">${noLead?'—':`<span data-cu="${sales}">0</span>`}</div><div class="rs-s">${noLead?'по менеджеру не ведутся':`онлайн ${son} · офлайн ${soff}`}</div>
    <div class="rs-bar"><span data-w="${(son*100/Math.max(1,sales)).toFixed(1)}%" style="background:#ffa94d;border-radius:999px 0 0 999px"></span><span data-w="${(soff*100/Math.max(1,sales)).toFixed(1)}%" style="background:#e8590c;border-radius:0 999px 999px 0"></span></div></div>
-  <div class="rs-c rs-in"><div class="rs-l"><i style="background:#ae3ec9"></i>Конверсия</div><div class="rs-n"><span data-cu="${cv.toFixed(1)}" data-dec="1">0</span><small>%</small></div><div class="rs-s">из лида в продажу</div></div>
-  <div class="rs-c rs-in"><div class="rs-l"><i style="background:#0ca678"></i>Средний чек</div><div class="rs-n"><span data-cu="${Math.round(avg)}">0</span><small>₸</small></div><div class="rs-s">смен: ${shifts}</div></div>
+  <div class="rs-c rs-in"><div class="rs-l"><i style="background:#ae3ec9"></i>Конверсия</div><div class="rs-n">${noLead?'—':`<span data-cu="${cv.toFixed(1)}" data-dec="1">0</span><small>%</small>`}</div><div class="rs-s">из лида в продажу</div></div>
+  <div class="rs-c rs-in"><div class="rs-l"><i style="background:#0ca678"></i>Средний чек</div><div class="rs-n"><span data-cu="${Math.round(avg)}">0</span><small>₸</small></div><div class="rs-s">${noLead?'выручка за смену':'на одну продажу'} · смен: ${shifts}</div></div>
   <div class="rs-c w rs-in"><div class="rs-l"><i style="background:#2b8a3e"></i>Выручка по дням</div>
    <div class="rs-chart">${bars}</div>
    <div class="rs-tip" id="rsTip">${new Date(y,m-1,st.rsDay).toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})} · <b>${f(cur[4])}</b><br><span class="muted">лиды ${cur[0]+cur[1]} (${cur[0]} онлайн, ${cur[1]} офлайн) · продаж ${cur[2]+cur[3]}</span></div></div>
@@ -976,6 +980,17 @@ function resultsHtml(name){const d=resData(name), days=Object.keys(d).map(Number
    <div class="rs-row tot"><span>Итого</span><b>${f(total)}</b></div></div>
    <div class="rs-note">Пример расчёта. Настоящие правила зарплаты сейчас собираем с управляющих.</div></div>
  </div>`}
+const PER_DAY={'Караганда':2,'Астана':1,'Алматы':1};
+function autoSched(ym){const g=grEdit(ym), people=mgrs(), k=Math.min(PER_DAY[st.city]||1,people.length); if(!people.length) return 0;
+ const [y,m]=ym.split('-').map(Number), nd=new Date(y,m,0).getDate(), cnt={}, run={}; people.forEach(p=>{cnt[p]=0;run[p]=0});
+ for(let d=1;d<=nd;d++) for(const p of g[String(d)]||[]) if(p in cnt) cnt[p]++;
+ let filled=0;
+ for(let d=1;d<=nd;d++){const key=String(d); let l=(g[key]||[]).filter(p=>people.includes(p));
+  if(!l.length){ // пустой день: берём тех, у кого меньше всего смен; без серий длиннее 3 дней подряд
+   const pick=[...people].sort((a,b)=>((run[a]>=3)-(run[b]>=3))||(cnt[a]-cnt[b])||((run[a]>0)-(run[b]>0))||(people.indexOf(a)+d)%people.length-(people.indexOf(b)+d)%people.length).slice(0,k);
+   g[key]=pick; l=pick; pick.forEach(p=>cnt[p]++); filled++}
+  for(const p of people) run[p]=l.includes(p)?run[p]+1:0}
+ return filled}
 function canEd(){return (S.ed||[]).includes(st.city)}
 function grEdit(ym){st.grE=st.grE||{}; const key=st.city+'|'+ym; if(!st.grE[key]) st.grE[key]=JSON.parse(JSON.stringify(((C().gr||{})[ym])||{})); return st.grE[key]}
 function dayTitle(){const [y,m]=st.gym.split('-').map(Number); return new Date(y,m-1,st.sday).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}
@@ -986,7 +1001,7 @@ function schedScr(){ const c=C(), yms=Object.keys(c.gr||{}).sort(); st.gym=st.gy
  setMain(ed&&st.grDirty?'Сохранить график':null, ()=>submit({a:'sched', ym:st.gym, days:grEdit(st.gym)}));
  const cnt={}; for(const l of Object.values(g)) for(const n of l) cnt[n]=(cnt[n]||0)+1;
  return hero('График', esc(st.city))+`<div class="chips">${yms.map(x=>`<button type="button" class="chip${x===st.gym?' on':''}" data-gym="${x}">${ymTitle(x)}</button>`).join('')}</div>
-  ${ed?'<div class="muted" style="margin:6px 4px">Нажмите на день, чтобы отметить, кто работает. Потом «Сохранить график».</div>':'<div class="muted" style="margin:6px 4px">Только просмотр. Меняет график старший менеджер.</div>'}
+  ${ed?'<div class="muted" style="margin:6px 4px">Нажмите на день, чтобы отметить, кто работает. Потом «Сохранить график».</div><button type="button" class="btn ghost" id="autoGr" style="margin:4px 0 10px">✨ Заполнить пустые дни автоматически</button>':'<div class="muted" style="margin:6px 4px">Только просмотр. Меняет график старший менеджер.</div>'}
   <div class="card">${calGrid(st.gym,(d,isT)=>{const l=g[String(d)]||[]; return `<div class="cd big${isT?' today':''}${ed?' ed':''}" data-sday="${d}"><span>${d}</span><div class="nms">${l.map(n=>`<em style="background:${colorOf(n)}">${esc(short(n))}</em>`).join('')}</div></div>`})}
   <div class="legend">${mgrs().map(n=>`<span><i style="background:${colorOf(n)}"></i>${esc(first(n))} · ${cnt[n]||0}</span>`).join('')}</div></div>`}
 
@@ -1082,6 +1097,7 @@ document.addEventListener('click',e=>{
  const sday=e.target.closest('[data-sday]'); if(sday){if(!canEd()) return; st.sday=+sday.dataset.sday; openSheet('day'); return}
  const sdn=e.target.closest('[data-sdn]'); if(sdn){const ym=st.gym, d=String(st.sday), g=grEdit(ym); const l=g[d]||[], n=sdn.dataset.sdn; g[d]=l.includes(n)?l.filter(x=>x!==n):[...l,n]; st.grDirty=1; drawSheet(); return}
  if(e.target.id==='dayDone'){closeSheet(); render(); return}
+ if(e.target.closest('#autoGr')){const n=autoSched(st.gym); toast(n?`Заполнено дней: ${n}. Проверьте и сохраните`:'Пустых дней нет'); if(n){st.grDirty=1; render()} return}
  const gym=e.target.closest('[data-gym]'); if(gym){st.gym=gym.dataset.gym; render(); return}
  const ri=e.target.closest('[data-item]'); if(ri){st.ik=+ri.dataset.item; openSheet('item'); return}
  const qb=e.target.closest('[data-iq]'); if(qb){const i=sale.items[st.ik]; if(i){i.q=Math.max(1,iq(i)+ +qb.dataset.iq)} drawSheet(); refreshSale(); return}
