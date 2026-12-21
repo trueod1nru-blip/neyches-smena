@@ -511,12 +511,18 @@ body.hasnav[data-scr=rep] #app{max-width:1400px}
 <div id="sheetBg"></div><div id="sheet"></div>
 <button id="fallback" type="button"></button>
 <script>
-{
+(function(){const z=new URLSearchParams(location.search).get('z');
+ const go=()=>{try{__boot()}catch(e){document.body.innerHTML='<p style="padding:20px">Ошибка запуска: '+e.message+'</p>'}};
+ if(!z) return go();
+ try{const bin=Uint8Array.from(atob(z.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(t=>{window.__S=t; go()}).catch(e=>{document.body.innerHTML='<p style="padding:20px">Не удалось открыть данные. Обновите Telegram и откройте приложение заново.</p>'})}
+ catch(e){document.body.innerHTML='<p style="padding:20px">Ваш Telegram слишком старый для приложения. Обновите Telegram и откройте заново.</p>'}})();
+function __boot(){
 const tg = window.Telegram && Telegram.WebApp;
 const D = window.NEYCHES;
 const DEN = [20000,10000,5000,2000,1000,500], COINS = [200,100,50,20,10,5,2,1];
 let S = {cities:{}, me:null};
-try { const raw = new URLSearchParams(location.search).get('s'); if (raw) S = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g,'+').replace(/_/g,'/'))))); } catch(e) {}
+try { if (window.__S) S = JSON.parse(window.__S); else { const raw = new URLSearchParams(location.search).get('s'); if (raw) S = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g,'+').replace(/_/g,'/'))))); } } catch(e) {}
 D.payments = Object.values((window.NEYCHES||{}).payment_groups||{}).flat();
 Object.assign(D, {cities: S.cfg || {}, cash_out_to: S.out_to || [], av: S.av || {}, extra_staff: S.xs || []});
 async function loadAvatars(){
