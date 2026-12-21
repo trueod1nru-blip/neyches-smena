@@ -483,7 +483,7 @@ function home(){
  let h = hero(c.o?'Смена открыта':'Смена закрыта', esc(st.city)) + `<h2>Шоурум</h2><div class="cities">${["Астана","Караганда","Алматы"].filter(n=>D.cities[n]).concat(Object.keys(D.cities).filter(n=>!["Астана","Караганда","Алматы"].includes(n))).map(n=>`<button type="button" class="ctile${n===st.city?' on':''}" data-chip="city" data-v="${esc(n)}" style="background-image:url(cities/${CIMG[n]||'karaganda'}.jpg)"><span>${esc(n)}</span></button>`).join('')}</div>`;
  h += notesBlock(c);
  const T=(go,img,pos,ico,t,w)=>`<button class="tile img sm${w?' wide':''}" data-go="${go}" style="background-image:url(tiles/${img}.jpg);background-position:${pos}"><span>${ico}</span><b>${t}</b></button>`;
- const more=`<div class="tiles" style="margin-top:10px">${c.o?T('stats','stats','25% 70%','📊','Моя статистика')+T('sched','sched','50% 40%','📅','График'):T('sched','sched','50% 40%','📅','График')+T('note','parcel','60% 45%','📥','Принять возврат<small>для логиста</small>')}</div>`;
+ const more=`<div class="tiles" style="margin-top:10px">${c.o?(S.pv==='none'?T('sched','sched','50% 40%','📅','График','w'):T('stats','stats','25% 70%','📊',S.pv==='all'?'Статистика':'Моя статистика')+T('sched','sched','50% 40%','📅','График')):T('sched','sched','50% 40%','📅','График')+T('note','parcel','60% 45%','📥','Принять возврат<small>для логиста</small>')}</div>`;
  if(!c.o) return h + `<h2>Действия</h2><div class="tiles"><button class="tile wide img sm" data-go="stock" style="background-image:url(tiles/stock.jpg);background-position:50% 50%"><span>📦</span><b>Остатки по складам</b></button></div>`+more+`<div class="tiles endbtn"><button class="tile wide img" data-go="open" style="background-image:url(tiles/open.jpg);background-position:30% 45%"><span>🟢</span><b>Открыть смену</b></button></div>`;
  h += `<h2>Сегодня</h2><div class="card">
   <div class="stat"><span>На смене</span><span class="avs">${(c.st||[]).map(n=>`<i${avStyle(n)}>${esc(initials(n))}</i>`).join('')}<b style="margin-left:6px">${esc((c.st||[]).map(n=>n.split(' ')[0]).join(', '))}</b></span></div>
@@ -500,7 +500,7 @@ function home(){
 // --- открытие ---
 function openScr(){
  const c=C(), exp=c.last;
- st.staff = st.staff || [];
+ if(!st.staff){const pool=[...D.cities[st.city].managers,...(st.extra||[])]; st.staff = S.u&&pool.includes(S.u)?[S.u]:[]}
  const t=cashTotal(), diff = exp==null?0:t-exp;
  setMain('Открыть смену', ()=>{
   if(!st.staff.length) return toast('Отметьте, кто на смене');
@@ -869,7 +869,7 @@ function statsScr(){ setMain(null); const c=C(), ps=c.ps||{}, names=[...new Set(
  const grp=Object.entries(G).map(([g,l])=>[g,l.reduce((a,m)=>a+(p.t[m]||0),0)]).filter(x=>x[1]);
  const kinds=Object.keys(KL).filter(x=>p.k[x]), wk=c.wk||{}, my=Object.values(wk).filter(l=>l.includes(st.sp)).length;
  const [y,m]=ym.split('-').map(Number);
- let h=hero('Моя статистика', esc(st.city)+' · '+ymTitle(ym))+(names.length>1?chips('sp0',names,st.sp).replace(/data-chip="sp0"/g,'data-sp-x').replace(/data-v="/g,'data-sp="'):'');
+ let h=hero(S.pv==='all'?'Статистика':'Моя статистика', esc(st.city)+' · '+ymTitle(ym))+(names.length>1?chips('sp0',names,st.sp).replace(/data-chip="sp0"/g,'data-sp-x').replace(/data-v="/g,'data-sp="'):'');
  h+=`<div class="card"><div class="stat"><span>Продаж</span><b>${p.n}</b></div>
   <details class="dd"><summary class="stat"><span>Продано товаров</span><b>${kinds.reduce((a,x)=>a+p.k[x],0)} шт</b></summary><div class="ddb">${kinds.map(x=>`<div class="stat"><span>${KL[x]}</span><b>${p.k[x]} шт</b></div>`).join('')||'<div class="muted">Пока пусто</div>'}</div></details>
   <details class="dd"><summary class="stat"><span>Выручка</span><b>${f(p.money)}</b></summary><div class="ddb">${grp.map(([g,v])=>`<div class="stat"><span>${esc(g)}</span><b>${f(v)}</b></div>`).join('')}
