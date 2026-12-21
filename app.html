@@ -419,6 +419,13 @@ body{background:color-mix(in srgb,var(--bg) 91%,#6b4a30)}
 .ch-type{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}
 .ch-type .chip{padding:9px 4px;font-size:14px;margin:0;white-space:nowrap;text-align:center}
 .rcpt-inline{margin:14px 0}
+
+/* ===== всплывающие окна: затемнение фона и серое стекло ===== */
+#sheetBg{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#sheet{--shbg:color-mix(in srgb,var(--card) 72%,#9a9a9a);background:color-mix(in srgb,var(--shbg) 90%,transparent);border:1px solid color-mix(in srgb,#fff 22%,transparent);border-bottom:0;box-shadow:0 -18px 60px -10px rgba(0,0,0,.55)}
+#sheet .shtop{background:color-mix(in srgb,var(--shbg) 94%,transparent)}
+#sheet .card{background:color-mix(in srgb,var(--bg) 70%,transparent)}
+@media(min-width:900px){#sheet{border-bottom:1px solid color-mix(in srgb,#fff 22%,transparent);box-shadow:0 30px 90px -10px rgba(0,0,0,.6)}}
 </style></head><body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
