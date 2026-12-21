@@ -222,6 +222,7 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 .rcpt-side{display:none}
 .slist .srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
 .slist .srow:last-child{border:0}.slist .srow:active{opacity:.6}
+.ldrow{display:flex;gap:10px;align-items:center;margin:8px 0}.ldrow b{flex:1;font-size:15px}.ldrow label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);width:92px}.ldrow .field{margin:3px 0 0;padding:9px 10px;text-align:center}
 .slist .srow .sn{color:var(--mut);font-size:13px;min-width:34px}.slist .srow .st{flex:1;font-size:14.5px;line-height:1.25}
 .slist .srow b{white-space:nowrap}.slist .srow.x .st,.slist .srow.x b{text-decoration:line-through;color:var(--mut)}
 .skg{display:block}
@@ -930,14 +931,20 @@ function closeScr(){const c=C(), exp=c.e||0, t=cashTotal(), diff=t-exp;
  setMain('Закрыть смену', ()=>{ if(!cashTotal() && exp) return toast('Посчитайте кассу');
   const d=cashTotal()-exp, note=($('note')||{}).value||'';
   if(d && note.trim().length<5) return toast('Касса не сходится: без объяснения закрыть нельзя');
-  submit({a:'close', cash:cashCounts(), note:note.trim()})});
- return hero('Закрытие смены', esc(st.city)) + daySummary(c) +
+  const stf=c.st||[], ld={}; st.ld=st.ld||{};
+  for(const n of stf){const v=st.ld[n]||{}; if(v.on===undefined||v.on===''||v.off===undefined||v.off==='') return toast('Укажите лиды: '+n.split(' ')[0]); ld[n]=[+v.on,+v.off]}
+  submit({a:'close', cash:cashCounts(), note:note.trim(), leads:ld})});
+ return hero('Закрытие смены', esc(st.city)) + daySummary(c) + leadsHtml(c) +
   `<h2>Касса</h2><div class="card"><div class="stat"><span>На начало</span><b>${f(c.start)}</b></div><div class="stat"><span>+ наличные продажи</span><b>${f((c.t||{})['Наличные'])}</b></div><div class="stat"><span>− расходы</span><b>${f(c.ex)}</b></div><div class="stat"><span>− инкассация</span><b>${f(c.out)}</b></div><div class="stat"><span>Должно быть</span><b>${f(exp)}</b></div></div>
   <h2>Пересчёт по купюрам</h2><div class="card stick"><div class="big" id="ctot">${f(t)}</div><div id="cdiff" class="${diff?'bad':'ok'}">${(t||!exp)?(diff?'Разница '+(diff>0?'+':'')+f(diff):'Сходится ✓'):''}</div></div>
   <div style="margin-top:10px">${cashHtml()}</div>
   <div id="noteBox" ${t&&diff?'':'hidden'}><h2>Почему не сходится?</h2><textarea class="field" id="note" placeholder="Без объяснения закрыть смену нельзя"></textarea></div>
   <div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото по шагам</b><div class="muted" style="margin-top:4px">1. 🖥 Отчёты всех терминалов: Halyk, Kaspi, Freedom<br>2. 🧾 X/Z-отчёт кассы на экране<br>3. 📋 Таблицу продаж за сегодня<br>4. 🏬 Весь магазин: все стеллажи и витрины</div></div>`}
 
+function leadsHtml(c){st.ld=st.ld||{}; const stf=c.st||[]; if(!stf.length) return '';
+ return `<h2>Лиды за смену</h2><div class="card"><div class="muted" style="margin-bottom:8px">Онлайн: написали или позвонили (Instagram, WhatsApp, TikTok, 2GIS). Офлайн: пришли в шоурум и интересовались обувью. Компания или семья, где выбирает один человек, это один лид. Зашёл что-то спросить и ушёл: не лид.</div>
+ ${stf.map(n=>{const v=st.ld[n]||{};return `<div class="ldrow"><b>${esc(n.split(' ')[0])}</b><label>онлайн<input class="field" type="number" inputmode="numeric" min="0" data-ld="${esc(n)}|on" value="${v.on??''}"></label><label>офлайн<input class="field" type="number" inputmode="numeric" min="0" data-ld="${esc(n)}|off" value="${v.off??''}"></label></div>`}).join('')}</div>`}
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.ld; if(!k) return; const [n,t]=k.split('|'); st.ld=st.ld||{}; st.ld[n]={...(st.ld[n]||{}),[t]:e.target.value.replace(/\D/g,'')}});
 function cashUpdate(){const t=cashTotal(), c=C(); const exp=st.screen==='close'?(c.e||0):c.last;
  for(const d of [...DEN,...COINS]){const e=$('cs'+d); if(e) e.textContent=f(d*(cash[d]||0))}
  $('ctot').textContent=f(t); const el=$('cdiff');
