@@ -247,6 +247,53 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 .qt.end{aspect-ratio:auto;min-height:64px;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}
 .qt.end::before{background:linear-gradient(90deg,rgba(14,8,4,.85),rgba(14,8,4,.35))}
 @media (min-width:760px){ body[data-scr=home]{max-width:620px} .qtiles{grid-template-columns:repeat(3,minmax(0,1fr))} .qt.big{aspect-ratio:5/2} }
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:space-around;align-items:flex-end;padding:6px 6px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border-top:1px solid var(--line)}
+.nav[hidden]{display:none}
+.nav button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:10.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;cursor:pointer;position:relative}
+.nav button svg{width:25px;height:25px}
+.nav button.on{color:var(--acc,#8a4b24)}
+.nav button.sb{display:none}
+.nav .plus{flex:0 0 auto;margin:0 4px}
+.nav .plus i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#43b05c,#2b8a3e);color:#fff;box-shadow:0 8px 18px -6px rgba(43,138,62,.7);margin-top:-22px}
+.nav .plus.open i{background:linear-gradient(180deg,#c98a52,#8a4b24);box-shadow:0 8px 18px -6px rgba(138,75,36,.7)}
+.nav .plus svg{width:28px;height:28px}
+.nav .bd{position:absolute;top:0;left:50%;margin-left:6px;background:#e03131;color:#fff;font-size:10px;border-radius:9px;padding:0 5px;line-height:16px}
+.nav .nlogo,.nav .ncity,.nav .nsep,.nav .ll{display:none}
+.lrs{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 10px 26px -20px rgba(0,0,0,.5)}
+.lr{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:11px 14px;cursor:pointer;position:relative}
+.lr+.lr::before{content:"";position:absolute;top:0;left:56px;right:0;height:1px;background:var(--line)}
+.lr .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
+.lr .ic svg{width:18px;height:18px}
+.lr .lt{flex:1;min-width:0}.lr .lt b{display:block;font-weight:600;font-size:15.5px}.lr .lt small{display:block;color:var(--mut);font-size:12.5px;margin-top:1px}
+.lr .lv{color:var(--mut);font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lr .chev{color:var(--mut);opacity:.5;font-size:18px;margin-left:2px}
+.lr.red .lt b{color:#e03131}
+.lr .pill{background:#e03131;color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:2px 8px}
+.bigcta{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:20px;padding:16px 18px;font:inherit;color:#fff;text-align:left;cursor:pointer;background:linear-gradient(135deg,#43b05c,#2b8a3e);box-shadow:0 14px 28px -16px rgba(43,138,62,.8);margin-bottom:4px}
+.bigcta.open{background:linear-gradient(135deg,#c98a52,#8a4b24);box-shadow:0 14px 28px -16px rgba(138,75,36,.8)}
+.bigcta svg{width:30px;height:30px;flex:none}.bigcta b{display:block;font-size:19px}.bigcta small{display:block;opacity:.85;font-size:13px;margin-top:2px}
+@media (min-width:900px){
+ body.hasnav{padding-left:268px;max-width:none;overflow-x:hidden}
+ body.hasnav #app{max-width:760px;margin:0 auto}
+ .nav{top:0;bottom:0;right:auto;width:240px;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:2px;padding:22px 14px;border-top:0;border-right:1px solid var(--line)}
+ .nav .nlogo{display:block;order:-3;height:22px;width:auto;align-self:flex-start;margin:0 10px 4px;filter:invert(1) brightness(.25)}
+ .nav .ncity{order:-2}
+ .nav button span{text-align:left}
+ .nav .ls{display:none}.nav .ll{display:inline}
+ .nav .ncity{display:block;margin:0 10px 16px;color:var(--mut);font-size:13px}
+ .nav .nsep{display:block;height:1px;background:var(--line);margin:10px 8px}
+ .nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;font-weight:600;color:var(--ink);padding:10px 12px;border-radius:12px}
+ .nav button svg{width:21px;height:21px;color:var(--mut)}
+ .nav button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+ .nav button.on{background:color-mix(in srgb,var(--acc,#8a4b24) 14%,transparent);color:var(--acc,#8a4b24)}.nav button.on svg{color:inherit}
+ .nav button.sb{display:flex}.nav button.mb{display:none}
+ .nav .plus{order:-1;margin:0 0 10px;background:linear-gradient(135deg,#43b05c,#2b8a3e);color:#fff;box-shadow:0 10px 20px -12px rgba(43,138,62,.8)}
+ .nav .plus.open{background:linear-gradient(135deg,#c98a52,#8a4b24)}
+ .nav .plus i{width:auto;height:auto;margin:0;background:none;box-shadow:none}.nav .plus svg{width:21px;height:21px;color:#fff}
+ .nav .plus:hover{background:linear-gradient(135deg,#4cbb66,#2f9444)}
+ .nav .bd{position:static;margin-left:auto}
+ .nav button.red{color:#e03131}.nav button.red svg{color:#e03131}
+}
 .rs-demo{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#7048e8;background:color-mix(in srgb,#7048e8 12%,transparent);border-radius:999px;padding:4px 10px;margin:0 2px 10px}
 .rs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .rs-c{background:var(--card);border-radius:22px;padding:14px 15px 13px;box-shadow:0 12px 30px -22px rgba(0,0,0,.45);overflow:hidden;position:relative}
@@ -331,6 +378,7 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 </style></head><body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
+<nav class="nav" id="nav" hidden></nav>
 <div id="sheetBg"></div><div id="sheet"></div>
 <button id="fallback" type="button"></button>
 <script>
@@ -521,9 +569,9 @@ function stockScr(){setMain(null); if(!SK.data&&!SK.loading&&!SK.err) loadStock(
   <div id="slist">${stockList()}</div>`}
 
 function render(){
- const fn = {home, stats:statsScr, sched:schedScr, note:noteScr, ret:retScr, open:openScr, sale:saleScr, mid:midScr, exp:expScr, close:closeScr, stock:stockScr}[st.screen];
+ const fn = {home, more:moreScr, stats:statsScr, sched:schedScr, note:noteScr, ret:retScr, open:openScr, sale:saleScr, mid:midScr, exp:expScr, close:closeScr, stock:stockScr}[st.screen];
  document.body.dataset.scr=st.screen;
- $('app').innerHTML = fn(); drawSheet(); after(); fitTitle();
+ $('app').innerHTML = fn(); drawSheet(); drawNav(); after(); fitTitle();
 }
 function hero(title, sub){return `<div class="hero ${C().o?'on':'off'}"><img class="logo" src="logo.png" alt="neyches"><h1>${title}</h1>${sub?`<div class="hcity">${sub}</div>`:''}</div>`}
 
@@ -531,25 +579,17 @@ function home(){
  const c=C(); setMain(null);
  let h = hero(c.o?'Смена открыта':'Смена закрыта', esc(st.city)) + `<h2>Шоурум</h2><div class="car" id="car">${carOrder().map(n=>`<button type="button" class="ctile${n===st.city?' on':''}" data-car="${esc(n)}" style="background-image:url(cities/${CIMG[n]||'karaganda'}.jpg)"><span>${esc(n)}</span></button>`).join('')}</div>${tripNote()}`;
  h += notesBlock(c);
- const Q=(go,img,pos,ico,t,sub,cls,n)=>`<button type="button" class="qt ${cls||''}" data-go="${go}" style="background-image:url(tiles/${img}.jpg);background-position:${pos}"><span class="qi">${ico}</span>${n?`<span class="qn">${n}</span>`:''}<span><b>${t}</b>${sub?`<em>${sub}</em>`:''}</span></button>`;
- const nt=(c.nt||[]).length, ym=new Date().toISOString().slice(0,7), d=new Date(); d.setDate(d.getDate()+1);
+ const d=new Date(); d.setDate(d.getDate()+1);
  const tmr=(((c.gr||{})[d.toISOString().slice(0,7)]||{})[String(d.getDate())]||[]).map(n=>n.split(' ')[0]).join(', ');
- const schedT=(w)=>Q('sched','sched','50% 40%','📅','График',tmr?'Завтра: '+esc(tmr):'Смены на месяц',w?'wide':'');
- const statT=S.pv==='none'?'':Q('stats','stats','25% 70%','📊',S.pv==='all'?'Статистика':'Моя статистика','Выручка, лиды, зарплата');
- const recvT=Q('note','parcel','60% 45%','📥','Принять возврат','для логиста','',nt||'');
- const stockT=Q('stock','stock','50% 50%','📦','Остатки','по всем складам');
- if(!c.o) return h + `<h2>Действия</h2><div class="qtiles">${stockT}${recvT}${statT}${schedT(!statT)}</div><div class="qtiles endbtn">${Q('open','open','30% 45%','🟢','Открыть смену','','wide end')}</div>`;
+ if(!c.o) return h + `<button type="button" class="bigcta open" data-go="open">${ico('door',2)}<span><b>Открыть смену</b><small>Касса и селфи на рабочем месте</small></span></button>
+  <h2>Команда</h2><div class="lrs">${LR('sched','cal','#0ca678','График',tmr?'Завтра: '+esc(tmr):'Смены на месяц')}${LR('note','inbox','#7048e8','Принять возврат','для логиста',(c.nt||[]).length?`<span class="pill">${c.nt.length}</span>`:'')}</div>`;
  h += `<h2>Сегодня</h2><div class="card">
   <div class="stat"><span>На смене</span><span class="avs">${(c.st||[]).map(n=>`<i${avStyle(n)}>${esc(initials(n))}</i>`).join('')}<b style="margin-left:6px">${esc((c.st||[]).map(n=>n.split(' ')[0]).join(', '))}</b></span></div>
   ${salesDD(c)}${revDD(c)}${c.rn?`<div class="stat"><span>↩️ Возвраты: ${c.rn}</span><b class="fr">−${f(c.rt)}</b></div>`:''}</div>
+  <div style="margin-top:12px"><button type="button" class="bigcta" data-go="sale">${ico('plus',2.4)}<span><b>Новая продажа</b><small>${c.n?`Сегодня ${c.n} · ${f((c.mt||{}).money||0)}`:'Первая продажа за смену'}</small></span></button></div>
   ${(c.sl||[]).length?`<h2>Продажи за смену</h2><div class="card slist">${c.sl.slice().reverse().map(r=>saleRow(r)).join('')}</div>`:''}
-  <h2>Действия</h2><div class="qtiles">
-  ${Q('sale','sale','50% 30%','🧾','Новая продажа',c.n?`Сегодня ${c.n} · ${f((c.mt||{}).money||0)}`:'Первая продажа за смену','big new')}
-  ${Q('mid','mid','55% 40%','📋','Промежуточный отчёт','Фото и сверка кассы')}
-  ${Q('exp','expense','50% 55%','💸','Расход / инкассация',(c.ex||c.out)?`Расходы ${f(c.ex||0)} · инкассация ${f(c.out||0)}`:'Пока не было')}
-  ${Q('ret','return','50% 45%','↩️','Оформить возврат',c.rn?`Сегодня: ${c.rn} на ${f(c.rt)}`:'для менеджера','ret')}
-  ${recvT}${stockT}${statT}${schedT(!!statT)}</div>
-  <div class="qtiles endbtn">${Q('close','close','75% 55%','🔴','Закрыть смену','','wide end')}</div>`;
+  <h2>Смена</h2><div class="lrs">${LR('mid','clip','#1c7ed6','Промежуточный отчёт','Фото и сверка кассы')}${LR('exp','cash','#f08c00','Расход / инкассация','',(c.ex||c.out)?f((c.ex||0)+(c.out||0)):'')}${LR('ret','undo','#e03131','Оформить возврат','для менеджера',c.rn||'')}${LR('note','inbox','#7048e8','Принять возврат','для логиста',(c.nt||[]).length?`<span class="pill">${c.nt.length}</span>`:'')}</div>
+  <div class="lrs" style="margin-top:14px">${LR('close','power','#495057','Закрыть смену','','','red')}</div>`;
  return h;
 }
 
@@ -1016,6 +1056,41 @@ function autoSched(ym){const g=grEdit(ym), people=mgrs(), k=Math.min(PER_DAY[st.
    g[key]=pick; l=pick; pick.forEach(p=>cnt[p]++); filled++}
   for(const p of people) run[p]=l.includes(p)?run[p]+1:0}
  return filled}
+
+// ---------- навигация: вкладки снизу на телефоне, меню слева на компьютере ----------
+const IC={
+ home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ box:'<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+ more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+ clip:'<rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5h6v3H9zM8.5 12h7M8.5 16h5"/>',
+ cash:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
+ undo:'<path d="M9 7 4.5 11.5 9 16"/><path d="M4.5 11.5H15a5 5 0 0 1 0 10h-3"/>',
+ inbox:'<path d="M3.5 13.5 6 5h12l2.5 8.5V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19z"/><path d="M3.5 13.5H9a3 3 0 0 0 6 0h5.5"/>',
+ power:'<path d="M12 3.5v8"/><path d="M6.8 6.8a7.5 7.5 0 1 0 10.4 0"/>',
+ door:'<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M3.5 21h17"/><circle cx="14.5" cy="12.5" r=".9"/>'
+};
+const ico=(k,sw)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw||1.9}" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const NAVS=['home','stock','stats','sched','more'];
+function navHtml(){const c=C(), o=c.o, nt=(c.nt||[]).length, cur=st.screen, B=(go,k,t,cls,extra)=>`<button type="button" class="${cls||''}${cur===go?' on':''}" data-go="${go}">${ico(k)}<span>${t}</span>${extra||''}</button>`;
+ const plus=`<button type="button" class="plus${o?'':' open'}" data-go="${o?'sale':'open'}"><i>${ico(o?'plus':'door',2.2)}</i><span>${o?'Продажа':'Открыть'}</span></button>`;
+ return `<img class="nlogo" src="logo.png" alt=""><div class="ncity">${esc(st.city)} · ${o?'смена открыта':'смена закрыта'}</div>`
+  + B('home','home','Сегодня') + B('stock','box','Остатки') + plus
+  + (S.pv==='none'?B('sched','cal','График','mb'):B('stats','chart',S.pv==='all'?'Статистика':'<i class="ls" style="font-style:normal">Моя стат.</i><i class="ll" style="font-style:normal">Моя статистика</i>'))
+  + B('more','more','Ещё','mb',nt?`<span class="bd">${nt}</span>`:'')
+  + (S.pv==='none'?'':B('sched','cal','График','sb'))
+  + `<div class="nsep"></div>`
+  + (o?B('mid','clip','Промежуточный отчёт','sb')+B('exp','cash','Расход / инкассация','sb')+B('ret','undo','Оформить возврат','sb'):'')
+  + B('note','inbox','Принять возврат','sb',nt?`<span class="bd">${nt}</span>`:'')
+  + (o?`<div class="nsep"></div>`+B('close','power','Закрыть смену','sb red'):'')}
+function drawNav(){const n=$('nav'); if(!n) return; const show=NAVS.includes(st.screen)&&!st.sheet; n.hidden=!show; document.body.classList.toggle('hasnav',show); if(show) n.innerHTML=navHtml()}
+function LR(go,k,color,t,sub,val,cls){return `<button type="button" class="lr ${cls||''}" data-go="${go}"><span class="ic" style="background:${color}">${ico(k,2.1)}</span><span class="lt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${val!=null&&val!==''?`<span class="lv">${val}</span>`:''}<span class="chev">›</span></button>`}
+function moreScr(){setMain(null); const c=C(), o=c.o, nt=(c.nt||[]).length;
+ return hero('Ещё', esc(st.city)) + (o?`<h2>Смена</h2><div class="lrs">${LR('mid','clip','#1c7ed6','Промежуточный отчёт','Фото и сверка кассы')}${LR('exp','cash','#f08c00','Расход / инкассация','',(c.ex||c.out)?f((c.ex||0)+(c.out||0)):'')}${LR('ret','undo','#e03131','Оформить возврат','для менеджера',c.rn||'')}</div>`:'')
+ + `<h2>Команда</h2><div class="lrs">${LR('note','inbox','#7048e8','Принять возврат','для логиста',nt?`<span class="pill">${nt}</span>`:'')}${LR('sched','cal','#0ca678','График','Смены на месяц')}${S.pv==='none'?'':LR('stats','chart','#2b8a3e',S.pv==='all'?'Статистика':'Моя статистика','Выручка, лиды, зарплата')}</div>`
+ + (o?`<h2> </h2><div class="lrs">${LR('close','power','#495057','Закрыть смену','','', 'red')}</div>`:'')}
 function canEd(){return (S.ed||[]).includes(st.city)}
 function grEdit(ym){st.grE=st.grE||{}; const key=st.city+'|'+ym; if(!st.grE[key]) st.grE[key]=JSON.parse(JSON.stringify(((C().gr||{})[ym])||{})); return st.grE[key]}
 function dayTitle(){const [y,m]=st.gym.split('-').map(Number); return new Date(y,m-1,st.sday).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}
@@ -1097,7 +1172,7 @@ function after(){ if(st.screen==='home') carSetup(); if(st.screen==='stats') cuS
 function fitTitle(){const h=document.querySelector('.hero h1'); if(!h) return; const w=h.parentElement.clientWidth-28; let fs=52; h.style.fontSize=fs+'px'; while(h.scrollWidth>w&&fs>20){fs-=1;h.style.fontSize=fs+'px'}}
 addEventListener('resize',()=>fitTitle());
 document.addEventListener('click',e=>{
- const g=e.target.closest('[data-go]'); if(g){ if(!['open','stock','sched','stats','note'].includes(g.dataset.go)&&!C().o) return toast('Сначала откройте смену'); if(g.dataset.go==='mid') return submit({a:'mid'}); if(g.dataset.go==='ret'){Object.assign(R,{q:'',sel:null,pick:{},manual:false,mi:[{n:'',s:'',o:0}],when:'',reason:'',rx:'',note:'',ref:{},refOrder:[],phone:'',name:'',data:null,err:''})} for(const k in cash) delete cash[k]; go(g.dataset.go); return }
+ const g=e.target.closest('[data-go]'); if(g){ if(!['open','stock','sched','stats','note','home','more'].includes(g.dataset.go)&&!C().o) return toast('Сначала откройте смену'); if(g.dataset.go==='mid') return submit({a:'mid'}); if(g.dataset.go==='ret'){Object.assign(R,{q:'',sel:null,pick:{},manual:false,mi:[{n:'',s:'',o:0}],when:'',reason:'',rx:'',note:'',ref:{},refOrder:[],phone:'',name:'',data:null,err:''})} for(const k in cash) delete cash[k]; go(g.dataset.go); return }
  const dc=e.target.closest('[data-dc]'); if(dc){$('dcity').value=dc.dataset.dc; readDl(); $('dcsug').innerHTML=''; $('dstreet')&&$('dstreet').focus(); return}
  const ds=e.target.closest('[data-ds]'); if(ds){$('dstreet').value=ds.dataset.ds; readDl(); $('dssug').innerHTML=''; $('dhouse')&&$('dhouse').focus(); return}
  const pp=e.target.closest('[data-ppct]'); if(pp){readSale(); const [m,pc]=pp.dataset.ppct.split('|'); const tot=saleTot(); sale.pay[m]=Math.round(tot*(+pc)/100); rebal(m); const y=window.scrollY; render(); window.scrollTo(0,y); return}
