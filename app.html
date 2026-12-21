@@ -919,7 +919,7 @@ function saleSubmit(){
  if(String(sale.phone||'').replace(/\D/g,'').length<10) return toast('Проверьте телефон');
  if(!(sale.name||'').trim()) return toast('Укажите имя покупателя');
  if(cert && !(sale.to||'').trim()) return toast('Кому сертификат?');
- if(sale.get==='Доставка'&&!(sale.dl||{}).raw&&!(sale.dl||{}).show){const d=sale.dl||{}; if(!d.m) return toast('Чем отправляем?'); if(!(d.city||'').trim()) return toast('Укажите город доставки'); if(!(d.street||'').trim()&&!(d.note||'').trim()) return toast('Укажите улицу или отделение')}
+ if(sale.get==='Доставка'&&!(sale.dl||{}).raw&&!(sale.dl||{}).show){const d=sale.dl||{}; const miss=[['city','город'],['street','улица'],['house','дом']].filter(([k])=>!(d[k]||'').trim()).map(x=>x[1]); const sig=miss.join(','); if(miss.length&&st.dlWarn!==sig){st.dlWarn=sig; return toast('⚠️ В адресе доставки не указано: '+sig+'. Нажмите ещё раз, чтобы провести без этого')}}
  if(!sale.src&&!post) return toast('Как клиент узнал о нас?');
  const ch = 0;
  let note=(sale.note||'').trim(); if(sale.get==='Самовывоз позже') note=('Самовывоз. '+note).trim();
@@ -1286,7 +1286,7 @@ function closeScr(){const c=C(), exp=c.e||0, t=cashTotal(), diff=t-exp, em=early
 
 const CLO=[['none','Не убирал(а)'],['solo','Убирал(а) один'],['team','Убирали вместе']];
 function cleanHtml(c){st.cl=st.cl||{}; const stf=c.st||[]; if(!stf.length) return '';
- return `<h2>Уборка</h2><div class="card"><div class="muted" style="margin-bottom:6px">Отметьте честно за каждого: от этого зависит надбавка за уборку. «Убирали вместе» — когда убирали двое или больше.</div>${stf.map(n=>`<div class="clrow"><b>${esc(n.split(' ')[0])}</b><div class="cltiles">${CLO.map(([k,t])=>`<button type="button" class="cltile${st.cl[n]===k?' on':''}" data-cl="${esc(n)}|${k}" style="background-image:url(cl_${k}.jpg)"><span>${t}</span></button>`).join('')}</div></div>`).join('')}</div>`}
+ return `<h2>Уборка</h2><div class="card"><div class="muted" style="margin-bottom:6px">Отметьте честно за каждого: от этого зависит надбавка за уборку. «Убирали вместе» — когда убирали двое или больше.</div>${stf.map(n=>`<div class="clrow"><b>${esc(n.split(' ')[0])}</b><div class="cltiles">${CLO.map(([k,t])=>`<button type="button" class="cltile${st.cl[n]===k?' on':''}" data-clean="${esc(n)}|${k}" style="background-image:url(cl_${k}.jpg)"><span>${t}</span></button>`).join('')}</div></div>`).join('')}</div>`}
 function leadsHtml(c){st.ld=st.ld||{}; const stf=c.st||[]; if(!stf.length) return '';
  return `<h2>Лиды за смену</h2><div class="card"><div class="muted" style="margin-bottom:8px">Онлайн: написали или позвонили (Instagram, WhatsApp, TikTok, 2GIS). Офлайн: пришли в шоурум и интересовались обувью. Компания или семья, где выбирает один человек, это один лид. Зашёл что-то спросить и ушёл: не лид.</div>
  ${stf.map(n=>{const v=st.ld[n]||{};return `<div class="ldrow"><b>${esc(n.split(' ')[0])}</b><label>онлайн<input class="field" type="number" inputmode="numeric" min="0" data-ld="${esc(n)}|on" value="${v.on??''}"></label><label>офлайн<input class="field" type="number" inputmode="numeric" min="0" data-ld="${esc(n)}|off" value="${v.off??''}"></label></div>`}).join('')}</div>`}
@@ -1325,7 +1325,7 @@ document.addEventListener('click',e=>{
  const ntd=e.target.closest('[data-ntdone]'); if(ntd){const id=+ntd.dataset.ntdone, go3=()=>submit({a:'note_done',id}); if(tg&&tg.showConfirm) tg.showConfirm('Отметить уведомление выполненным?',ok=>{if(ok) go3()}); else go3(); return}
  const sp=e.target.closest('[data-sp]'); if(sp){st.sp=sp.dataset.sp; render(); return}
  const phx=e.target.closest('[data-phx]'); if(phx){const [key,r,i]=phx.dataset.phx.split('|'); phRows(key)[+r].splice(+i,1); phRedraw(key); return}
- const clb=e.target.closest('[data-cl]'); if(clb){const [n,k]=clb.dataset.cl.split('|'); st.cl=st.cl||{}; st.cl[n]=k; clb.parentNode.querySelectorAll('.cltile').forEach(b=>b.classList.toggle('on',b===clb)); return}
+ const clb=e.target.closest('[data-clean]'); if(clb){const [n,k]=clb.dataset.clean.split('|'); st.cl=st.cl||{}; st.cl[n]=k; clb.parentNode.querySelectorAll('.cltile').forEach(b=>b.classList.toggle('on',b===clb)); return}
  const rd=e.target.closest('[data-rsd]'); if(rd){st.rsDay=+rd.dataset.rsd; const d=resData(st.sp)[st.rsDay]; document.querySelectorAll('[data-rsd]').forEach(b=>b.classList.toggle('on',b===rd)); const t=$('rsTip'); if(t&&d) t.innerHTML=`${new Date(2026,11,st.rsDay).toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})} · <b>${f(d[4])}</b><br><span class="muted">лиды ${d[0]+d[1]} (${d[0]} онлайн, ${d[1]} офлайн) · продаж ${d[2]+d[3]}</span>`; tg&&tg.HapticFeedback&&tg.HapticFeedback.selectionChanged(); return}
  const sday=e.target.closest('[data-sday]'); if(sday){if(!canEd()) return; st.sday=+sday.dataset.sday; openSheet('day'); return}
  const sdn=e.target.closest('[data-sdn]'); if(sdn){const ym=st.gym, d=String(st.sday), g=grEdit(ym); const l=g[d]||[], n=sdn.dataset.sdn; g[d]=l.includes(n)?l.filter(x=>x!==n):[...l,n]; st.grDirty=1; drawSheet(); return}
