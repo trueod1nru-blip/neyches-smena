@@ -276,7 +276,7 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
  body.hasnav{padding-left:268px;max-width:none;overflow-x:hidden} html:has(body.hasnav){overflow-x:hidden}
  body.hasnav #app{max-width:760px;margin:0 auto}
  .nav{top:0;bottom:0;right:auto;width:240px;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:2px;padding:22px 14px;border-top:0;border-right:1px solid var(--line)}
- .nav .nlogo{display:block;order:-3;height:22px;width:auto;align-self:flex-start;margin:0 10px 4px;filter:invert(1) brightness(.25)}
+ .nav .nlogo{display:block;order:-3;height:96px;width:auto;align-self:flex-start;margin:0 8px 8px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
  .nav .ncity{order:-2}
  .nav button span{text-align:left}
  .nav .ls{display:none}.nav .ll{display:inline}
@@ -1183,7 +1183,7 @@ function navHtml(){const c=C(), o=c.o, nt=(c.nt||[]).length, cur=st.screen, bd=n
  if(!isDesk()) return B('home','home','Сегодня') + B('stock','box','Остатки') + plus
   + (S.pv==='none'?B('sched','cal','График'):B('stats','chart',S.pv==='all'?'Статистика':'Моя стат.'))
   + B('more','more','Ещё','',bd);
- return `<img class="nlogo" src="logo.png" alt=""><div class="ncity">${esc(st.city)} · ${o?'смена открыта':'смена закрыта'}</div>`
+ return `<img class="nlogo" src="badge.png?v=1" alt="Neyches Boots"><div class="ncity">${esc(st.city)} · ${o?'смена открыта':'смена закрыта'}</div>`
   + B('home','home','Сегодня')
   + `<div class="nh">Действия</div>` + plus
   + (o?B('mid','clip','Промежуточный отчёт')+B('exp','cash','Расход / инкассация')+B('ret','undo','Оформить возврат'):'')
