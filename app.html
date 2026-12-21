@@ -1141,7 +1141,7 @@ const PHS={open:[['🤳 Селфи на рабочем месте','Так, чт
  exp:[['🧾 Чек','Фото чека расхода']],
  ret:[['📦 Товар и возврат денег','Возвращаемый товар и чек возврата с терминала или скрин перевода']]};
 const PH={};
-const phOn=()=>!!(S.up&&tg&&tg.initData);
+const phOn=()=>!!(S.up&&(S.tk||(tg&&tg.initData)));
 function phRows(key){return PH[key]=PH[key]||PHS[key].map(()=>[])}
 function phHtml(key){if(!phOn()) return ''; const rows=phRows(key);
  return `<h2>Фото</h2><div class="card phc">${PHS[key].map(([t,h],r)=>`<div class="phr"><div class="pht"><b>${t}</b><small>${h}</small></div><div class="phs">${rows[r].map((x,i)=>`<div class="phi${x.id?'':' up'}${x.err?' bad':''}" style="background-image:url(${x.url})"><button type="button" class="phx" data-phx="${key}|${r}|${i}">✕</button>${x.id||x.err?'':'<i></i>'}</div>`).join('')}<label class="pha">＋<input type="file" accept="image/*" multiple data-pha="${key}|${r}" hidden></label></div></div>`).join('')}</div>`}
@@ -1152,7 +1152,7 @@ async function phShrink(file){const url=URL.createObjectURL(file); const img=new
 async function phAdd(key,r,files){const rows=phRows(key);
  for(const file of files){const x={url:'',id:'',err:''}; rows[r].push(x);
   try{const z=await phShrink(file); x.url=z.url; phRedraw(key);
-   const res=await fetch(S.up+'/up',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:tg.initData,img:z.data})});
+   const res=await fetch(S.up+'/up',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',img:z.data})});
    const j=await res.json(); if(j.ok) x.id=j.id; else x.err=j.err||'ошибка'}
   catch(e){x.err='нет связи'}
   phRedraw(key); if(x.err) toast('Фото не загрузилось: '+x.err+'. Удалите и добавьте снова')}}
