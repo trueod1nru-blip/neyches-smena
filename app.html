@@ -1286,7 +1286,7 @@ function rpBoard(){const a=rpFiltered(), cnt=v=>a.filter(x=>x.st===v).length, is
 function rpForm(){const F=RP.form=RP.form||rpNewForm(); const p=ph10(F.phone);
  return `<section class="sec"><h2>Клиент</h2><input class="field" id="rpphone" type="tel" inputmode="tel" placeholder="Телефон, 8707…" value="${esc(F.phone||'')}" autocomplete="off"><input class="field" id="rpname" placeholder="Имя и фамилия (поиск по базе)" value="${esc(F.name||'')}" autocomplete="off"><div id="rpsug"></div><div id="rphist">${rpHistHtml()}</div><div class="muted" id="rpnum" style="margin:6px 2px 0">${p.length>=4?'Номер ремонта: <b>'+p.slice(-4)+'</b> (последние цифры телефона)':'Номер ремонта бот поставит по последним 4 цифрам телефона'}</div></section>
  <section class="sec"><h2>Изделие</h2><input class="field" id="rpitem" placeholder="Модель, кожа, цвет, размер" value="${esc(F.item||'')}"><h2>Что сделать</h2>${chips('rpw',[...RP_WORKS,...(F.cw||[])],F.works,true)}<div class="rpadd"><input class="field" id="rpcw" placeholder="Своя работа, например: заменить шнурки" autocomplete="off" enterkeyhint="done"><button type="button" class="act green" id="rpaddw">Добавить</button></div></section>
- <section class="sec"><h2>Оплата</h2>${chips('rppaid',['Платный','По гарантии'],F.paid?'Платный':'По гарантии')}${F.paid?`<input class="field money" id="rpprice" inputmode="numeric" placeholder="Цена ремонта, ₸ (можно позже)" value="${F.price?fmtIn(F.price):''}">`:''}
+ <section class="sec"><h2>Оплата</h2>${chips('rppaid',['Платный','По гарантии'],F.paid?'Платный':'По гарантии')}${F.paid?`<input class="field money" id="rpprice" inputmode="numeric" placeholder="Цена ремонта, ₸ (можно позже)" value="${F.price?fmtIn(F.price):''}">${Object.keys(S.rpprice||{}).length&&!F.priceManual&&F.price?'<div class="muted" style="margin:4px 2px 0;font-size:12.5px">Посчитано по прайсу, можно исправить</div>':''}`:''}
  <h2>Срок</h2><input class="field" id="rpdue" type="date" value="${esc(F.due||'')}">${chips('rpurg',['Обычный','Срочно'],F.urg?'Срочно':'Обычный')}
  ${RP.role==='all'?`<h2>Город</h2>${chips('rpcityf',Object.keys(D.cities),F.city)}`:''}</section>
  ${phHtml('rep')}
@@ -1305,6 +1305,7 @@ function rpSug(){const el=$('rpsug'); if(!el) return; if(!CL.rows){el.innerHTML=
  let res=[]; if(document.activeElement&&document.activeElement.id==='rpphone'&&qp.length>=4) res=CL.rows.filter(r=>r[1]&&r[1].includes(qp)).slice(0,6).map(r=>[0,r]);
  else if(qn.length>=2) res=CL.rows.map(r=>[fuzzy(r[0],qn),r]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]).slice(0,6);
  el.innerHTML=res.length?`<div class="sug">${res.map(([_,r])=>`<button type="button" data-rpcl="${esc(r[0])}|${esc(r[1])}">${esc(r[0])}<small>${esc(fmtPh(r[1]))||'без телефона'}</small></button>`).join('')}</div>`:''}
+function rpAutoPrice(){const F=RP.form, P=S.rpprice||{}; if(!F||F.priceManual) return; const sum=F.works.reduce((a,w)=>a+(+P[w]||0),0); F.price=sum?String(sum):''}
 function rpAddW(){const e=$('rpcw'); const v=((e||{}).value||'').trim(); if(!v) return toast('Впишите работу'); rpRead(); const F=RP.form; F.cw=F.cw||[]; if(![...RP_WORKS,...F.cw].includes(v)) F.cw.push(v); if(!F.works.includes(v)) F.works.push(v); const y=window.scrollY; render(); window.scrollTo(0,y); const n=$('rpcw'); if(n) n.focus({preventScroll:true})}
 async function rpSubmit(){ if(RP.busy) return; rpRead(); const F=RP.form;
  if(!(F.phone||'').trim()&&!(F.name||'').trim()) return toast('Укажите клиента');
@@ -1555,7 +1556,7 @@ document.addEventListener('click',e=>{
  const k=ch.dataset.chip, v=ch.dataset.v;
  if(st.screen==='sale') readSale();
  if(k==='ssz'){SK.size=SK.size===v?'':v; render(); return}
- if(k.startsWith('rp')){rpRead(); const F=RP.form; if(k==='rpcity') RP.city=v==='Все города'?'':v; else if(k==='rpw') F.works=F.works.includes(v)?F.works.filter(x=>x!==v):[...F.works,v]; else if(k==='rppaid') F.paid=v==='Платный'?1:0; else if(k==='rpurg') F.urg=v==='Срочно'?1:0; else if(k==='rpcityf') F.city=v; const y=window.scrollY; render(); window.scrollTo(0,y); return}
+ if(k.startsWith('rp')){rpRead(); const F=RP.form; if(k==='rpcity') RP.city=v==='Все города'?'':v; else if(k==='rpw'){F.works=F.works.includes(v)?F.works.filter(x=>x!==v):[...F.works,v]; rpAutoPrice()} else if(k==='rppaid') F.paid=v==='Платный'?1:0; else if(k==='rpurg') F.urg=v==='Срочно'?1:0; else if(k==='rpcityf') F.city=v; const y=window.scrollY; render(); window.scrollTo(0,y); return}
  if(k==='city'){st.city=v; st.staff=[]; st.extra=[]; st.adding=false; go('home'); return}
  if(k==='extra'){addExtra(v); return}
  if(k==='staff'){st.staff=st.staff.includes(v)?st.staff.filter(x=>x!==v):[...st.staff,v]}
@@ -1582,6 +1583,7 @@ document.addEventListener('input',e=>{
  if(e.target.id==='dstreet'){clearTimeout(window._ds); window._ds=setTimeout(streetSug,350); return}
  if(e.target.id==='pq'){SK.pq=e.target.value; clearTimeout(window._pq); window._pq=setTimeout(()=>{pickList(); const sh=$('sheet'); if(sh) sh.scrollTop=0},150); return}
  if(e.target.id==='other'&&draft.model==='Ремонт'){draft.other=e.target.value; draft.rp=undefined; const el=$('rpsel'); if(el) el.innerHTML=rpSelHtml(); return}
+ if(e.target.id==='rpprice'&&RP.form){RP.form.priceManual=!!e.target.value.trim()}
  if(e.target.id==='rpq'){RP.q=e.target.value; clearTimeout(window._rq2); window._rq2=setTimeout(()=>{const a=document.activeElement; render(); const n=$('rpq'); if(n){n.focus(); const l=n.value.length; n.setSelectionRange(l,l)}},250); return}
  if(e.target.id==='rpname'||e.target.id==='rpphone'){clearTimeout(window._cq); window._cq=setTimeout(rpSug,150); if(e.target.id==='rpphone'){const p=ph10(e.target.value), el=$('rpnum'); if(el&&p.length>=4) el.innerHTML='Номер ремонта: <b>'+p.slice(-4)+'</b> (последние цифры телефона)'; if(p.length===10) rpHistLoad(p)} return}
  if(e.target.id==='name'||e.target.id==='phone'){clearTimeout(window._cq); window._cq=setTimeout(()=>{clientSug(); if(e.target.id==='phone'&&ph10(e.target.value).length===10&&buyer0(e.target.value)){applyBuyer(); const n=$('phone'); if(n){n.focus(); const l=n.value.length; try{n.setSelectionRange(l,l)}catch(_){}}}},120)}
