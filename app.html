@@ -230,6 +230,23 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 .trip{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,#f59f00 16%,var(--card));border:1px solid color-mix(in srgb,#f59f00 45%,transparent);border-radius:14px;padding:10px 12px;margin:4px 0 12px;font-size:14px;line-height:1.3}
 .trip b{font-size:22px}.trip small{display:block;color:var(--mut);font-size:12.5px}
 .cd .dots i.fact{width:10px;height:10px}.cd .dots i.plan,.legend i.plan{opacity:.3;width:6px;height:6px}
+.qtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qt{position:relative;overflow:hidden;border:0;border-radius:20px;aspect-ratio:5/4;background:#2a1a10 center/cover;color:#fff;text-align:left;padding:12px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;box-shadow:0 10px 24px -16px rgba(0,0,0,.6);font:inherit}
+.qt::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,8,4,.05) 25%,rgba(14,8,4,.88))}
+.qt::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);pointer-events:none}
+.qt>*{position:relative;z-index:1}
+.qt .qi{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.qt .qn{position:absolute;top:12px;right:12px;z-index:1;font-size:12px;font-weight:700;background:rgba(255,255,255,.9);color:#1d1a17;border-radius:999px;padding:3px 9px}
+.qt b{display:block;font-size:15.5px;line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.qt em{display:block;font-style:normal;font-size:12px;opacity:.85;margin-top:3px;line-height:1.25}
+.qt.ret::before{background:linear-gradient(180deg,rgba(120,20,15,.15) 20%,rgba(60,10,8,.9))}
+.qt.wide{grid-column:1/-1;aspect-ratio:auto;min-height:92px}
+.qt.big{grid-column:1/-1;aspect-ratio:2/1;padding:16px}
+.qt.big b{font-size:24px}.qt.big .qi{width:42px;height:42px;font-size:22px}
+.qt.new::after{box-shadow:inset 0 0 0 1px rgba(150,230,170,.55),inset 0 0 34px 6px rgba(40,160,70,.3)}
+.qt.end{aspect-ratio:auto;min-height:64px;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}
+.qt.end::before{background:linear-gradient(90deg,rgba(14,8,4,.85),rgba(14,8,4,.35))}
+@media (min-width:760px){ body[data-scr=home]{max-width:620px} .qtiles{grid-template-columns:repeat(3,minmax(0,1fr))} .qt.big{aspect-ratio:5/2} }
 .rs-demo{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#7048e8;background:color-mix(in srgb,#7048e8 12%,transparent);border-radius:999px;padding:4px 10px;margin:0 2px 10px}
 .rs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .rs-c{background:var(--card);border-radius:22px;padding:14px 15px 13px;box-shadow:0 12px 30px -22px rgba(0,0,0,.45);overflow:hidden;position:relative}
@@ -505,6 +522,7 @@ function stockScr(){setMain(null); if(!SK.data&&!SK.loading&&!SK.err) loadStock(
 
 function render(){
  const fn = {home, stats:statsScr, sched:schedScr, note:noteScr, ret:retScr, open:openScr, sale:saleScr, mid:midScr, exp:expScr, close:closeScr, stock:stockScr}[st.screen];
+ document.body.dataset.scr=st.screen;
  $('app').innerHTML = fn(); drawSheet(); after(); fitTitle();
 }
 function hero(title, sub){return `<div class="hero ${C().o?'on':'off'}"><img class="logo" src="logo.png" alt="neyches"><h1>${title}</h1>${sub?`<div class="hcity">${sub}</div>`:''}</div>`}
@@ -513,18 +531,25 @@ function home(){
  const c=C(); setMain(null);
  let h = hero(c.o?'Смена открыта':'Смена закрыта', esc(st.city)) + `<h2>Шоурум</h2><div class="car" id="car">${carOrder().map(n=>`<button type="button" class="ctile${n===st.city?' on':''}" data-car="${esc(n)}" style="background-image:url(cities/${CIMG[n]||'karaganda'}.jpg)"><span>${esc(n)}</span></button>`).join('')}</div>${tripNote()}`;
  h += notesBlock(c);
- const T=(go,img,pos,ico,t,w)=>`<button class="tile img sm${w?' wide':''}" data-go="${go}" style="background-image:url(tiles/${img}.jpg);background-position:${pos}"><span>${ico}</span><b>${t}</b></button>`;
- const more=`<div class="tiles" style="margin-top:10px">${c.o?(S.pv==='none'?T('sched','sched','50% 40%','📅','График','w'):T('stats','stats','25% 70%','📊',S.pv==='all'?'Статистика':'Моя статистика')+T('sched','sched','50% 40%','📅','График')):T('sched','sched','50% 40%','📅','График')+T('note','parcel','60% 45%','📥','Принять возврат<small>для логиста</small>')}</div>`;
- if(!c.o) return h + `<h2>Действия</h2><div class="tiles"><button class="tile wide img sm" data-go="stock" style="background-image:url(tiles/stock.jpg);background-position:50% 50%"><span>📦</span><b>Остатки по складам</b></button></div>`+more+`<div class="tiles endbtn"><button class="tile wide img" data-go="open" style="background-image:url(tiles/open.jpg);background-position:30% 45%"><span>🟢</span><b>Открыть смену</b></button></div>`;
+ const Q=(go,img,pos,ico,t,sub,cls,n)=>`<button type="button" class="qt ${cls||''}" data-go="${go}" style="background-image:url(tiles/${img}.jpg);background-position:${pos}"><span class="qi">${ico}</span>${n?`<span class="qn">${n}</span>`:''}<span><b>${t}</b>${sub?`<em>${sub}</em>`:''}</span></button>`;
+ const nt=(c.nt||[]).length, ym=new Date().toISOString().slice(0,7), d=new Date(); d.setDate(d.getDate()+1);
+ const tmr=(((c.gr||{})[d.toISOString().slice(0,7)]||{})[String(d.getDate())]||[]).map(n=>n.split(' ')[0]).join(', ');
+ const schedT=(w)=>Q('sched','sched','50% 40%','📅','График',tmr?'Завтра: '+esc(tmr):'Смены на месяц',w?'wide':'');
+ const statT=S.pv==='none'?'':Q('stats','stats','25% 70%','📊',S.pv==='all'?'Статистика':'Моя статистика','Выручка, лиды, зарплата');
+ const recvT=Q('note','parcel','60% 45%','📥','Принять возврат','для логиста','',nt||'');
+ const stockT=Q('stock','stock','50% 50%','📦','Остатки','по всем складам');
+ if(!c.o) return h + `<h2>Действия</h2><div class="qtiles">${stockT}${recvT}${statT}${schedT(!statT)}</div><div class="qtiles endbtn">${Q('open','open','30% 45%','🟢','Открыть смену','','wide end')}</div>`;
  h += `<h2>Сегодня</h2><div class="card">
   <div class="stat"><span>На смене</span><span class="avs">${(c.st||[]).map(n=>`<i${avStyle(n)}>${esc(initials(n))}</i>`).join('')}<b style="margin-left:6px">${esc((c.st||[]).map(n=>n.split(' ')[0]).join(', '))}</b></span></div>
   ${salesDD(c)}${revDD(c)}${c.rn?`<div class="stat"><span>↩️ Возвраты: ${c.rn}</span><b class="fr">−${f(c.rt)}</b></div>`:''}</div>
   ${(c.sl||[]).length?`<h2>Продажи за смену</h2><div class="card slist">${c.sl.slice().reverse().map(r=>saleRow(r)).join('')}</div>`:''}
-  <h2>Действия</h2><div class="tiles">
-  <button class="tile wide img big new" data-go="sale" style="background-image:url(tiles/sale.jpg);background-position:50% 30%"><span>🧾</span><b>Новая продажа</b></button>
-  <button class="tile img sm" data-go="mid" style="background-image:url(tiles/mid.jpg);background-position:55% 40%"><span>📋</span><b>Промежуточный отчёт</b></button>
-  <button class="tile img sm" data-go="exp" style="background-image:url(tiles/expense.jpg);background-position:50% 55%"><span>💸</span><b>Расход / инкассация</b></button>
-  <button class="tile img sm ret" data-go="ret" style="background-image:url(tiles/return.jpg);background-position:50% 45%"><span>↩️</span><b>Оформить возврат<small>для менеджера</small></b></button>${T('note','parcel','60% 45%','📥','Принять возврат<small>для логиста</small>')}<button class="tile wide img sm" data-go="stock" style="background-image:url(tiles/stock.jpg);background-position:50% 50%"><span>📦</span><b>Остатки по складам</b></button></div>`+more+`<div class="tiles endbtn"><button class="tile wide img sm" data-go="close" style="background-image:url(tiles/close.jpg);background-position:75% 55%"><span>🔴</span><b>Закрыть смену</b></button></div>`;
+  <h2>Действия</h2><div class="qtiles">
+  ${Q('sale','sale','50% 30%','🧾','Новая продажа',c.n?`Сегодня ${c.n} · ${f((c.mt||{}).money||0)}`:'Первая продажа за смену','big new')}
+  ${Q('mid','mid','55% 40%','📋','Промежуточный отчёт','Фото и сверка кассы')}
+  ${Q('exp','expense','50% 55%','💸','Расход / инкассация',(c.ex||c.out)?`Расходы ${f(c.ex||0)} · инкассация ${f(c.out||0)}`:'Пока не было')}
+  ${Q('ret','return','50% 45%','↩️','Оформить возврат',c.rn?`Сегодня: ${c.rn} на ${f(c.rt)}`:'для менеджера','ret')}
+  ${recvT}${stockT}${statT}${schedT(!!statT)}</div>
+  <div class="qtiles endbtn">${Q('close','close','75% 55%','🔴','Закрыть смену','','wide end')}</div>`;
  return h;
 }
 
