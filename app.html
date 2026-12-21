@@ -258,7 +258,7 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 .nav .plus.open i{background:linear-gradient(180deg,#c98a52,#8a4b24);box-shadow:0 8px 18px -6px rgba(138,75,36,.7)}
 .nav .plus svg{width:28px;height:28px}
 .nav .bd{position:absolute;top:0;left:50%;margin-left:6px;background:#e03131;color:#fff;font-size:10px;border-radius:9px;padding:0 5px;line-height:16px}
-.nav .nlogo,.nav .ncity,.nav .nsep,.nav .ll{display:none}
+.nav .nlogo,.nav .ncity,.nav .nsep,.nav .ll,.nav .nh{display:none}
 .lrs{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 10px 26px -20px rgba(0,0,0,.5)}
 .lr{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:11px 14px;cursor:pointer;position:relative}
 .lr+.lr::before{content:"";position:absolute;top:0;left:56px;right:0;height:1px;background:var(--line)}
@@ -273,7 +273,7 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 .bigcta.open{background:linear-gradient(135deg,#c98a52,#8a4b24);box-shadow:0 14px 28px -16px rgba(138,75,36,.8)}
 .bigcta svg{width:30px;height:30px;flex:none}.bigcta b{display:block;font-size:19px}.bigcta small{display:block;opacity:.85;font-size:13px;margin-top:2px}
 @media (min-width:900px){
- body.hasnav{padding-left:268px;max-width:none;overflow-x:hidden}
+ body.hasnav{padding-left:268px;max-width:none;overflow-x:hidden} html:has(body.hasnav){overflow-x:hidden}
  body.hasnav #app{max-width:760px;margin:0 auto}
  .nav{top:0;bottom:0;right:auto;width:240px;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:2px;padding:22px 14px;border-top:0;border-right:1px solid var(--line)}
  .nav .nlogo{display:block;order:-3;height:22px;width:auto;align-self:flex-start;margin:0 10px 4px;filter:invert(1) brightness(.25)}
@@ -287,12 +287,16 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
  .nav button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
  .nav button.on{background:color-mix(in srgb,var(--acc,#8a4b24) 14%,transparent);color:var(--acc,#8a4b24)}.nav button.on svg{color:inherit}
  .nav button.sb{display:flex}.nav button.mb{display:none}
- .nav .plus{order:-1;margin:0 0 10px;background:linear-gradient(135deg,#43b05c,#2b8a3e);color:#fff;box-shadow:0 10px 20px -12px rgba(43,138,62,.8)}
+ .nav .plus{margin:0 0 10px;background:linear-gradient(135deg,#43b05c,#2b8a3e);color:#fff;box-shadow:0 10px 20px -12px rgba(43,138,62,.8)}
  .nav .plus.open{background:linear-gradient(135deg,#c98a52,#8a4b24)}
  .nav .plus i{width:auto;height:auto;margin:0;background:none;box-shadow:none}.nav .plus svg{width:21px;height:21px;color:#fff}
  .nav .plus:hover{background:linear-gradient(135deg,#4cbb66,#2f9444)}
  .nav .bd{position:static;margin-left:auto}
  .nav button.red{color:#e03131}.nav button.red svg{color:#e03131}
+ .nav .nh{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:16px 12px 6px}
+ .nav .nend{margin-top:auto;border-top:1px solid var(--line);padding-top:10px}
+ .nav .plus{order:0;margin:0 0 4px}
+ body.hasnav .mobonly{display:none}
 }
 .rs-demo{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#7048e8;background:color-mix(in srgb,#7048e8 12%,transparent);border-radius:999px;padding:4px 10px;margin:0 2px 10px}
 .rs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
@@ -581,15 +585,15 @@ function home(){
  h += notesBlock(c);
  const d=new Date(); d.setDate(d.getDate()+1);
  const tmr=(((c.gr||{})[d.toISOString().slice(0,7)]||{})[String(d.getDate())]||[]).map(n=>n.split(' ')[0]).join(', ');
- if(!c.o) return h + `<button type="button" class="bigcta open" data-go="open">${ico('door',2)}<span><b>Открыть смену</b><small>Касса и селфи на рабочем месте</small></span></button>
-  <h2>Команда</h2><div class="lrs">${LR('sched','cal','#0ca678','График',tmr?'Завтра: '+esc(tmr):'Смены на месяц')}${LR('note','inbox','#7048e8','Принять возврат','для логиста',(c.nt||[]).length?`<span class="pill">${c.nt.length}</span>`:'')}</div>`;
+ if(!c.o) return h + `<button type="button" class="bigcta open mobonly" data-go="open">${ico('door',2)}<span><b>Открыть смену</b><small>Касса и селфи на рабочем месте</small></span></button>
+  <div class="mobonly"><h2>Команда</h2><div class="lrs">${LR('sched','cal','#0ca678','График',tmr?'Завтра: '+esc(tmr):'Смены на месяц')}${LR('note','inbox','#7048e8','Принять возврат','для логиста',(c.nt||[]).length?`<span class="pill">${c.nt.length}</span>`:'')}</div></div>`;
  h += `<h2>Сегодня</h2><div class="card">
   <div class="stat"><span>На смене</span><span class="avs">${(c.st||[]).map(n=>`<i${avStyle(n)}>${esc(initials(n))}</i>`).join('')}<b style="margin-left:6px">${esc((c.st||[]).map(n=>n.split(' ')[0]).join(', '))}</b></span></div>
   ${salesDD(c)}${revDD(c)}${c.rn?`<div class="stat"><span>↩️ Возвраты: ${c.rn}</span><b class="fr">−${f(c.rt)}</b></div>`:''}</div>
-  <div style="margin-top:12px"><button type="button" class="bigcta" data-go="sale">${ico('plus',2.4)}<span><b>Новая продажа</b><small>${c.n?`Сегодня ${c.n} · ${f((c.mt||{}).money||0)}`:'Первая продажа за смену'}</small></span></button></div>
+  <div style="margin-top:12px" class="mobonly"><button type="button" class="bigcta" data-go="sale">${ico('plus',2.4)}<span><b>Новая продажа</b><small>${c.n?`Сегодня ${c.n} · ${f((c.mt||{}).money||0)}`:'Первая продажа за смену'}</small></span></button></div>
   ${(c.sl||[]).length?`<h2>Продажи за смену</h2><div class="card slist">${c.sl.slice().reverse().map(r=>saleRow(r)).join('')}</div>`:''}
-  <h2>Смена</h2><div class="lrs">${LR('mid','clip','#1c7ed6','Промежуточный отчёт','Фото и сверка кассы')}${LR('exp','cash','#f08c00','Расход / инкассация','',(c.ex||c.out)?f((c.ex||0)+(c.out||0)):'')}${LR('ret','undo','#e03131','Оформить возврат','для менеджера',c.rn||'')}${LR('note','inbox','#7048e8','Принять возврат','для логиста',(c.nt||[]).length?`<span class="pill">${c.nt.length}</span>`:'')}</div>
-  <div class="lrs" style="margin-top:14px">${LR('close','power','#495057','Закрыть смену','','','red')}</div>`;
+  <div class="mobonly"><h2>Смена</h2><div class="lrs">${LR('mid','clip','#1c7ed6','Промежуточный отчёт','Фото и сверка кассы')}${LR('exp','cash','#f08c00','Расход / инкассация','',(c.ex||c.out)?f((c.ex||0)+(c.out||0)):'')}${LR('ret','undo','#e03131','Оформить возврат','для менеджера',c.rn||'')}${LR('note','inbox','#7048e8','Принять возврат','для логиста',(c.nt||[]).length?`<span class="pill">${c.nt.length}</span>`:'')}</div>
+  <div class="lrs" style="margin-top:14px">${LR('close','power','#495057','Закрыть смену','','','red')}</div></div>`;
  return h;
 }
 
@@ -1074,18 +1078,22 @@ const IC={
 };
 const ico=(k,sw)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw||1.9}" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 const NAVS=['home','stock','stats','sched','more'];
-function navHtml(){const c=C(), o=c.o, nt=(c.nt||[]).length, cur=st.screen, B=(go,k,t,cls,extra)=>`<button type="button" class="${cls||''}${cur===go?' on':''}" data-go="${go}">${ico(k)}<span>${t}</span>${extra||''}</button>`;
- const plus=`<button type="button" class="plus${o?'':' open'}" data-go="${o?'sale':'open'}"><i>${ico(o?'plus':'door',2.2)}</i><span>${o?'Продажа':'Открыть'}</span></button>`;
+const isDesk=()=>window.matchMedia('(min-width:900px)').matches;
+function navHtml(){const c=C(), o=c.o, nt=(c.nt||[]).length, cur=st.screen, bd=nt?`<span class="bd">${nt}</span>`:'', B=(go,k,t,cls,extra)=>`<button type="button" class="${cls||''}${cur===go?' on':''}" data-go="${go}">${ico(k)}<span>${t}</span>${extra||''}</button>`;
+ const plus=`<button type="button" class="plus${o?'':' open'}${cur==='sale'||cur==='open'?' on':''}" data-go="${o?'sale':'open'}"><i>${ico(o?'plus':'door',2.2)}</i><span>${o?(isDesk()?'Новая продажа':'Продажа'):(isDesk()?'Открыть смену':'Открыть')}</span></button>`;
+ const statT=S.pv==='all'?'Статистика':'Моя статистика';
+ if(!isDesk()) return B('home','home','Сегодня') + B('stock','box','Остатки') + plus
+  + (S.pv==='none'?B('sched','cal','График'):B('stats','chart',S.pv==='all'?'Статистика':'Моя стат.'))
+  + B('more','more','Ещё','',bd);
  return `<img class="nlogo" src="logo.png" alt=""><div class="ncity">${esc(st.city)} · ${o?'смена открыта':'смена закрыта'}</div>`
-  + B('home','home','Сегодня') + B('stock','box','Остатки') + plus
-  + (S.pv==='none'?B('sched','cal','График','mb'):B('stats','chart',S.pv==='all'?'Статистика':'<i class="ls" style="font-style:normal">Моя стат.</i><i class="ll" style="font-style:normal">Моя статистика</i>'))
-  + B('more','more','Ещё','mb',nt?`<span class="bd">${nt}</span>`:'')
-  + (S.pv==='none'?'':B('sched','cal','График','sb'))
-  + `<div class="nsep"></div>`
-  + (o?B('mid','clip','Промежуточный отчёт','sb')+B('exp','cash','Расход / инкассация','sb')+B('ret','undo','Оформить возврат','sb'):'')
-  + B('note','inbox','Принять возврат','sb',nt?`<span class="bd">${nt}</span>`:'')
-  + (o?`<div class="nsep"></div>`+B('close','power','Закрыть смену','sb red'):'')}
-function drawNav(){const n=$('nav'); if(!n) return; const show=NAVS.includes(st.screen)&&!st.sheet; n.hidden=!show; document.body.classList.toggle('hasnav',show); if(show) n.innerHTML=navHtml()}
+  + B('home','home','Сегодня')
+  + `<div class="nh">Действия</div>` + plus
+  + (o?B('mid','clip','Промежуточный отчёт')+B('exp','cash','Расход / инкассация')+B('ret','undo','Оформить возврат'):'')
+  + B('note','inbox','Принять возврат','',bd)
+  + `<div class="nh">Обзор</div>` + B('stock','box','Остатки') + (S.pv==='none'?'':B('stats','chart',statT)) + B('sched','cal','График')
+  + (o?`<div class="nend">${B('close','power','Закрыть смену','red')}</div>`:'')}
+function drawNav(){const n=$('nav'); if(!n) return; const show=isDesk()||(NAVS.includes(st.screen)&&!st.sheet); n.hidden=!show; document.body.classList.toggle('hasnav',show); if(show) n.innerHTML=navHtml()}
+window.addEventListener('resize',()=>{clearTimeout(drawNav.t);drawNav.t=setTimeout(drawNav,150)});
 function LR(go,k,color,t,sub,val,cls){return `<button type="button" class="lr ${cls||''}" data-go="${go}"><span class="ic" style="background:${color}">${ico(k,2.1)}</span><span class="lt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${val!=null&&val!==''?`<span class="lv">${val}</span>`:''}<span class="chev">›</span></button>`}
 function moreScr(){setMain(null); const c=C(), o=c.o, nt=(c.nt||[]).length;
  return hero('Ещё', esc(st.city)) + (o?`<h2>Смена</h2><div class="lrs">${LR('mid','clip','#1c7ed6','Промежуточный отчёт','Фото и сверка кассы')}${LR('exp','cash','#f08c00','Расход / инкассация','',(c.ex||c.out)?f((c.ex||0)+(c.out||0)):'')}${LR('ret','undo','#e03131','Оформить возврат','для менеджера',c.rn||'')}</div>`:'')
