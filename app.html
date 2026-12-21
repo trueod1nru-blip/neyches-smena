@@ -277,6 +277,7 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 .cd.big{min-height:62px}.cd.ed{cursor:pointer}.cd .nms{display:flex;flex-direction:column;gap:2px}.cd .nms em{font-style:normal;color:#fff;font-size:10px;border-radius:5px;padding:1px 3px;line-height:1.3;overflow:hidden;white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12.5px;color:var(--mut)}.legend span{display:flex;align-items:center;gap:5px}.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .sdn{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--glass);border-radius:14px;padding:12px;margin-bottom:6px;font:inherit;font-size:15px;color:inherit;cursor:pointer}.sdn i{width:12px;height:12px;border-radius:50%}.sdn span{margin-left:auto;font-weight:700}.sdn.on{border-color:var(--acc,#7a3a1d)}
+.tile b small{display:block;font-size:11.5px;font-weight:500;opacity:.85;margin-top:1px}
 </style></head><body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
@@ -480,7 +481,7 @@ function home(){
  let h = hero(c.o?'Смена открыта':'Смена закрыта', esc(st.city)) + `<h2>Шоурум</h2><div class="cities">${["Астана","Караганда","Алматы"].filter(n=>D.cities[n]).concat(Object.keys(D.cities).filter(n=>!["Астана","Караганда","Алматы"].includes(n))).map(n=>`<button type="button" class="ctile${n===st.city?' on':''}" data-chip="city" data-v="${esc(n)}" style="background-image:url(cities/${CIMG[n]||'karaganda'}.jpg)"><span>${esc(n)}</span></button>`).join('')}</div>`;
  h += notesBlock(c);
  const T=(go,img,pos,ico,t,w)=>`<button class="tile img sm${w?' wide':''}" data-go="${go}" style="background-image:url(tiles/${img}.jpg);background-position:${pos}"><span>${ico}</span><b>${t}</b></button>`;
- const more=`<div class="tiles" style="margin-top:10px">${c.o?T('stats','stats','25% 70%','📊','Моя статистика')+T('sched','sched','50% 40%','📅','График'):T('sched','sched','50% 40%','📅','График')+T('note','parcel','60% 45%','📥','Принять возврат')}</div>`;
+ const more=`<div class="tiles" style="margin-top:10px">${c.o?T('stats','stats','25% 70%','📊','Моя статистика')+T('sched','sched','50% 40%','📅','График'):T('sched','sched','50% 40%','📅','График')+T('note','parcel','60% 45%','📥','Принять возврат<small>для логиста</small>')}</div>`;
  if(!c.o) return h + `<h2>Начать день</h2><div class="tiles"><button class="tile wide img" data-go="open" style="background-image:url(tiles/open.jpg);background-position:30% 45%"><span>🟢</span><b>Открыть смену</b></button><button class="tile wide img sm" data-go="stock" style="background-image:url(tiles/stock.jpg);background-position:50% 50%"><span>📦</span><b>Остатки по складам</b></button></div>`+more;
  h += `<h2>Сегодня</h2><div class="card">
   <div class="stat"><span>На смене</span><span class="avs">${(c.st||[]).map(n=>`<i${avStyle(n)}>${esc(initials(n))}</i>`).join('')}<b style="margin-left:6px">${esc((c.st||[]).map(n=>n.split(' ')[0]).join(', '))}</b></span></div>
@@ -490,7 +491,7 @@ function home(){
   <button class="tile wide img big new" data-go="sale" style="background-image:url(tiles/sale.jpg);background-position:50% 30%"><span>🧾</span><b>Новая продажа</b></button>
   <button class="tile img sm" data-go="mid" style="background-image:url(tiles/mid.jpg);background-position:55% 40%"><span>📋</span><b>Промежуточный отчёт</b></button>
   <button class="tile img sm" data-go="exp" style="background-image:url(tiles/expense.jpg);background-position:50% 55%"><span>💸</span><b>Расход / инкассация</b></button>
-  <button class="tile wide img sm ret" data-go="ret" style="background-image:url(tiles/return.jpg);background-position:50% 45%"><span>↩️</span><b>Оформить возврат</b></button>${T('note','parcel','60% 45%','📥','Принять возврат',1)}<button class="tile wide img sm" data-go="close" style="background-image:url(tiles/close.jpg);background-position:75% 55%"><span>🔴</span><b>Закрыть смену</b></button><button class="tile wide img sm" data-go="stock" style="background-image:url(tiles/stock.jpg);background-position:50% 50%"><span>📦</span><b>Остатки по складам</b></button></div>`+more;
+  <button class="tile img sm ret" data-go="ret" style="background-image:url(tiles/return.jpg);background-position:50% 45%"><span>↩️</span><b>Оформить возврат<small>для менеджера</small></b></button>${T('note','parcel','60% 45%','📥','Принять возврат<small>для логиста</small>')}<button class="tile wide img sm" data-go="close" style="background-image:url(tiles/close.jpg);background-position:75% 55%"><span>🔴</span><b>Закрыть смену</b></button><button class="tile wide img sm" data-go="stock" style="background-image:url(tiles/stock.jpg);background-position:50% 50%"><span>📦</span><b>Остатки по складам</b></button></div>`+more;
  return h;
 }
 
