@@ -448,7 +448,7 @@ body{background:color-mix(in srgb,var(--bg) 91%,#6b4a30)}
 .rpcM{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rpcM span{font-size:12px;border-radius:8px;padding:2px 8px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .rpcM .bad{background:#e03131;color:#fff}.rpcM .warn{background:#f59f00;color:#fff}
 .rpcN{font-size:13px;color:var(--mut);margin-top:6px}
-.kan{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:start;margin-top:8px}
+.kan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start;margin-top:8px}
 .kcol{background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
 .kh{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;padding:2px 4px}.kh i{width:9px;height:9px;border-radius:50%}.kh span{margin-left:auto;color:var(--mut)}
 .kempty{text-align:center;padding:14px 0;font-size:13px}
@@ -485,6 +485,12 @@ body.hasnav[data-scr=rep] #app{max-width:1400px}
 .rpsm small{display:block;font-size:12px;color:var(--mut)}
 .rpex{font:inherit;font-size:13px;color:inherit;background:none;border:0;border-left:1px solid var(--line);padding:0 12px;align-self:stretch;cursor:pointer;opacity:.7}
 .rpsd{grid-column:1/-1;font-size:12px;color:var(--mut);padding:0 10px 8px;line-height:1.35}
+
+.rpselbar{position:sticky;top:8px;z-index:5;margin:12px 0 4px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--bg) 88%,#fff);border:1px solid var(--line);box-shadow:0 10px 26px -14px rgba(0,0,0,.45)}
+.rpselbar>div:first-child{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.rpselbar .chips{gap:6px}.rpselbar .act[disabled]{opacity:.45}
+.rpck{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:6px;border:2px solid var(--mut);margin-right:7px;font-style:normal;font-size:12px;vertical-align:-3px}
+.rpc.pick{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}.rpc.pick .rpck{background:var(--acc);border-color:var(--acc);color:#fff}
 </style></head><body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
@@ -1244,9 +1250,9 @@ function salaryOf(name, d, rev, shifts){const city=cityOf(name), R=((DEMO||{})._
 
 // ---------- ремонты ----------
 const RP={hist:{p:'',items:null,loading:false,all:false},items:null,loading:false,err:'',tab:'board',f:'act',city:'',q:'',form:null,id:null,busy:false,role:''};
-const RP_ST=['Принят','У логиста','В цехе','Готов','В шоуруме','Выдан','Отказ'], RP_ACT=['Принят','У логиста','В цехе','Готов','В шоуруме'], RP_CITY_ST=['У логиста','В шоуруме','Выдан','Отказ'];
+const RP_ST=['Принят · в шоуруме','В цехе','Готов · в шоуруме','Закрыт','Отказ'], RP_ACT=['Принят · в шоуруме','В цехе','Готов · в шоуруме'], RP_CITY_ST=['Готов · в шоуруме','Закрыт','Отказ'];
 const RP_WORKS=['Замена подошвы','Подклейка подошвы','Перетяжка','Замена стельки','Молния','Подклад','Покраска','Каблук / набойки','Прошивка','Растяжка'];
-const RP_COL={'Принят':'#868e96','У логиста':'#1c7ed6','В цехе':'#f08c00','Готов':'#2b8a3e','В шоуруме':'#7048e8','Выдан':'#adb5bd','Отказ':'#e03131'};
+const RP_COL={'Принят · в шоуруме':'#1c7ed6','В цехе':'#f08c00','Готов · в шоуруме':'#2b8a3e','Закрыт':'#adb5bd','Отказ':'#e03131'};
 function rpNewForm(){const d=new Date(); d.setDate(d.getDate()+7); return {cw:[],works:[],paid:1,urg:0,due:d.toISOString().slice(0,10),city:st.city}}
 async function rpCall(op,extra){const r=await fetch(S.up+'/rp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',op,...(extra||{})})}); return r.json()}
 async function rpLoad(force){ if(RP.loading||(RP.items&&!force)) return; RP.loading=true; RP.err='';
@@ -1254,14 +1260,15 @@ async function rpLoad(force){ if(RP.loading||(RP.items&&!force)) return; RP.load
  RP.loading=false; if(st.screen==='rep'){const y=window.scrollY; render(); window.scrollTo(0,y)} const sel=$('rpsel'); if(sel) sel.innerHTML=rpSelHtml()}
 function rpDays(x){if(!x.due||!RP_ACT.includes(x.st)) return null; return Math.ceil((new Date(x.due+'T23:59')-Date.now())/864e5)}
 const rpWorks=x=>[...(x.works||[]),x.wx].filter(Boolean).join(', ');
-function rpCard(x){const d=rpDays(x), late=d!=null&&d<0, item=(x.item||'').replace(/\s*\([^)]*\)\s*$/,'');
- return `<button type="button" class="rpc${late?' late':''}${x.urg&&RP_ACT.includes(x.st)?' urg':''}" data-rp="${x.id}"><div class="rpt"><b>№${esc(x.num)}</b>${isDesk()?'':`<span class="rps" style="background:${RP_COL[x.st]}">${esc(x.st)}</span>`}</div><div class="rpcI">${esc(item)}</div>${x.name?`<div class="rpcN">${esc(x.name)}</div>`:''}</button>`}
+function rpCard(x){const sel=RP.sel&&RP_ACT.includes(x.st), on=sel&&RP.sel.has(x.id), d=rpDays(x), late=d!=null&&d<0, item=(x.item||'').replace(/\s*\([^)]*\)\s*$/,'');
+ return `<button type="button" class="rpc${late?' late':''}${x.urg&&RP_ACT.includes(x.st)?' urg':''}${on?' pick':''}" ${sel?`data-rpk="${x.id}"`:`data-rp="${x.id}"`}><div class="rpt"><b>${sel?`<i class="rpck">${on?'✓':''}</i>`:''}№${esc(x.num)}</b>${isDesk()?'':`<span class="rps" style="background:${RP_COL[x.st]}">${esc(x.st)}</span>`}</div><div class="rpcI">${esc(item)}</div>${x.name?`<div class="rpcN">${esc(x.name)}</div>`:''}</button>`}
 function rpMatch(x,q){q=(q||'').trim().toLowerCase().replace(/^№/,''); if(!q) return true;
  return q.split(/\s+/).every(w=>/^\d[\d-]*$/.test(w)?String(x.num).includes(w):((x.name||'')+' '+(x.item||'')+' '+rpWorks(x)).toLowerCase().includes(w))}
 function rpFiltered(){let a=RP.items||[]; if(RP.city) a=a.filter(x=>x.city===RP.city); if(RP.q.trim()) a=a.filter(x=>rpMatch(x,RP.q)); return a}
 function rpBoard(){const a=rpFiltered(), cnt=v=>a.filter(x=>x.st===v).length, isLate=x=>(rpDays(x)??1)<0;
- let h=`<div class="rpbar"><input class="field" id="rpq" placeholder="Номер, клиент, телефон, изделие" value="${esc(RP.q)}" autocomplete="off">${RP.role==='all'?chips('rpcity',['Все города',...Object.keys(D.cities)],RP.city||'Все города'):''}</div>`;
- const done=a.filter(x=>x.st==='Выдан'||x.st==='Отказ'), doneH=done.length?`<details class="dd rpdone"><summary>Выданы и отказы за 45 дней <span>${done.length}</span></summary><div class="rpl">${done.map(rpCard).join('')}</div></details>`:'';
+ const can=(RP.role==='all'?RP_ST:RP_CITY_ST).filter(v=>v!=='Отказ');
+ let h=(RP.sel?`<div class="rpselbar"><div><b>Выбрано: ${RP.sel.size}</b><button type="button" class="aline" id="rpselx">Отмена</button></div><div class="chips">${can.map(v=>`<button type="button" class="act ${v==='Закрыт'?'used':'green'}" data-rpbulk="${v}"${RP.sel.size?'':' disabled'}>→ ${v}</button>`).join('')}</div></div>`:`<button type="button" class="aline more" id="rpsel1">☑︎ Отметить несколько ремонтов сразу</button>`)+`<div class="rpbar"><input class="field" id="rpq" placeholder="Номер, клиент, телефон, изделие" value="${esc(RP.q)}" autocomplete="off">${RP.role==='all'?chips('rpcity',['Все города',...Object.keys(D.cities)],RP.city||'Все города'):''}</div>`;
+ const done=a.filter(x=>x.st==='Закрыт'||x.st==='Отказ'), doneH=done.length?`<details class="dd rpdone"><summary>Закрытые и отказы за 45 дней <span>${done.length}</span></summary><div class="rpl">${done.map(rpCard).join('')}</div></details>`:'';
  if(isDesk()) return h+`<div class="kan">${RP_ACT.map(v=>`<div class="kcol"><div class="kh"><i style="background:${RP_COL[v]}"></i>${v}<span>${cnt(v)}</span></div>${a.filter(x=>x.st===v).map(rpCard).join('')||'<div class="muted kempty">пусто</div>'}</div>`).join('')}</div>`+doneH;
  const fl=[['act','Все активные',a.filter(x=>RP_ACT.includes(x.st)).length],['late','Просрочены',a.filter(isLate).length],...RP_ACT.map(v=>[v,v,cnt(v)])];
  const list=RP.f==='act'?a.filter(x=>RP_ACT.includes(x.st)):RP.f==='late'?a.filter(isLate):a.filter(x=>x.st===RP.f);
@@ -1299,9 +1306,9 @@ async function rpSubmit(){ if(RP.busy) return; rpRead(); const F=RP.form;
  catch(e){toast('Нет связи с ботом')} RP.busy=false}
 function rpStat(){const a=RP.items||[], ym=new Date().toISOString().slice(0,7), m=a.filter(x=>(x.cr||'').slice(0,7)===ym);
  const act=a.filter(x=>RP_ACT.includes(x.st)), late=act.filter(x=>(rpDays(x)??1)<0);
- const dur=a.map(x=>{const h=x.hist||[], s=h[0], r=h.find(z=>z[1]==='Готов'); return s&&r?(new Date(r[0].replace(' ','T'))-new Date(s[0].replace(' ','T')))/864e5:null}).filter(v=>v!=null);
+ const dur=a.map(x=>{const h=x.hist||[], s=h[0], r=h.find(z=>z[1]==='Готов · в шоуруме'); return s&&r?(new Date(r[0].replace(' ','T'))-new Date(s[0].replace(' ','T')))/864e5:null}).filter(v=>v!=null);
  const T=(t,v,c)=>`<div class="rpst"><b${c?` style="color:${c}"`:''}>${v}</b><span>${t}</span></div>`;
- return `<section class="sec"><h2>Сейчас</h2><div class="rpsts">${T('в работе',act.length)}${T('просрочены',late.length,late.length?'#e03131':'')}${T('готовы, ждут выдачи',a.filter(x=>x.st==='Готов'||x.st==='В шоуруме').length)}</div>
+ return `<section class="sec"><h2>Сейчас</h2><div class="rpsts">${T('в работе',act.length)}${T('просрочены',late.length,late.length?'#e03131':'')}${T('готовы, ждут выдачи',a.filter(x=>x.st==='Готов · в шоуруме').length)}</div>
  <div class="rpbars">${RP_ACT.map(v=>{const n=act.filter(x=>x.st===v).length; return `<div class="rpbr"><span>${v}</span><i style="width:${act.length?Math.max(4,n/act.length*100):0}%;background:${RP_COL[v]}"></i><b>${n}</b></div>`}).join('')}</div></section>
  <section class="sec"><h2>Этот месяц</h2><div class="rpsts">${T('поступило',m.length)}${T('платные',m.filter(x=>x.paid).length)}${T('по гарантии',m.filter(x=>!x.paid).length)}</div><div class="muted" style="margin-top:10px">${dur.length?'Средний срок до готовности: '+(dur.reduce((s,v)=>s+v,0)/dur.length).toFixed(1).replace('.',',')+' дн.':'Средний срок появится, когда ремонты дойдут до «Готов».'}</div></section>`}
 function rpSelHtml(){ if(!phOn()) return ''; if(!RP.items){rpLoad(); return '<div class="muted rphl">Загружаю принятые ремонты…</div>'}
@@ -1322,6 +1329,8 @@ function rpSheet(){const x=(RP.items||[]).find(z=>z.id===RP.id); if(!x) return '
  ${S.rpp&&x.paid&&!x.payd&&RP_ACT.includes(x.st)?`<button type="button" class="act green" data-rppay="${x.id}" style="margin-top:12px;width:100%;justify-content:center;padding:12px">Принять оплату${x.price?' '+f(x.price):''}</button>`:''}
  ${opts.length?`<h2>Отметить этап</h2><input class="field" id="rpstn" placeholder="Комментарий к этапу (необязательно)">${nxt&&opts.includes(nxt)?`<button type="button" class="btn" data-rpto="${nxt}" style="margin-top:10px">→ ${nxt}</button>`:''}<div class="chips" style="margin-top:10px">${opts.filter(v=>v!==nxt).map(v=>`<button type="button" class="chip" data-rpto="${v}">${v}</button>`).join('')}</div>`:''}
  <h2>История</h2><div class="card rph">${(x.hist||[]).slice().reverse().map(h=>`<div><b>${esc(h[1])}</b> · ${esc(h[0].slice(8,10)+'.'+h[0].slice(5,7)+' '+h[0].slice(11,16))} · ${esc(first(h[2]||''))}${h[3]?`<br><span class="muted">${esc(h[3])}</span>`:''}</div>`).join('')}</div>`}
+async function rpBulk(to){if(RP.busy||!RP.sel||!RP.sel.size) return; RP.busy=true; const ids=[...RP.sel];
+ try{const j=await rpCall('st',{ids,to}); if(j.ok){RP.items=j.items; RP.sel=null; render(); toast(`Отмечено: ${to} (${ids.length})`)} else toast(j.err||'Ошибка')}catch(e){toast('Нет связи с ботом')} RP.busy=false}
 async function rpSet(to){if(RP.busy) return; const note=(($('rpstn')||{}).value||'').trim(); RP.busy=true;
  try{const j=await rpCall('st',{id:RP.id,to,note}); if(j.ok){RP.items=j.items; closeSheet(true); render(); toast('Отмечено: '+to)} else toast(j.err||'Ошибка')}catch(e){toast('Нет связи с ботом')} RP.busy=false}
 function repScr(){RP.role=RP.role||S.rp||'';
@@ -1519,6 +1528,10 @@ document.addEventListener('click',e=>{
  }
  const rpt=e.target.closest('[data-rptab]'); if(rpt){rpRead(); RP.tab=rpt.dataset.rptab; render(); window.scrollTo(0,0); return}
  const rpf=e.target.closest('[data-rpf]'); if(rpf){RP.f=rpf.dataset.rpf; render(); return}
+ if(e.target.closest('#rpsel1')){RP.sel=new Set(); render(); return}
+ if(e.target.closest('#rpselx')){RP.sel=null; render(); return}
+ const rpk=e.target.closest('[data-rpk]'); if(rpk){const id=+rpk.dataset.rpk; RP.sel.has(id)?RP.sel.delete(id):RP.sel.add(id); const y=window.scrollY; render(); window.scrollTo(0,y); return}
+ const rpb=e.target.closest('[data-rpbulk]'); if(rpb){rpBulk(rpb.dataset.rpbulk); return}
  const rpc=e.target.closest('[data-rp]'); if(rpc){RP.id=+rpc.dataset.rp; openSheet('rp'); return}
  const rpto=e.target.closest('[data-rpto]'); if(rpto){rpSet(rpto.dataset.rpto); return}
  const rpcl=e.target.closest('[data-rpcl]'); if(rpcl){const [n,p]=rpcl.dataset.rpcl.split('|'); rpRead(); RP.form.name=n; if(p) RP.form.phone='8'+p; render(); if(p) rpHistLoad(p); return}
