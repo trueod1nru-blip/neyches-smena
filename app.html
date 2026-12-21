@@ -1028,7 +1028,7 @@ function cuStart(){const els=document.querySelectorAll('[data-cu]'); els.forEach
 function resultsHtml(name){if(!DEMO){loadRes(); return `<div class="muted" style="margin:10px 4px 16px">Загружаю данные из таблицы…</div>`} const d=resData(name), days=Object.keys(d).map(Number).sort((a,b)=>a-b);
  let lon=0,loff=0,son=0,soff=0,rev=0,shifts=0; for(const k of days){const r=d[k]; lon+=r[0];loff+=r[1];son+=r[2];soff+=r[3];rev+=r[4];shifts+=r[5]?1:0}
  const leads=lon+loff, sales=son+soff, cv=leads?sales*100/leads:0, plan=5000000, avg=sales?rev/sales:(shifts?rev/shifts:0), noLead=!leads&&!sales;
- const rate=6000, pctv=0.05, base=shifts*rate, bonus=Math.round(rev*pctv), kpi=rev>=plan*0.85?30000:0, total=base+bonus+kpi;
+ const SL=salaryOf(name, d, rev, shifts), total=SL.total;
  const ym='2026-12', [y,m]=ym.split('-').map(Number), nd=new Date(y,m,0).getDate(), mx=Math.max(...days.map(k=>d[k][4]),1);
  st.rsDay=st.rsDay&&d[st.rsDay]?st.rsDay:(days.filter(k=>d[k][4]&&d[k][5]).pop()||days.filter(k=>d[k][4]).pop()||1);
  const cur=d[st.rsDay]||[0,0,0,0,0];
@@ -1047,13 +1047,9 @@ function resultsHtml(name){if(!DEMO){loadRes(); return `<div class="muted" style
   <div class="rs-c w rs-in"><div class="rs-l"><i style="background:#2b8a3e"></i>Выручка по дням</div>
    <div class="rs-chart">${bars}</div>
    <div class="rs-tip" id="rsTip">${new Date(y,m-1,st.rsDay).toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})} · <b>${f(cur[4])}</b><br><span class="muted">лиды ${cur[0]+cur[1]} (${cur[0]} онлайн, ${cur[1]} офлайн) · продаж ${cur[2]+cur[3]}</span></div></div>
-  <div class="rs-c w rs-in"><div class="rs-l"><i style="background:#7048e8"></i>Зарплата за месяц</div><div class="rs-n"><span data-cu="${total}">0</span><small>₸</small></div>
-   <div style="margin-top:8px"><div class="rs-row"><span>Выходы: ${shifts} × ${f(rate)}</span><b>${f(base)}</b></div>
-   <div class="rs-row"><span>Процент: 5% от личной выручки</span><b>${f(bonus)}</b></div>
-   <div class="rs-row"><span>KPI: план выполнен на 85%+</span><b>${kpi?f(kpi):'—'}</b></div>
-   <div class="rs-row"><span>Дисциплинарная премия</span><b>✓</b></div>
-   <div class="rs-row tot"><span>Итого</span><b>${f(total)}</b></div></div>
-   <div class="rs-note">Пример расчёта. Настоящие правила зарплаты сейчас собираем с управляющих.</div></div>
+  <div class="rs-c w rs-in"><div class="rs-l"><i style="background:#7048e8"></i>Зарплата за месяц${SL.city?' · '+esc(SL.city):''}</div><div class="rs-n">${SL.rows.length?`<span data-cu="${total}">0</span><small>₸</small>`:'—'}</div>
+   <div style="margin-top:8px">${SL.rows.map(r=>`<div class="rs-row"><span>${r[0]}</span><b>${r[1]==null?'<span class="muted">уточняем</span>':f(r[1])}</b></div>`).join('')}${SL.rows.length?`<div class="rs-row tot"><span>Итого${SL.partial?' без неуточнённого':''}</span><b>${f(total)}</b></div>`:''}</div>
+   <div class="rs-note">${SL.note}</div></div>
  </div>`}
 const PER_DAY={'Караганда':2,'Астана':1,'Алматы':1};
 function autoSched(ym){const g=grEdit(ym), people=mgrs(), k=Math.min(PER_DAY[st.city]||1,people.length); if(!people.length) return 0;
@@ -1105,6 +1101,21 @@ function moreScr(){setMain(null); const c=C(), o=c.o, nt=(c.nt||[]).length;
  return hero('Ещё', esc(st.city)) + (o?`<h2>Смена</h2><div class="lrs">${LR('mid','clip','#1c7ed6','Промежуточный отчёт','Фото и сверка кассы')}${LR('exp','cash','#f08c00','Расход / инкассация','',(c.ex||c.out)?f((c.ex||0)+(c.out||0)):'')}${LR('ret','undo','#e03131','Оформить возврат','для менеджера',c.rn||'')}</div>`:'')
  + `<h2>Команда</h2><div class="lrs">${LR('note','inbox','#7048e8','Принять возврат','для логиста',nt?`<span class="pill">${nt}</span>`:'')}${LR('sched','cal','#0ca678','График','Смены на месяц')}${S.pv==='none'?'':LR('stats','chart','#2b8a3e',S.pv==='all'?'Статистика':'Моя статистика','Выручка, лиды, зарплата')}</div>`
  + (o?`<h2> </h2><div class="lrs">${LR('close','power','#495057','Закрыть смену','','', 'red')}</div>`:'')}
+
+// --- зарплата по правилам города (предварительно, по ответам управляющих) ---
+function cityOf(n){for(const c of Object.keys(D.cities)) if((D.cities[c].managers||[]).includes(n)) return c; return ''}
+function salaryOf(name, d, rev, shifts){const city=cityOf(name), R=((DEMO||{})._r||{}), rule=R[city], pt=((DEMO||{})._pt||{})[city]||0, rows=[]; let partial=false;
+ if(!rule) return {city, rows, partial, note:city?(R._wait||{})[city]||'Схему зарплаты уточняем.':'Зарплата считается только для менеджеров шоурумов.', total:0};
+ if(rule.shift){const [thr,hi,lo]=rule.shift.length===3?rule.shift:[0,rule.shift[0],rule.shift[0]], rate=thr&&pt<thr?lo:hi; rows.push([`Выходы: ${shifts} × ${f(rate)}`, shifts*rate])}
+ if(rule.clean){const mates=(D.cities[city].managers||[]).filter(n=>n!==name); let c=0; for(const k of Object.keys(d)){ if(!d[k][5]) continue; c+=mates.some(m=>{const r=resData(m)[k]; return r&&r[5]})?rule.clean/2:rule.clean } rows.push(['Уборка, вдвоём пополам', c])}
+ if(rule.disc) rows.push(['Дисциплинарная премия', rule.disc]);
+ if(rule.scale){const p=(rule.scale.find(x=>rev>=x[0])||[0,0])[1]; rows.push([`Процент: ${String(p).replace('.',',')}% от личных продаж`, Math.round(rev*p/100)])}
+ else if(rule.pct!=null) rows.push([`Процент: ${String(rule.pct).replace('.',',')}% от личных продаж`, Math.round(rev*rule.pct/100)]);
+ else {rows.push(['Процент с личных продаж', null]); partial=true}
+ if(rule.order){rows.push(['Заказы', null]); partial=true}
+ const x=(R._x||{})[name]; if(x){ if(x.oklad) rows.push(['Оклад управляющего', x.oklad]); if(x.ptPct) rows.push([`${String(x.ptPct).replace('.',',')}% от продаж точки`, Math.round(pt*x.ptPct/100)]);
+  if(x.content){const last=Math.max(0,...(D.cities[city].managers||[]).flatMap(m=>Object.keys(resData(m)).filter(k=>resData(m)[k][4]).map(Number))), wk=Math.floor(last/7); rows.push([`Контент: ${wk} нед.`, wk*x.content])} }
+ return {city, rows, partial, note:rule.note||'', total:rows.reduce((a,r)=>a+(r[1]||0),0)}}
 function canEd(){return (S.ed||[]).includes(st.city)}
 function grEdit(ym){st.grE=st.grE||{}; const key=st.city+'|'+ym; if(!st.grE[key]) st.grE[key]=JSON.parse(JSON.stringify(((C().gr||{})[ym])||{})); return st.grE[key]}
 function dayTitle(){const [y,m]=st.gym.split('-').map(Number); return new Date(y,m-1,st.sday).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}
