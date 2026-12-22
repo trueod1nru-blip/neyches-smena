@@ -186,8 +186,8 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 .addrow.p-stock .custom,.addrow.p-custom .stock{transform:scale(.9) rotateY(-16deg);opacity:.78;padding:12px}
 .addrow.p-stock .custom{transform-origin:left center}.addrow.p-custom .stock{transform-origin:left center}
 .addrow.p-custom .custom{order:1}.addrow.p-custom .stock{order:2}
-.addrow.spin.p-stock .stock,.addrow.spin.p-custom .custom{animation:discIn .7s var(--ease) both}
-.addrow.spin.p-stock .custom,.addrow.spin.p-custom .stock{animation:discOut .7s var(--ease) both}
+.addrow.swap.p-stock .stock,.addrow.swap.p-custom .custom{animation:discIn .7s var(--ease) both}
+.addrow.swap.p-stock .custom,.addrow.swap.p-custom .stock{animation:discOut .7s var(--ease) both}
 @keyframes discIn{from{transform:translateX(55%) scale(.8) rotateY(-35deg);opacity:.5}to{transform:none;opacity:1}}
 @keyframes discOut{from{transform:translateX(-90%) scale(1.15) rotateY(25deg);opacity:1}to{transform:scale(.9) rotateY(-16deg);opacity:.78}}
 .addbtn span{font-size:26px}.addbtn small{font-weight:400;color:var(--mut);font-size:12px;line-height:1.25}
@@ -512,7 +512,7 @@ body.hasnav[data-scr=rep] #app{max-width:1400px}
 .rpwc .fee{display:block;font-size:11px;opacity:.75}
 .rpleg{display:flex;flex-wrap:wrap;gap:12px;margin:8px 2px 0;font-size:12px;color:var(--mut)}.rpleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}.rpleg i.wp{background:#2b8a3e}.rpleg i.wg{background:#f08c00}
 
-.spin{display:inline-block;width:14px;height:14px;border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:7px}
+i.spin{display:inline-block;width:14px;height:14px;border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:7px}
 @keyframes spin{to{transform:rotate(360deg)}}
 body.busy::after{content:"";position:fixed;top:14px;right:14px;z-index:9999;width:22px;height:22px;border:3px solid rgba(0,0,0,.12);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite}
 body.busy #fallback,body.busy [data-rpbulk],body.busy [data-rpto]{opacity:.5;pointer-events:none}
@@ -834,7 +834,7 @@ function saleScr(){
  } else if(sale.ptab==='post'){
   h += `<h2>Заказ для доплаты</h2>${postPicker()}`;
  } else {
-  const prim=sale.type==='Заказ (пошив)'?'custom':'stock', spin=st.lastType&&st.lastType!==sale.type?' spin':''; st.lastType=sale.type;
+  const prim=sale.type==='Заказ (пошив)'?'custom':'stock', spin=st.lastType&&st.lastType!==sale.type?' swap':''; st.lastType=sale.type;
   const qk=`<div class="qrow">${QUICK.map(([m,i])=>`<button type="button" class="qbtn" data-quick="${m}"><i>${i}</i>${m}</button>`).join('')}${sale.type==='Заказ (пошив)'?'':`<button type="button" class="qbtn" data-sheet="custom"><i>✏️</i>Своя позиция</button>`}</div>`;
   h += `<h2>Товары</h2>${sale.type==='Заказ (пошив)'?`<div class="addrow p-${prim}${spin}">
    <button type="button" class="addbtn stock" data-sheet="pop"><span>⭐</span>Популярные<small>Готовые конфигурации</small></button>
