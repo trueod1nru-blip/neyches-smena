@@ -1410,7 +1410,9 @@ const AN={};
 const MON=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
 const ymT=ym=>{const [y,m]=ym.split('-'); return MON[+m-1]+(y!==String(new Date().getFullYear())?' '+y:'')};
 async function anLoad(){const city=AN.city||((S.an||[]).includes(st.city)?st.city:(S.an||[])[0]), key=city+'|'+(AN.ym||'');
- if(AN.loading||AN.key===key&&AN.data) return; AN.loading=true; AN.err=''; AN.key=key; if(st.screen==='an') render();
+ if(AN.loading||AN.key===key&&AN.data) return;
+ if(!S.up){AN.err='Бот сейчас перезапускается. Подождите минуту и откройте приложение заново кнопкой из чата бота.'; AN.key=key; return}
+ AN.loading=true; AN.err=''; AN.key=key; if(st.screen==='an') render();
  const ac=new AbortController(), t=setTimeout(()=>ac.abort(),15000);
  try{const r=await fetch(S.up+'/an',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',city,ym:AN.ym||''})}); const j=await r.json();
   if(j.ok){AN.data=j; AN.city=j.city; AN.ym=j.ym; AN.key=j.city+'|'+j.ym} else AN.err=j.err||'Ошибка'}
