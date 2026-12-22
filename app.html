@@ -542,6 +542,11 @@ body.busy #fallback,body.busy [data-rpbulk],body.busy [data-rpto]{opacity:.5;poi
 .anmh .stav{flex:0 0 44px;height:44px;font-size:15px}.anmh .nm{flex:1;min-width:0;font-size:15.5px}.anmh .anmv{text-align:right;min-width:0}.anmh .anmv b{font-size:22px}
 .anm .anmg{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}.anm .anmg span{display:flex;flex-direction:column;justify-content:space-between;gap:3px;padding:7px 4px;border-radius:11px;background:color-mix(in srgb,var(--ink) 5%,transparent);text-align:center}.anm .anmg small{font-size:10.5px;line-height:1.15}.anm .anmg b{font-size:13px;white-space:nowrap}@media(max-width:480px){.anm .anmg b{font-size:12px;letter-spacing:-.3px}}
 .antw{overflow-x:auto;padding:0}.ant{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}.ant th,.ant td{padding:10px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}.ant tr:last-child td{border-bottom:0}.ant th:first-child,.ant td:first-child{position:sticky;left:0;text-align:left;background:color-mix(in srgb,var(--bg) 94%,#fff);z-index:1;font-size:13px}.ant td small{display:block;color:var(--mut);font-size:11.5px}.ant th button{border:0;background:none;color:var(--mut);font:inherit;font-size:12px;font-weight:600;padding:0;cursor:pointer}.ant th button.on{color:var(--acc)}.ant td.on{font-weight:700}
+#ciBox{margin-bottom:14px}.sec #ciBox{margin-bottom:0}.cibtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin-top:8px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#43b05c,#2b8a3e);color:#fff;font-size:17px;font-weight:700;cursor:pointer}.cibtn small{font-weight:400;font-size:12.5px;opacity:.85}.cibtn.out{background:linear-gradient(135deg,#6b7c93,#495057)}.cibtn.wait{flex-direction:row;background:color-mix(in srgb,var(--ink) 8%,transparent);color:inherit;font-size:14.5px;font-weight:500}
+.cigray,.cires{margin-top:8px;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.35;background:color-mix(in srgb,var(--ink) 8%,transparent)}.cires.ok{background:color-mix(in srgb,#40c057 18%,transparent)}.cires.warn{background:color-mix(in srgb,#ffd43b 30%,transparent)}.cires.bad{background:color-mix(in srgb,#fa5252 15%,transparent)}
+.cilist{margin-top:10px;font-size:14px}.cilist>div{display:flex;align-items:center;gap:7px;padding:5px 0;border-top:1px solid var(--line)}.cilist span{flex:1;font-weight:600}.cilist small{color:var(--mut);font-size:11.5px}.cis{min-width:46px;text-align:center;border-radius:8px;padding:2px 5px;font-size:13px;font-variant-numeric:tabular-nums}.cis.ok{background:color-mix(in srgb,#40c057 22%,transparent)}.cis.warn{background:#ffd43b;color:#222}.cis.bad{background:#fa5252;color:#fff}
+.dc{border:0;background:none;color:inherit;font:inherit;padding:3px 0;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:10px;cursor:pointer}.dc i{width:30px;height:30px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 28%,transparent);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px}.dc i.no{border:1.5px dashed color-mix(in srgb,var(--ink) 14%,transparent)}.dc i.ex{background:#74c0fc;border-color:#339af0}.dc span{font-size:11px;color:var(--mut)}.dc.today span{color:var(--acc);font-weight:800}.dc.on{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.caldet{margin-top:10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:14px}.caldet>b:first-child{display:block;margin-bottom:4px}.caldet .field{margin:10px 0 8px}.calex{margin-top:6px;color:#1971c2;font-weight:600}.calp{margin-top:10px;padding:12px 14px;border-radius:16px;font-size:13.5px;line-height:1.4}.calp b{display:block;margin-bottom:3px;font-size:14.5px}.calp.y{background:color-mix(in srgb,#ffd43b 32%,var(--bg))}.calp.b{background:color-mix(in srgb,#74c0fc 30%,var(--bg))}.calw{margin:10px 4px;font-size:14px;font-weight:600}.calw .btip{font-weight:400;line-height:1.45}.salh{width:100%;justify-content:center;margin-top:12px;padding:12px;background:#8a4b24}
 .sec-early:not(.done){background:color-mix(in srgb,#f59f00 18%,var(--bg));border-color:color-mix(in srgb,#f59f00 55%,transparent)}
 .inf{margin:14px 4px;color:#54708c}.sec .inf{margin:0}.inf .stat,.inf .dd>summary{display:flex;align-items:baseline;border:0;background:none;padding:5px 0;font-size:15px;color:#54708c}.inf .stat>span,.inf .dd>summary>span{flex:1;display:flex;align-items:baseline;gap:6px}.inf .stat>span:after,.inf .dd>summary>span:after{content:'';flex:1;border-bottom:2px dotted currentColor;opacity:.4;margin-right:6px}.inf .stat b,.inf .dd>summary>b{font-weight:650;color:inherit}.inf .dd{border:0}.inf .dd>summary>b:after{content:' ▸';font-size:12px;opacity:.6}.inf .dd[open]>summary>b:after{content:' ▾'}
 .sec[data-cs] .cltile{aspect-ratio:auto;height:76px;background-position:center 30%}.sec[data-cs] .cltile span{padding:16px 4px 5px;font-size:11.5px}.sec[data-cs] .cltile.on{box-shadow:0 0 0 3px #1c7ed6,0 4px 14px rgba(0,0,0,.2)}.sec[data-cs] .cltile.on::after{background:#1c7ed6;box-shadow:0 0 0 2px #fff}
@@ -777,7 +782,7 @@ function TL(go,ic,col,t,badge){return `<button type="button" class="tl" data-go=
 function home(){
  const c=C(); setMain(null);
  let h = hero(c.o?'Смена открыта':'Смена закрыта', esc(st.city)) + `<h2>Шоурум</h2><div class="car" id="car">${carOrder().map(n=>`<button type="button" class="ctile${n===st.city?' on':''}" data-car="${esc(n)}" style="background-image:url(cities/${CIMG[n]||'karaganda'}.jpg)"><span>${esc(n)}</span></button>`).join('')}</div>${tripNote()}`;
- h += notesBlock(c);
+ h += notesBlock(c)+ciBox('Приход и уход');
  const d=new Date(); d.setDate(d.getDate()+1);
  const tmr=(((c.gr||{})[d.toISOString().slice(0,7)]||{})[String(d.getDate())]||[]).map(n=>n.split(' ')[0]).join(', ');
  if(!c.o) return h + `<button type="button" class="bigcta open mobonly" data-go="open">${ico('door',2)}<span><b>Открыть смену</b><small>Касса и селфи на рабочем месте</small></span></button>
@@ -807,7 +812,7 @@ function openScr(){
   submit({a:'open', staff:st.staff, cash:cashCounts(), note:note.trim(), ph});
  });
  return hero('Открытие смены', esc(st.city)) +
-  tripNote() + `<h2>Кто на смене:${st.staff.length?` <span class="who">${esc(st.staff.map(n=>n.split(' ')[0]).join(', '))}</span>`:''}</h2><div class="people">${[...D.cities[st.city].managers,...(st.extra||[]).filter(n=>!D.cities[st.city].managers.includes(n))].map(n=>{const [a,...b]=n.split(' ');return `<button type="button" class="person${st.staff.includes(n)?' on':''}" data-chip="staff" data-v="${esc(n)}"><i${avStyle(n)}>${esc(initials(n))}</i><span><b>${esc(a)}</b><br><small>${esc(b.join(' '))}</small></span></button>`}).join('')}<button type="button" class="person add" id="addPerson"><i>+</i><span><b>Ещё</b><br><small>сотрудник</small></span></button></div>${st.adding?addBox():''}
+  tripNote() + ciBox('Сначала отметьтесь') + `<h2>Кто на смене:${st.staff.length?` <span class="who">${esc(st.staff.map(n=>n.split(' ')[0]).join(', '))}</span>`:''}</h2><div class="people">${[...D.cities[st.city].managers,...(st.extra||[]).filter(n=>!D.cities[st.city].managers.includes(n))].map(n=>{const [a,...b]=n.split(' ');return `<button type="button" class="person${st.staff.includes(n)?' on':''}" data-chip="staff" data-v="${esc(n)}"><i${avStyle(n)}>${esc(initials(n))}</i><span><b>${esc(a)}</b><br><small>${esc(b.join(' '))}</small></span></button>`}).join('')}<button type="button" class="person add" id="addPerson"><i>+</i><span><b>Ещё</b><br><small>сотрудник</small></span></button></div>${st.adding?addBox():''}
   <h2>Касса на начало</h2><div class="muted" style="margin-bottom:8px">Пересчитайте кассу, чтобы убедиться, что всё на месте.${exp!=null?' По прошлому закрытию должно быть <b>'+f(exp)+'</b>.':''}</div>
   <div class="card stick"><div class="big" id="ctot">${f(t)}</div><div id="cdiff" class="${diff?'bad':'ok'}">${exp!=null&&t?(diff?'Разница '+(diff>0?'+':'')+f(diff):'Сходится ✓'):''}</div></div>
   <div style="margin-top:10px">${cashHtml()}</div>
@@ -1214,6 +1219,7 @@ function retScr(){ loadRS(); loadClients(); readRet();
   h+=`<h2>Что возвращают</h2><div class="card">${R.mi.map((i,k)=>`<div class="rmi"><input class="field" data-rmi="${k}|n" placeholder="Товар" value="${esc(i.n)}"><input class="field money" data-rmi="${k}|s" inputmode="numeric" placeholder="Цена, ₸" value="${fmtIn(i.s)}"><button type="button" class="chip${i.o?' on':''}" data-rmo="${k}">на заказ</button>${R.mi.length>1?`<button type="button" class="x" data-rmd="${k}">✕</button>`:''}</div>`).join('')}
    <button type="button" class="btn ghost" id="rmadd">+ Ещё позиция</button>
    <div class="dc3t">Когда покупали</div>${date3('rw', R.w3=R.w3||isoParts())}
+   <div class="dc3t">Кто продавал</div><div class="chips">${[...mgrs(),'Не знаю'].map(n=>`<button type="button" class="chip${R.seller===n?' on':''}" data-rsell="${esc(n)}">${esc(n==='Не знаю'?n:first(n))}</button>`).join('')}</div><div class="muted" style="font-size:12.5px;margin-top:4px">Возврат вычитается из продаж этого менеджера в текущем месяце.</div>
    <button type="button" class="btn ghost" id="rclr" style="margin-top:8px">← Найти продажу в списке</button></div>`;
  }
  h+=`<div class="rcpt-inline">${retReceipt()}</div>`;
@@ -1237,8 +1243,9 @@ function retSubmit(){readRet(); const {its,a}=rAmount();
  if(String(R.phone||'').replace(/\D/g,'').length<10) return toast('Проверьте телефон');
  if(!(R.name||'').trim()) return toast('Укажите имя покупателя');
  let when=''; if(R.manual){const wi=date3Read('rw',R.w3); if(!wi) return toast('Проверьте дату покупки'); if(wi>isoToday()) return toast('Дата покупки в будущем'); when=wi.split('-').reverse().join('.')}
+ if(R.manual&&!R.seller) return toast('Кто продавал эту пару?');
  const ph=phPayload('ret'); if(ph===null) return;
- submit({a:'ret', ph, sale:R.manual?0:R.sel, pick:R.manual?[]:its.map(i=>i.k), items:R.manual?its.map(i=>({n:i.n,s:i.s,o:i.fee?1:0})):[], when, reason, note:(R.note||'').trim(), refund, phone:R.phone.trim(), name:R.name.trim()})}
+ submit({a:'ret', ph, sale:R.manual?0:R.sel, pick:R.manual?[]:its.map(i=>i.k), items:R.manual?its.map(i=>({n:i.n,s:i.s,o:i.fee?1:0})):[], when, seller:R.manual&&R.seller!=='Не знаю'?R.seller:'', reason, note:(R.note||'').trim(), refund, phone:R.phone.trim(), name:R.name.trim()})}
 function retRe(){const y=window.scrollY; render(); window.scrollTo(0,y)}
 
 
@@ -1303,13 +1310,13 @@ function statsScr(){ setMain(null); const c=C(), ps=c.ps||{}, names=S.pv==='all'
  let h=hero('Личная статистика', esc(st.city))+(names.length>1?chips('sp0',names,st.sp).replace(/data-chip="sp0"/g,'data-sp-x').replace(/data-v="/g,'data-sp="'):'');
  h+=st.sp?`<div class="sthd"><i class="stav"${avStyle(st.sp)}>${esc(initials(st.sp))}</i><b>${esc(st.sp)}</b></div>`:'';
  h+=drumHtml('sym', stMonths().map(x=>{const [yy,mm]=x.split('-').map(Number); return {k:x,t:MONF[mm-1],s:String(yy),m:mm}}), sym);
- h+=((S.an||[]).length?`<div class="lrs mobonly" style="margin-top:12px">${LR('an','trend','#1971c2','Аналитика точки','Продажи по дням, счета, менеджеры')}</div>`:'')+resultsHtml(st.sp);
+ h+=((S.an||[]).length?`<div class="lrs mobonly" style="margin-top:12px">${LR('an','trend','#1971c2','Аналитика точки','Продажи по дням, счета, менеджеры')}</div>`:'')+resultsHtml(st.sp)+`<button type="button" class="act salh" data-salhelp="1">Как считается зарплата</button>`+calHtml(st.sp,sym);
  if(!botM) return h+statCal(sym, c, {});
  h+=`<h2>Из бота (текущий месяц)</h2>`;
  h+=`<div class="card"><div class="stat"><span>Продаж</span><b>${p.n}</b></div>
   <details class="dd"><summary class="stat"><span>Продано товаров</span><b>${kinds.reduce((a,x)=>a+p.k[x],0)} шт</b></summary><div class="ddb">${kinds.map(x=>`<div class="stat"><span>${KL[x]}</span><b>${p.k[x]} шт</b></div>`).join('')||'<div class="muted">Пока пусто</div>'}</div></details>
   <details class="dd"><summary class="stat"><span>Выручка</span><b>${f(p.money)}</b></summary><div class="ddb">${grp.map(([g,v])=>`<div class="stat"><span>${esc(g)}</span><b>${f(v)}</b></div>`).join('')}
-   <div class="minfo"><div class="stat"><span>Полная сумма без скидок</span><b>${f(p.full)}</b></div><div class="stat"><span>Скидки</span><b>${f(p.disc)} · ${pctS(pct(p.disc,p.full))}</b></div>${p.barter?`<div class="stat"><span>Бартер</span><b>${f(p.barter)}</b></div>`:''}<div class="stat"><span>Банковские комиссии ≈</span><b>${f(p.fee)}</b></div><div class="stat"><span>≈ За вычетом эквайринга</span><b>${f(p.money-p.fee)}</b></div><div class="mnote">Комиссии примерные, только для обзора.</div></div></div></details>
+   <div class="minfo"><div class="stat"><span>Полная сумма без скидок</span><b>${f(p.full)}</b></div><div class="stat"><span>Скидки</span><b>${f(p.disc)} · ${pctS(pct(p.disc,p.full))}</b></div>${p.barter?`<div class="stat"><span>Бартер</span><b>${f(p.barter)}</b></div>`:''}${p.ret?`<div class="stat"><span>Возвраты, уже вычтены</span><b class="fr">−${f(p.ret)}</b></div>`:''}<div class="stat"><span>Банковские комиссии ≈</span><b>${f(p.fee)}</b></div><div class="stat"><span>≈ За вычетом эквайринга</span><b>${f(p.money-p.fee)}</b></div><div class="mnote">Комиссии примерные, только для обзора.</div></div></div></details>
   <div class="stat"><span>Смен в этом месяце</span><b>${my} из ${new Date(y,m,0).getDate()} дн.</b></div></div>
   `+statCal(ym, c, wk);
  return h}
@@ -1479,11 +1486,11 @@ function moreScr(){setMain(null); const c=C(), o=c.o, nt=(c.nt||[]).length;
 
 // --- зарплата по правилам города (предварительно, по ответам управляющих) ---
 function cityOf(n){for(const c of Object.keys(D.cities)) if((D.cities[c].managers||[]).includes(n)) return c; return ''}
-function salaryOf(name, d, rev, shifts){const city=cityOf(name), R=((DEMO||{})._r||{}), rule=R[city], pt=((DEMO||{})._pt||{})[city]||0, rows=[]; let partial=false;
+function salaryOf(name, d, rev, shifts){const city=cityOf(name), R=((DEMO||{})._r||{}), rule=R[city], pt=((DEMO||{})._pt||{})[city]||0, rows=[], ym=st.sym||cym(), K=calGet(city,ym), X=K&&K.from&&ym>=K.from?K.p[name]:null; let partial=false; if(X) rev=Math.max(0,rev-(X.ret||0)); // новые правила: с месяца disc_from
  if(!rule) return {city, rows, partial, note:city?(R._wait||{})[city]||'Схему зарплаты уточняем.':'Зарплата считается только для менеджеров шоурумов.', total:0};
  if(rule.shift){const [thr,hi,lo]=rule.shift.length===3?rule.shift:[0,rule.shift[0],rule.shift[0]], rate=thr&&pt<thr?lo:hi; rows.push([`Выходы: ${shifts} × ${f(rate)}`, shifts*rate])}
  if(rule.clean){const mates=(D.cities[city].managers||[]).filter(n=>n!==name); let c=0; for(const k of Object.keys(d)){ if(!d[k][5]) continue; c+=mates.some(m=>{const r=resData(m)[k]; return r&&r[5]})?rule.clean/2:rule.clean } rows.push(['Уборка, вдвоём пополам', c])}
- if(rule.disc) rows.push(['Дисциплинарная премия', rule.disc]);
+ if(X) rows.push([`Дисциплинарная премия: ${smen(X.s.sh)}${X.s.bad?`, минус ${X.s.bad} × ${f(K.half)}`:''}`, X.s.prem]); else if(rule.disc) rows.push(['Дисциплинарная премия', rule.disc]);
  if(rule.scale){const p=(rule.scale.find(x=>rev>=x[0])||[0,0])[1]; rows.push([`Процент: ${String(p).replace('.',',')}% от личных продаж`, Math.round(rev*p/100)])}
  else if(rule.pct!=null) rows.push([`Процент: ${String(rule.pct).replace('.',',')}% от личных продаж`, Math.round(rev*rule.pct/100)]);
  else {rows.push(['Процент с личных продаж', null]); partial=true}
@@ -1492,6 +1499,63 @@ function salaryOf(name, d, rev, shifts){const city=cityOf(name), R=((DEMO||{})._
   if(x.content){const last=Math.max(0,...(D.cities[city].managers||[]).flatMap(m=>Object.keys(resData(m)).filter(k=>resData(m)[k][4]).map(Number))), wk=Math.floor(last/7); rows.push([`Контент: ${wk} нед.`, wk*x.content])} }
  return {city, rows, partial, note:rule.note||'', total:rows.reduce((a,r)=>a+(r[1]||0),0)}}
 
+
+// ---------- отметки «Я на месте» / «Ухожу» и календарик ----------
+const CI={cal:{},today:{},busy:'',res:null,who:{},day:0,err:{}};
+async function ciCall(body,ms){const go=async()=>{const ac=new AbortController(), t=setTimeout(()=>ac.abort(),ms||12000); try{const r=await fetch(S.up+'/ci',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({init:(tg&&tg.initData)||'',tk:S.tk||''},body))}); return await r.json()} finally{clearTimeout(t)}};
+ try{return await go()}catch(e){if(await upFresh()) return await go(); throw e}}
+// координаты телефона: сначала через Telegram, если он не умеет, то через браузер; null, если не определились за 12 секунд
+function ciGeo(){return new Promise(res=>{let done=0; const fin=v=>{if(!done){done=1; res(v)}}; setTimeout(()=>fin(null),12000);
+ const nav=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>fin({lat:p.coords.latitude,lon:p.coords.longitude}),()=>fin(null),{enableHighAccuracy:true,timeout:11000,maximumAge:30000}):fin(null);
+ try{const L=tg&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')&&tg.LocationManager; if(!L) return nav();
+  const get=()=>L.isLocationAvailable?L.getLocation(p=>p?fin({lat:p.latitude,lon:p.longitude}):nav()):nav(); L.isInited?get():L.init(get)}catch(_){nav()}})}
+async function ciToday(){const city=st.city; if(CI.today[city]||CI.tl===city) return; CI.tl=city; try{const j=await ciCall({op:'today',city}); if(j.ok){CI.today[city]=j.today; CI.from=j.from||''} else CI.err[city]=j.err}catch(_){CI.err[city]='Бот сейчас недоступен, отметиться пока нельзя'} CI.tl=''; ciDraw()}
+const ciName=()=>S.ck==='me'?S.u:(CI.who[st.city]||'');
+const ciSt=(m,k)=>m&&m[k]?`<b class="cis ${m[k][1]}">${m[k][0]}</b>`:'<b class="cis">—</b>';
+function ciInner(){const T=CI.today[st.city]; if(!T) return CI.err[st.city]?`<div class="muted">${esc(CI.err[st.city])}</div>`:'<div class="muted"><i class="spin"></i>Проверяю отметки…</div>';
+ const n=ciName(), m=T[n]||{}, pool=[...mgrs(),...(st.extra||[])], stf=C().st||[], r=CI.res&&CI.res.city===st.city?CI.res:null; let h='';
+ if(S.ck==='any') h+=`<div class="muted" style="margin-bottom:6px">Кто отмечается? Выберите себя.</div><div class="chips">${pool.map(x=>`<button type="button" class="chip${x===n?' on':''}" data-ciwho="${esc(x)}">${esc(first(x))}</button>`).join('')}</div>`;
+ if(CI.busy) h+=`<div class="cibtn wait"><i class="spin"></i>${esc(CI.busy)}</div>`;
+ else if(n){const kind=!m.in&&!m.out&&!(stf.includes(n)&&CI.late)?'in':!m.out?'out':'';
+  h+=kind?`<label class="cibtn ${kind}">${kind==='in'?'📍 Я на месте':'👋 Ухожу'}<small>${kind==='in'?'Селфи в шоуруме':'Селфи перед уходом'}</small><input type="file" accept="image/*" capture="user" data-ci="${kind}" hidden></label>`:'<div class="muted" style="margin-top:8px">На сегодня отметились и на приход, и на уход ✓</div>';
+  if(kind==='in'&&stf.includes(n)) h+='<button type="button" class="aline" data-cilate="1">Приход не отметили, а уже уходите? Отметить уход</button>'}
+ if(r) h+=(r.geo==='far'||r.geo==='none'?'<div class="cigray">Фото принято. Геолокация, возможно, сработала неточно, отметку дополнительно проверим по внутренней системе видеонаблюдения.</div>':'')+`<div class="cires ${r.state}">${r.kind==='in'?{ok:'Вы вовремя, спасибо! Хорошей смены.',warn:'Отметка принята. Это жёлтая карточка: пока просто предупреждение, на премию не влияет.',bad:'Отметка принята. Смена уже началась, поэтому за приход сегодня минус 1 500 ₸ от премии. Если вы отпрашивались, управляющий отметит день как согласованный.'}[r.state]:{ok:'Спасибо за смену, хорошего вечера!',warn:'Отметка принята. Это жёлтая карточка: пока просто предупреждение, на премию не влияет.',bad:'Отметка принята. До закрытия ещё далеко, поэтому за уход сегодня минус 1 500 ₸ от премии. Если вы отпрашивались, управляющий отметит день как согласованный.'}[r.state]}</div>`;
+ h+=ciTrial(cym(),CI.from);
+ const all=[...new Set([...stf,...Object.keys(T)])]; if(all.length) h+=`<div class="cilist">${all.map(x=>`<div><span>${esc(first(x))}</span><small>пришёл(а)</small>${ciSt(T[x],'in')}<small>ушёл(а)</small>${ciSt(T[x],'out')}</div>`).join('')}</div>`;
+ return h}
+const ciTrial=(ym,from)=>from&&ym<from?`<div class="cigray">Пробный период: до ${from.split('-').reverse().map((x,i)=>i?x:'1.'+x).join('.')} отметки на зарплату не влияют.</div>`:'';
+function ciBox(title){if(!S.ck||!phOn()) return ''; ciToday(); return `<h2>${title}</h2><div class="card" id="ciBox">${ciInner()}</div>`}
+function ciDraw(){const e=$('ciBox'); if(e) e.innerHTML=ciInner(); if(st.screen==='close') closeMarks()}
+async function ciMark(kind,file){const city=st.city, name=ciName(); if(CI.busy) return; if(!name) return toast('Выберите себя'); CI.res=null; CI.busy='Проверяю место…'; ciDraw();
+ try{const g=ciGeo(), z=await phShrink(file); URL.revokeObjectURL(z.url); const p=await g; CI.busy='Отправляю отметку…'; ciDraw();
+  const j=await ciCall(Object.assign({op:'mark',city,kind,name,img:z.data},p||{}),60000); if(j.today) CI.today[city]=j.today;
+  if(j.ok){CI.res={city,kind,state:j.state,geo:j.geo}; CI.late=0; CI.cal={}; tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success')} else toast(j.err||'Не получилось отметиться')}
+ catch(_){toast('Нет связи с ботом, отметка не принята. Попробуйте ещё раз')}
+ CI.busy=''; ciDraw()}
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.ci; if(!k) return; const file=e.target.files[0]; e.target.value=''; if(file) ciMark(k,file)});
+
+const calKey=ym=>st.city+'|'+ym, calGet=(city,ym)=>CI.cal[city+'|'+ym];
+async function calLoad(ym){const k=calKey(ym); if(CI.cal[k]||CI.cl===k||CI.err[k]) return; CI.cl=k; try{const j=await ciCall({op:'cal',city:st.city,ym}); if(j.ok) CI.cal[k]=j; else CI.err[k]=j.err}catch(_){CI.err[k]='Бот сейчас недоступен, календарик не загрузился'} CI.cl=''; if(st.screen==='stats') retRe()}
+const CALC={ok:'#fff',warn:'#ffd43b',bad:'#fa5252'}, calHalf=x=>x?CALC[x[1]]:'color-mix(in srgb,var(--ink) 13%,var(--bg))';
+function calHtml(name,ym){if(!phOn()) return ''; const A=CI.cal[calKey(ym)]; if(!A){if(CI.err[calKey(ym)]) return `<h2>Календарик</h2><div class="card">${esc(CI.err[calKey(ym)])}<br><button type="button" class="aline" data-calre="1">Повторить</button></div>`; calLoad(ym); return `<h2>Календарик</h2><div class="card muted"><i class="spin"></i>Загружаю…</div>`}
+ const P=A.p[name]; if(!P) return ''; const [a,b,c,d]=A.t, S1=P.s, my=S.u===name, kz=x=>x.replace(/^0/,''), sel=CI.day, x=P.d[sel], full=2*A.half;
+ const cell=(k,isT)=>{const v=P.d[k]; return `<button type="button" class="dc${isT?' today':''}${sel===k?' on':''}" data-calday="${k}">${v&&v.ex?'<i class="ex">🛡</i>':v&&v.w?`<i style="background:linear-gradient(90deg,${calHalf(v.in)} 50%,${calHalf(v.out)} 50%)"></i>`:'<i class="no"></i>'}<span>${k}</span></button>`};
+ let det=''; if(sel){const [y,m]=ym.split('-').map(Number), W=k=>{const z=x&&x[k]; if(!z) return x&&x.w?'нет отметки':'—'; return z[0]+{ok:' · вовремя',warn:x.ex?' · согласовано':' · жёлтая карточка',bad:x.ex?' · согласовано':` · минус ${f(A.half)}`}[z[1]]+(z[2]==='far'||z[2]==='none'?' · место проверяем':'')};
+  det=`<div class="caldet"><b>${new Date(y,m-1,sel).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</b>${x&&(x.w||x.ex)?`<div class="stat"><span>Приход</span><b>${W('in')}</b></div><div class="stat"><span>Уход</span><b>${W('out')}</b></div>`:'<div class="muted">Смены не было</div>'}${x&&x.ex?`<div class="calex">🛡 Согласовано: ${esc(x.ex[0])}${x.ex[1]?' · '+esc(x.ex[1]):''}</div>`:''}
+  ${P.ex?(x&&x.ex?`<button type="button" class="aline" data-calex="${sel}">Снять согласование</button>`:`${S1.ex>=A.lim?`<div class="muted" style="font-size:12.5px;margin-top:8px">В этом месяце уже ${S1.ex} ${plural(S1.ex,'отпрос','отпроса','отпросов')}, обычно не больше ${A.lim}. Согласовать можно, но управляющий и Никита получат уведомление: стоит поговорить с человеком.</div>`:''}<input class="field" id="calwhy" placeholder="Причина, если хотите записать"><button type="button" class="act" data-calex="${sel}" style="background:#1c7ed6;width:100%;justify-content:center">🛡 Согласовать отпрос</button>`):''}</div>`}
+ return `<h2>Календарик</h2><div class="card calc">${calGrid(ym,cell)}
+ <div class="legend"><span><i style="background:#fff;border:1px solid #adb5bd"></i>вовремя</span><span><i style="background:#ffd43b"></i>предупреждение</span><span><i style="background:#fa5252"></i>минус ${f(A.half)}</span><span><i style="background:#74c0fc"></i>согласовано</span><span><i style="background:#ced4da"></i>нет отметки</span></div>
+ <div class="muted" style="font-size:12.5px;margin-top:6px">Левая половина: приход, правая: уход. Нажмите на день, чтобы увидеть время.</div>${det}
+ <div class="stat" style="margin-top:8px"><span>Дисциплинарная премия</span><b>${f(S1.prem)}</b></div><div class="muted" style="font-size:12.5px">${smen(S1.sh)} по ${f(full)}${S1.bad?`, минус ${S1.bad} × ${f(A.half)}`:''}. Процент с продаж от этого не зависит.</div>${ciTrial(ym,A.from)}</div>
+ ${S1.warn>=A.ylim?`<div class="calp y"><b>🟡 ${S1.warn} ${plural(S1.warn,'жёлтая карточка','жёлтые карточки','жёлтых карточек')} за месяц</b>Сами по себе они премию не уменьшают, но это уже привычка. Попробуйте собираться с вечера и выходить на 15 минут раньше. Первого числа счёт начнётся заново.</div>`:''}
+ ${my&&!P.ex?`<div class="calp b"><b>🛡 Нужно прийти позже или уйти раньше?</b>Напишите ${st.city==='Караганда'?'Сергею Козлову':'своему управляющему'} заранее, лучше накануне: какой день, на сколько и почему. Он отметит день как «Согласовано», и премия за него сохранится. Так можно до ${A.lim} раз в месяц.</div>`:''}
+ <details class="ankd calw"><summary><span>Зачем приходить заранее</span></summary><div class="btip">Шоурум открывается в ${kz(st.city==='Астана'?'11:00':'10:00')}, и к этому времени зал уже должен быть готов: убрано, свет включён, обувь на местах, касса пересчитана. На это нужно хотя бы несколько минут, поэтому ждём вас до ${kz(a)}.<br><br>Покупатели не должны стоять у закрытых дверей, ни утром, ни вечером: кто-то приезжает специально к ${kz(d)}.<br><br>Цель не в том, чтобы урезать зарплату. Премия за дисциплину: это ${f(full)} за каждую смену сверх процента, и мы хотим, чтобы вы получали её полностью.<br><br><b>Приход:</b> до ${kz(a)} вовремя, с ${kz(a)} до ${kz(b)} жёлтая карточка, позже минус ${f(A.half)}.<br><b>Уход:</b> с ${kz(d)} вовремя, с ${kz(c)} до ${kz(d)} жёлтая карточка, раньше минус ${f(A.half)}.</div></details>`}
+function salOpen(){const d=document.createElement('div'); d.id='memo'; d.innerHTML=`<div class="mcard"><button type="button" class="mx" data-memox="1">✕</button><h2 class="mh">Как считается зарплата</h2>
+<p class="mi">Коротко о том, из чего складывается сумма за месяц. Точные ставки вашего города видны в блоке «Зарплата за месяц».</p>
+<h3>Что начисляется</h3><ul><li><b>Процент с продаж.</b> Считается от ваших личных продаж после банковских комиссий. Например, если по рассрочке банк удержал свою часть, процент идёт от того, что осталось.</li><li><b>Дисциплинарная премия.</b> 3 000 ₸ за каждую смену: 1 500 ₸ за приход вовремя и 1 500 ₸ за то, что были на месте до закрытия. От продаж она не зависит.</li><li><b>Премия за чистоту и порядок.</b> Начисляется за уборку, которую вы отметили при закрытии смены. Если убирали вместе, она делится.</li><li><b>Контент.</b> Для тех, кто снимает и ведёт соцсети шоурума по договорённости.</li></ul>
+<h3>Когда бывает депремиация</h3><ul><li>Пришли после открытия: минус 1 500 ₸ из премии за эту смену.</li><li>Ушли раньше чем за 10 минут до закрытия: тоже минус 1 500 ₸.</li><li>Уменьшается только премия за этот день. Процент с продаж остаётся вашим.</li><li>Если день согласован с управляющим заранее, премия сохраняется.</li></ul>
+<h3>Как работают возвраты</h3><ul><li>Если покупатель вернул товар, сумма вычитается из продаж того, кто его продал, и процент с неё не начисляется.</li><li>Возврат учитывается в том месяце, когда его оформили. Если пару купили в прошлом месяце, прошлую зарплату не пересчитываем.</li></ul>
+<h3>Что значат цвета в календарике</h3><ul><li>⚪ Белый: всё вовремя.</li><li>🟡 Жёлтый: предупреждение, деньги не вычитаются.</li><li>🔴 Красный: минус 1 500 ₸ за эту половину дня.</li><li>🔵 Голубой со щитом: день согласован.</li><li>Серый: отметки нет, управляющий уточнит.</li></ul></div>`; document.body.appendChild(d); document.body.classList.add('memo')}
 
 // ---------- ремонты ----------
 const RP={hist:{p:'',items:null,loading:false,all:false},items:null,loading:false,err:'',tab:'board',f:'act',city:'',q:'',form:null,id:null,busy:false,role:''};
@@ -1756,6 +1820,7 @@ function closeState(){const c=C(), stf=c.st||[], ld=st.ld||{}, cl=st.cl||{}, t=c
  if(L) d.leads='Укажите лиды: '+first(L)+'. Если не было, впишите 0';
  if(U) d.clean='Отметьте уборку: '+first(U);
  if(!t&&exp) d.cash='Посчитайте кассу'; else if(t!==exp&&(st.cnote||'').trim().length<5) d.cash='Касса не сходится: без объяснения закрыть нельзя';
+ const T=CI.today[st.city]||{}; if(stf.some(n=>!(T[n]||{}).out)) d.marks='Отметьте уход'; // подсказка: смену закрыть можно и без неё
  if(phOn()&&PHS.close.some((_,r)=>!phRows('close')[r].some(x=>x.id))) d.photo='Добавьте все фото';
  return d}
 function closeMarks(){const d=closeState(); document.querySelectorAll('#app .sec[data-cs]').forEach(x=>x.classList.toggle('done',!d[x.dataset.cs]))}
@@ -1773,7 +1838,7 @@ function closeScr(){const c=C(), exp=c.e||0, t=cashTotal(), diff=t-exp, em=early
   <h2>Пересчёт по купюрам</h2><div class="card stick"><div class="big" id="ctot">${f(t)}</div><div id="cdiff" class="${diff?'bad':'ok'}">${(t||!exp)?(diff?'Разница '+(diff>0?'+':'')+f(diff):'Сходится ✓'):''}</div></div>
   <div style="margin-top:10px">${cashHtml()}</div>
   <div id="noteBox" ${t&&diff?'':'hidden'}><h2>Почему не сходится?</h2><textarea class="field" id="note" placeholder="Без объяснения закрыть смену нельзя">${esc(st.cnote||'')}</textarea></div></section>
-  ${phOn()?`<section class="sec" data-cs="photo">${phHtml('close')}</section>`:`<div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото по шагам</b><div class="muted" style="margin-top:4px">1. 🖥 Отчёты всех терминалов: Halyk, Kaspi, Freedom<br>2. 🧾 X/Z-отчёт кассы на экране<br>3. 📋 Таблицу продаж за сегодня<br>4. 🏬 Весь магазин: все стеллажи и витрины</div></div>`}`}
+  ${S.ck&&phOn()?`<section class="sec" data-cs="marks">${ciBox('Уход: отметьтесь каждый')}</section>`:''}${phOn()?`<section class="sec" data-cs="photo">${phHtml('close')}</section>`:`<div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото по шагам</b><div class="muted" style="margin-top:4px">1. 🖥 Отчёты всех терминалов: Halyk, Kaspi, Freedom<br>2. 🧾 X/Z-отчёт кассы на экране<br>3. 📋 Таблицу продаж за сегодня<br>4. 🏬 Весь магазин: все стеллажи и витрины</div></div>`}`}
 
 const CLO=[['none','Не убирал(а)'],['solo','Убирал(а) один'],['team','Убирали вместе']];
 const CL_LIST=['Пыль на полках и стеллажах','За шкафами','Под столом','Склад','Под стульями','Листья растений','Зеркало: всегда чистое'];
@@ -1899,6 +1964,13 @@ document.addEventListener('click',e=>{
  const anb=e.target.closest('[data-anday]'); if(anb){const v=+anb.dataset.anday; AN.day=AN.day===v?0:v; const y=window.scrollY; render(); window.scrollTo(0,y); return}
  const anc=e.target.closest('[data-ancity]'); if(anc){AN.city=anc.dataset.ancity; AN.data=null; AN.day=0; anLoad(); return}
  const anm=e.target.closest('[data-anym]'); if(anm){AN.ym=anm.dataset.anym; AN.data=null; AN.day=0; anLoad(); return}
+ const ciw=e.target.closest('[data-ciwho]'); if(ciw){CI.who[st.city]=ciw.dataset.ciwho; CI.res=null; CI.late=0; ciDraw(); return}
+ if(e.target.closest('[data-cilate]')){CI.late=1; ciDraw(); return}
+ if(e.target.closest('[data-salhelp]')){salOpen(); return}
+ if(e.target.closest('[data-calre]')){CI.err={}; retRe(); return}
+ const cld=e.target.closest('[data-calday]'); if(cld){const k=+cld.dataset.calday; CI.day=CI.day===k?0:k; retRe(); return}
+ const cle=e.target.closest('[data-calex]'); if(cle){if(CI.exb) return; CI.exb=1; const ym=st.sym, city=st.city, day=ym+'-'+String(cle.dataset.calex).padStart(2,'0'); ciCall({op:'excuse',city,name:st.sp,day,reason:($('calwhy')||{}).value||''}).then(j=>{if(j.ok){CI.cal[city+'|'+ym]=j; retRe()} else toast(j.err||'Не получилось')}).catch(()=>toast('Нет связи с ботом')).finally(()=>{CI.exb=0}); return}
+ const rsl=e.target.closest('[data-rsell]'); if(rsl){readRet(); R.seller=rsl.dataset.rsell; retRe(); return}
  const ans=e.target.closest('[data-ansrt]'); if(ans){const k=ans.dataset.ansrt; AN.sdir=(AN.srt||'m')===k?-(AN.sdir||-1):-1; AN.srt=k; const y=window.scrollY, w=document.querySelector('.antw'), x=w?w.scrollLeft:0; render(); window.scrollTo(0,y); const w2=document.querySelector('.antw'); if(w2) w2.scrollLeft=x; return}
  if(e.target.closest('[data-anre]')){AN.key=''; AN.data=null; anLoad(); return}
  const rpt=e.target.closest('[data-rptab]'); if(rpt){rpRead(); RP.tab=rpt.dataset.rptab; render(); window.scrollTo(0,0); return}
