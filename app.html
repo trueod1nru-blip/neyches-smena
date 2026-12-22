@@ -273,7 +273,7 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 .bigcta.open{background:linear-gradient(135deg,#c98a52,#8a4b24);box-shadow:0 14px 28px -16px rgba(138,75,36,.8)}
 .bigcta svg{width:30px;height:30px;flex:none}.bigcta b{display:block;font-size:19px}.bigcta small{display:block;opacity:.85;font-size:13px;margin-top:2px}
 @media (min-width:900px){
- body.hasnav{padding-left:268px;max-width:none;overflow-x:hidden} html:has(body.hasnav){overflow-x:hidden}
+ body.hasnav{padding-left:268px;max-width:none;overflow-x:hidden} html:has(body.hasnav){overflow-x:hidden;overflow-y:auto}
  body.hasnav #app{max-width:760px;margin:0 auto}
  .nav{top:0;bottom:0;right:auto;width:240px;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:2px;padding:22px 14px;border-top:0;border-right:1px solid var(--line)}
  .nav .nlogo{display:block;order:-3;height:96px;width:auto;align-self:center;margin:0 auto 8px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
@@ -1702,6 +1702,10 @@ document.addEventListener('click',e=>{
  const y=window.scrollY; render(); window.scrollTo(0,y);
 });
 document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-cash]'))e.preventDefault()},{passive:false});
+// Telegram на компьютере в полноэкранном режиме иногда не прокручивает ленту колесом: докручиваем сами
+document.addEventListener('wheel',e=>{if(e.ctrlKey||document.body.classList.contains('sh')) return; let n=e.target; while(n&&n!==document.body){const cs=getComputedStyle(n); if(/(auto|scroll)/.test(cs.overflowY)&&n.scrollHeight>n.clientHeight+1) return; n=n.parentElement}
+ const se=document.scrollingElement||document.documentElement, y0=se.scrollTop, b0=document.body.scrollTop; const dy=e.deltaMode===1?e.deltaY*32:e.deltaY;
+ requestAnimationFrame(()=>{if(se.scrollTop===y0&&document.body.scrollTop===b0){se.scrollTop=y0+dy; if(se.scrollTop===y0) document.body.scrollTop=b0+dy}})},{passive:true});
 document.addEventListener('input',e=>{
  if(e.target.dataset&&e.target.dataset.ppin!==undefined){const m=e.target.dataset.ppin, pc=Math.min(100,num(e.target.value)); const tot=saleTot(); const inp=document.querySelector(`[data-pay="${CSS.escape(m)}"]`); if(inp){inp.value=fmtIn(Math.round(tot*pc/100))} sale.pay[m]=Math.round(tot*pc/100); clearTimeout(window._pp); window._pp=setTimeout(()=>{const y=window.scrollY; readSale(); rebal(m); render(); window.scrollTo(0,y); const n=document.querySelector(`[data-ppin="${CSS.escape(m)}"]`); if(n){n.focus(); const l=n.value.length; try{n.setSelectionRange(l,l)}catch(_){}}},900); return}
  if(e.target.id==='pcx'&&st.pc){st.pc.dx=num(e.target.value); const P=st.pend, p=SK.data.p[P.ix], base=p.p*st.pc.q, d=Math.min(st.pc.dx,base); const t=$('pctot'); if(t) t.innerHTML=(d?`<s style="color:var(--mut);font-weight:400">${f(base)}</s> `:'')+f(base-d); return}
