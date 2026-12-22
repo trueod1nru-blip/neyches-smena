@@ -407,11 +407,12 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 h2.hrow{display:flex;align-items:center;gap:8px}
 
 /* ===== блоки формы ===== */
-body{background:color-mix(in srgb,var(--bg) 91%,#6b4a30)}
-.sec{background:color-mix(in srgb,var(--bg) 90%,#fff);border:1px solid var(--line);border-radius:22px;padding:2px 14px 14px;margin:14px 0;box-shadow:0 12px 28px -20px rgba(60,30,10,.45)}
+body{background:color-mix(in srgb,var(--bg) 83%,#6b4a30)}
+.card{background:color-mix(in srgb,var(--bg) 94%,#fff);border:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
+.sec{background:color-mix(in srgb,var(--bg) 94%,#fff);border:1px solid var(--line);border-radius:22px;padding:2px 14px 14px;margin:14px 0;box-shadow:0 12px 28px -20px rgba(60,30,10,.45)}
 .sec>h2{margin:14px 2px 10px}.sec{transition:background .25s,border-color .25s}.sec.done{background:color-mix(in srgb,#d2f0d9 90%,var(--bg));border-color:#86cf98}.sec.done>h2:first-child:after{content:' ✓';color:#2b8a3e}
 .sec .card{background:transparent;border:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
-.sec .chip,.sec .field,.sec .addbtn,.sec .qbtn{background:color-mix(in srgb,var(--ink) 5%,var(--bg));-webkit-backdrop-filter:none;backdrop-filter:none}
+.sec .chip,.sec .field,.sec .addbtn,.sec .qbtn{background:color-mix(in srgb,var(--ink) 8%,var(--bg));-webkit-backdrop-filter:none;backdrop-filter:none}
 .sec .chip.on{background:var(--acc)}
 .sec .addbtn{box-shadow:none}
 .ch-type{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -950,7 +951,7 @@ function ctScr(){setMain(null); ctLoad(); let h=hero('Сертификаты', '
   <input class="field" id="ctf_num" placeholder="Номер сертификата" value="${esc(CT.form.num||'')}"><input class="field money" id="ctf_nom" inputmode="numeric" placeholder="Номинал, ₸" value="${CT.form.nom||''}"><input class="field money" id="ctf_bal" inputmode="numeric" placeholder="Остаток сейчас, ₸" value="${CT.form.bal||''}">
   <input class="field" id="ctf_name" placeholder="Кто купил: имя" value="${esc(CT.form.name||'')}"><input class="field" id="ctf_phone" type="tel" placeholder="Телефон покупателя" value="${esc(CT.form.phone||'')}"><input class="field" id="ctf_to" placeholder="Кому подарили (если знаем)" value="${esc(CT.form.to||'')}"><input class="field" id="ctf_note" placeholder="Комментарий" value="${esc(CT.form.note||'')}">
   <button type="button" class="act green" data-ctadd="1" style="margin-top:8px;width:100%">Сохранить сертификат</button><button type="button" class="aline" data-ctform="0">Отмена</button></div>`
-  :`<button type="button" class="act" data-ctform="1" style="margin-top:10px;width:100%;background:#8a4b24;color:#fff">＋ Внести сертификат, купленный до бота</button>`;
+  :`<button type="button" class="act green" data-ctform="1" style="margin-top:10px;width:auto;display:inline-flex;padding:10px 18px;background:#2b8a3e;color:#fff">＋ Внести сертификат, купленный до бота</button>`;
  h+=`<h2>Действуют (${act.length})</h2>${act.length?act.map(ctCard).join(''):'<div class="card muted">Нет</div>'}`;
  if(exp.length) h+=`<h2>Срок истёк (${exp.length})</h2><div class="muted" style="font-size:12.5px;margin:-4px 2px 6px">Не потрачены больше 6 месяцев. К оплате не принимаются.</div>${exp.map(ctCard).join('')}`;
  if(used.length) h+=`<details class="cth" style="margin-top:14px"${CT.used?' open':''}><summary>Использованы полностью (${used.length})</summary>${used.map(ctCard).join('')}</details>`;
