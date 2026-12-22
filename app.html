@@ -342,7 +342,7 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 @media (min-width:760px){
  body{max-width:1180px;margin:0 auto;padding:0 28px 120px}
  .hero{margin:0 -28px 18px;min-height:230px}
- .sgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
+ .sgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start} body.hasnav[data-scr=sale] #app{max-width:1320px}
  .rcpt-side{display:block;position:sticky;top:16px}
  .rcpt-inline{display:none}
  .skg{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
@@ -409,7 +409,7 @@ h2.hrow{display:flex;align-items:center;gap:8px}
 /* ===== блоки формы ===== */
 body{background:color-mix(in srgb,var(--bg) 91%,#6b4a30)}
 .sec{background:color-mix(in srgb,var(--bg) 90%,#fff);border:1px solid var(--line);border-radius:22px;padding:2px 14px 14px;margin:14px 0;box-shadow:0 12px 28px -20px rgba(60,30,10,.45)}
-.sec>h2{margin:14px 2px 10px}
+.sec>h2{margin:14px 2px 10px}.sec{transition:background .25s,border-color .25s}.sec.done{background:color-mix(in srgb,#e9f7ec 85%,var(--bg));border-color:#b9e3c3}.sec.done>h2:first-child:after{content:' ✓';color:#2b8a3e}
 .sec .card{background:transparent;border:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 .sec .chip,.sec .field,.sec .addbtn,.sec .qbtn{background:color-mix(in srgb,var(--ink) 5%,var(--bg));-webkit-backdrop-filter:none;backdrop-filter:none}
 .sec .chip.on{background:var(--acc)}
@@ -744,7 +744,7 @@ function render(){
  if(S.ro&&st.screen!=='rep') st.screen='rep';
  const fn = {home, rep:repScr, an:anScr, more:moreScr, stats:statsScr, sched:schedScr, note:noteScr, ret:retScr, open:openScr, sale:saleScr, mid:midScr, exp:expScr, close:closeScr, stock:stockScr}[st.screen];
  document.body.dataset.scr=st.screen;
- $('app').innerHTML = fn(); drawSheet(); drawNav(); after(); fitTitle();
+ $('app').innerHTML = fn(); drawSheet(); drawNav(); after(); fitTitle(); if(st.screen==='sale') setTimeout(secState,0);
 }
 function hero(title, sub){return `<div class="hero ${C().o?'on':'off'}"><img class="logo" src="logo.png" alt="neyches"><h1>${title}</h1>${sub?`<div class="hcity">${sub}</div>`:''}</div>`}
 
@@ -841,6 +841,7 @@ function receipt(){
  <div class="rtot"><span>ИТОГО</span><span>${f(tot)}</span></div>${(()=>{const NM=(D.payment_groups||{})['Без денег']||[]; const r=sale.payOrder.filter(m=>NM.includes(m)&&sale.pay[m]>0); return r.length?r.map(m=>`<div class="r1 rd" style="margin-top:6px"><div class="rn">в т.ч. ${esc(m)}</div><div class="rp">${f(sale.pay[m])}</div></div>`).join(''):''})()}</div>`;
 }
 function saleScr(){
+ if(!sale._init){sale._init=1; if(st.city==='Караганда'&&!st.editId){sale.ch=''; sale.get=''}}
  const cert=sale.type==='Сертификат'&&sale.ptab!=='post'; syncFees();
  setMain(st.editId?'Сохранить изменения':'Провести продажу', saleSubmit); loadClients(); loadBuyers(); if(sale.ptab==='post') loadRS();
  if(!cert&&!SK.data&&!SK.loading&&!SK.err) loadStock();
@@ -882,6 +883,20 @@ function saleScr(){
  const top=hero(st.editId?'Исправление №'+st.editN:'Новая продажа', esc(st.city)); const body=secWrap(h.slice(top.length));
  return top+`<div class="sgrid"><div>${body}</div><div class="rcpt-side">${cert?'':receipt()}</div></div>`;
 }
+function secState(){ if(st.screen!=='sale') return; try{readSale()}catch(_){}
+ const cert=sale.type==='Сертификат'&&sale.ptab!=='post', post=sale.ptab==='post', d={};
+ d.op = post ? !!postRow() : !!sale.type;
+ d.items = cert ? num(sale.certv)>0 : post ? !!postRow() : (sale.items||[]).length>0;
+ const tot=saleTot(), paid=payTotal(), left=tot-paid, ipOk=!(D.cities[st.city].ip||[]).length||!!sale.ip;
+ d.pay = tot>0 && paid>0 && (sale.ptab==='pre' ? left>0 : left===0) && ipOk;
+ d.seller = !!sale.seller;
+ const ph=(sale.phone||'').replace(/\D/g,''), phOk=!phOn()||((PH.sale||[])[0]||[]).some(x=>x.id);
+ d.buyer = ph.length>=10 && !!(sale.name||'').trim() && phOk && !!sale.ch && (sale.ch!=='Другое'||!!(sale.chx||'').trim()) && !!sale.src && (sale.src!=='Другое'||!!(sale.srcx||'').trim()) && (!cert||!!(sale.to||'').trim());
+ const dl=sale.dl||{};
+ d.get = !!sale.get && (sale.get!=='Доставка' || !!dl.show || !!(dl.raw||'').trim() || ['city','street','house'].every(k=>(dl[k]||'').trim()));
+ document.querySelectorAll('#app .sec').forEach(x=>{const m=x.className.match(/sec-(\w+)/); x.classList.toggle('done', !!(m&&d[m[1]]))})}
+document.addEventListener('input',()=>{if(st.screen==='sale') requestAnimationFrame(secState)});
+document.addEventListener('click',()=>{if(st.screen==='sale') setTimeout(secState,0)});
 const SEC_START={'Операция':'op','Товары':'items','Сертификат':'items','Заказ для доплаты':'items','Оплата':'pay','Кто продал':'seller','Покупатель':'buyer','Как забирает':'get','Комментарий':'note'};
 function secWrap(html){let out='', open=false, tail='';
  for(const part of html.split(/(?=<h2[ >])/)){const m=part.match(/^<h2[^>]*>([^<]*)/); const t=m?m[1].trim():'';
@@ -1035,6 +1050,8 @@ function saleSubmit(){
  const post=sale.ptab==='post';
  if(post){const r=postRow(); if(!r) return toast('Выберите заказ для доплаты'); const a=num(sale.postAmt); if(!a) return toast('Укажите сумму доплаты'); if(a>r[10]) return toast('Больше остатка '+f(r[10])); items=[{n:'Доплата',p:a,d:0,s:0,k:'due'}]}
  if(!items.length) return toast('Добавьте товар в чек');
+ if(!post&&!sale.get) return toast('Выберите, как забирает клиент');
+ if(!post&&!sale.ch) return toast('Выберите, откуда клиент');
  if(!cert&&!post) items=items.map(i=>({n:i.n+(iq(i)>1?` × ${iq(i)}`:''),p:i.p*iq(i),d:iD(i),s:i.s,k:i.k,w:i.w||undefined,f:i.fit||undefined,rp:i.rp||undefined}));
  const tot=items.reduce((a,i)=>a+i.p-i.d,0);
  const pay=sale.payOrder.filter(m=>sale.pay[m]>0).map(m=>({m,s:sale.pay[m],n:((sale.payNote||{})[m]||'').trim()}));
@@ -1489,7 +1506,7 @@ const phOn=()=>!!(S.up&&(S.tk||(tg&&tg.initData)));
 function phRows(key){return PH[key]=PH[key]||PHS[key].map(()=>[])}
 function phHtml(key){if(!phOn()) return ''; const rows=phRows(key);
  return `<h2>Фото</h2><div class="card phc">${PHS[key].map(([t,h],r)=>`<div class="phr"><div class="pht"><b>${t}</b><small>${h}</small></div><div class="phs">${rows[r].map((x,i)=>`<div class="phi${x.id?'':' up'}${x.err?' bad':''}" style="background-image:url(${x.url})"><button type="button" class="phx" data-phx="${key}|${r}|${i}">✕</button>${x.id||x.err?'':'<i></i>'}</div>`).join('')}<label class="pha">＋<input type="file" accept="image/*" multiple data-pha="${key}|${r}" hidden></label></div></div>`).join('')}</div>`}
-function phRedraw(key){const el=document.querySelector('.phc'); if(!el) return; const tmp=document.createElement('div'); tmp.innerHTML=phHtml(key); el.replaceWith(tmp.querySelector('.phc'))}
+function phRedraw(key){setTimeout(secState,0); const el=document.querySelector('.phc'); if(!el) return; const tmp=document.createElement('div'); tmp.innerHTML=phHtml(key); el.replaceWith(tmp.querySelector('.phc'))}
 async function phShrink(file){const url=URL.createObjectURL(file); const img=new Image(); img.src=url; await img.decode();
  const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
  c.getContext('2d').drawImage(img,0,0,c.width,c.height); return {url, data:c.toDataURL('image/jpeg',0.82)}}
