@@ -593,6 +593,15 @@ function cashCounts(){const o={};for(const d in cash)if(cash[d])o[d]=cash[d];ret
 // ---------- экраны ----------
 
 // --- зашифрованные данные бота ---
+let UPF=null; setTimeout(()=>upFresh().then(ch=>{if(ch&&typeof render==='function') render()}),800);
+async function upFresh(){ if(UPF) return UPF; if(!S.ak||!crypto.subtle) return false;
+ UPF=(async()=>{try{const r=await fetch('https://api.github.com/repos/trueod1nru-blip/neyches-smena/contents/s/up.bin?t='+Date.now(),{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'}); if(!r.ok) return false;
+  const j=await decEnc(new Uint8Array(await r.arrayBuffer())); if(j.u&&j.u!==S.up){S.up=j.u; return true}}catch(_){} return false})();
+ const v=await UPF; UPF=null; return v}
+async function decEnc(b){const key=await crypto.subtle.importKey('raw',b64u(S.ak),'AES-GCM',false,['decrypt']);
+ const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
+ if(!window.DecompressionStream) throw new Error('Обновите Telegram');
+ return JSON.parse(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
 async function loadEnc(path){
  if(!S.ak||!crypto.subtle) throw new Error('Переоткройте приложение кнопкой в боте');
  const key=await crypto.subtle.importKey('raw',b64u(S.ak),'AES-GCM',false,['decrypt']);
@@ -1311,7 +1320,8 @@ const RP_COL={'Отправлена нам':'#7048e8','Принят · в шоу
 function rpWorkDays(n){const d=new Date(); while(n>0){d.setDate(d.getDate()+1); if(d.getDay()%6) n--} return d.toISOString().slice(0,10)}
 function rpNewForm(){return {cw:[],wg:[],works:[],paid:1,urg:0,rem:0,due:rpWorkDays(10),city:st.city}}
 function rpAge2(x){if(x.st!=='Отправлена нам') return 0; const h=(x.hist||[]).filter(z=>z[1]==='Отправлена нам').pop(), t=h?h[0]:x.cr; return t?Math.floor((Date.now()-new Date(t.replace(' ','T')))/864e5):0}
-async function rpCall(op,extra,ms){const ac=new AbortController(), t=setTimeout(()=>ac.abort(),ms||(op==='hist'?20000:10000)); try{const r=await fetch(S.up+'/rp',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',op,...(extra||{})})}); return await r.json()} finally{clearTimeout(t)}}
+async function rpCall(op,extra,ms){try{return await rpCall1(op,extra,ms)}catch(e){if(await upFresh()) return await rpCall1(op,extra,ms); throw e}}
+async function rpCall1(op,extra,ms){const ac=new AbortController(), t=setTimeout(()=>ac.abort(),ms||(op==='hist'?20000:10000)); try{const r=await fetch(S.up+'/rp',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',op,...(extra||{})})}); return await r.json()} finally{clearTimeout(t)}}
 function rpBusy(on){RP.busy=on; document.body.classList.toggle('busy',on)}
 async function rpLoad(force){ if(RP.loading||(RP.items&&!force)) return; RP.loading=true; RP.err='';
  try{const j=await rpCall('list'); if(j.ok){RP.items=j.items; RP.role=j.role} else RP.err=j.err||'Ошибка'}catch(e){RP.err='Не получилось связаться с ботом. Проверьте интернет и откройте приложение последней кнопкой из чата бота.'}
@@ -1411,12 +1421,12 @@ const MON=['январь','февраль','март','апрель','май','�
 const ymT=ym=>{const [y,m]=ym.split('-'); return MON[+m-1]+(y!==String(new Date().getFullYear())?' '+y:'')};
 async function anLoad(){const city=AN.city||((S.an||[]).includes(st.city)?st.city:(S.an||[])[0]), key=city+'|'+(AN.ym||'');
  if(AN.loading||AN.key===key&&AN.data) return;
- if(!S.up){AN.err='Бот сейчас перезапускается. Подождите минуту и откройте приложение заново кнопкой из чата бота.'; AN.key=key; return}
  AN.loading=true; AN.err=''; AN.key=key; if(st.screen==='an') render();
  const ac=new AbortController(), t=setTimeout(()=>ac.abort(),15000);
  try{const r=await fetch(S.up+'/an',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',city,ym:AN.ym||''})}); const j=await r.json();
   if(j.ok){AN.data=j; AN.city=j.city; AN.ym=j.ym; AN.key=j.city+'|'+j.ym} else AN.err=j.err||'Ошибка'}
- catch(e){AN.err='Не получилось связаться с ботом. Откройте приложение заново кнопкой из чата бота.'}
+ catch(e){if(!AN.retry&&await upFresh()){AN.retry=1; AN.loading=false; AN.key=''; return anLoad()} AN.err='Бот сейчас недоступен: возможно, он перезапускается или на офисном компьютере пропал интернет. Подождите минуту и нажмите «Повторить».'}
+ AN.retry=0;
  clearTimeout(t); AN.loading=false; if(st.screen==='an') render()}
 function anBars(days,ym){const [y,m]=ym.split('-').map(Number), n=new Date(y,m,0).getDate(), mx=Math.max(1,...Object.values(days).map(d=>d.m)), W=100/n;
  let b=''; for(let i=1;i<=n;i++){const d=days[String(i).padStart(2,'0')], v=d?d.m:0, h=Math.round(v/mx*100), sel=AN.day===i;
@@ -1449,7 +1459,7 @@ function anScr(){setMain(null); anLoad(); const A=AN.data, cs=(S.an||[]);
  if(KK.length) h+=`<h2>Что продали</h2><div class="card anl">${KK.map(([k,n])=>k==='extra'?anOrd(n,A):`<div class="anrt"><span>${esc(({zip:'Доплата за замок',acc:'Другие аксессуары'})[k]||KL[k]||k)}</span><b>${n}</b></div>`).join('')}</div>`;
  return h+`<div class="muted" style="font-size:12px;margin:14px 4px 0">Доступны последние 4 месяца. Комиссии банков посчитаны по ставкам каждого способа оплаты.</div>`}
 function repScr(){RP.role=RP.role||S.rp||'';
- if(!phOn()){setMain(null); return hero('Ремонты','')+`<div class="card" style="margin-top:14px">Ремонты работают напрямую через бота. Откройте приложение заново кнопкой из чата бота.</div>`}
+ if(!phOn()){setMain(null); if(S.tk&&!RP.upTry){RP.upTry=1; upFresh().then(ch=>{RP.upTry=2; if(st.screen==='rep') render()})} return hero('Ремонты','')+`<div class="card" style="margin-top:14px">${S.tk&&RP.upTry===1?'<i class="spin"></i>Подключаюсь к боту…':'Ремонты работают напрямую через бота. Откройте приложение заново кнопкой из чата бота.'}</div>`}
  loadClients(); rpLoad();
  if(RP.tab==='new') setMain('Принять ремонт', rpSubmit); else setMain(null);
  const tabs=`<div class="ptabs rtabs">${[['board','Доска'],['new','Принять ремонт'],['stat','Статистика']].filter(t=>t[0]!=='stat'||RP.role==='all').map(([v,t])=>`<button type="button" class="ptab${RP.tab===v?' on':''}" data-rptab="${v}">${t}</button>`).join('')}</div>`;
