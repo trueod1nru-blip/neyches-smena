@@ -222,7 +222,7 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 .rcpt-side{display:none}
 .slist .srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
 .slist .srow:last-child{border:0}.slist .srow:active{opacity:.6}
-.ldrow{display:flex;gap:10px;align-items:center;margin:8px 0}.ldrow:first-child{margin-top:0}.ldrow b{flex:1;font-size:15px}.ldrow label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);width:92px}.ldrow .field{margin:3px 0 0;padding:9px 10px;text-align:center}
+.ldrow{display:flex;gap:10px;align-items:center;margin:8px 0}.ldrow:first-child{margin-top:0}.ldrow b{flex:1;font-size:15px}.ldrow label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);width:92px}.ldrow .field{color:var(--ink);margin:3px 0 0;padding:9px 10px;text-align:center}
 .car{position:relative;height:150px;margin:0 -14px 6px;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
 .car .ctile{position:absolute;top:10px;left:50%;width:46%;height:128px;margin-left:-23%;will-change:transform,filter;transition:none;border-radius:20px}
 .car .ctile.on{box-shadow:0 14px 30px -14px rgba(0,0,0,.55)}
@@ -537,6 +537,10 @@ body.busy #fallback,body.busy [data-rpbulk],body.busy [data-rpto]{opacity:.5;poi
 .stav{flex:0 0 58px;height:58px;border-radius:50%;background:#c9a27e center/cover;color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:20px;box-shadow:0 4px 14px -6px rgba(0,0,0,.4)}
 .dc3{display:grid;grid-template-columns:70px 1fr 86px;gap:8px;margin-top:8px}.dc3 label{display:flex;flex-direction:column;font-size:11.5px;color:var(--muted,#888);gap:3px}.dc3 .field{margin:0;text-align:center}
 .dc3t{font-size:13px;color:var(--muted,#888);margin:10px 2px 0}
+.sec-early:not(.done){background:color-mix(in srgb,#f59f00 18%,var(--bg));border-color:color-mix(in srgb,#f59f00 55%,transparent)}
+.inf{margin:14px 4px;color:#54708c}.sec .inf{margin:0}.inf .stat,.inf .dd>summary{display:flex;align-items:baseline;border:0;background:none;padding:5px 0;font-size:15px;color:#54708c}.inf .stat>span,.inf .dd>summary>span{flex:1;display:flex;align-items:baseline;gap:6px}.inf .stat>span:after,.inf .dd>summary>span:after{content:'';flex:1;border-bottom:2px dotted currentColor;opacity:.4;margin-right:6px}.inf .stat b,.inf .dd>summary>b{font-weight:650;color:inherit}.inf .dd{border:0}.inf .dd>summary>b:after{content:' ▸';font-size:12px;opacity:.6}.inf .dd[open]>summary>b:after{content:' ▾'}
+.sec[data-cs] .cltile{aspect-ratio:auto;height:76px;background-position:center 30%}.sec[data-cs] .cltile span{padding:16px 4px 5px;font-size:11.5px}.sec[data-cs] .cltile.on{box-shadow:0 0 0 3px #1c7ed6,0 4px 14px rgba(0,0,0,.2)}.sec[data-cs] .cltile.on::after{background:#1c7ed6;box-shadow:0 0 0 2px #fff}
+.sec .ldh>summary{display:flex;justify-content:flex-end;gap:4px;text-align:right}
 </style></head><body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
@@ -760,7 +764,7 @@ function render(){
  if(S.ro&&st.screen!=='rep') st.screen='rep';
  const fn = {home, rep:repScr, an:anScr, ct:ctScr, more:moreScr, stats:statsScr, sched:schedScr, note:noteScr, ret:retScr, open:openScr, sale:saleScr, mid:midScr, exp:expScr, close:closeScr, stock:stockScr}[st.screen];
  document.body.dataset.scr=st.screen;
- $('app').innerHTML = fn(); drawSheet(); drawNav(); after(); fitTitle(); if(st.screen==='sale') setTimeout(secState,0);
+ $('app').innerHTML = fn(); drawSheet(); drawNav(); after(); fitTitle(); if(st.screen==='sale'||st.screen==='close') setTimeout(secState,0);
 }
 function hero(title, sub){return `<div class="hero ${C().o?'on':'off'}"><img class="logo" src="logo.png" alt="neyches"><h1>${title}</h1>${sub?`<div class="hcity">${sub}</div>`:''}</div>`}
 
@@ -899,7 +903,7 @@ function saleScr(){
  const top=hero(st.editId?'Исправление №'+st.editN:'Новая продажа', esc(st.city)); const body=secWrap(h.slice(top.length));
  return top+`<div class="sgrid"><div>${body}</div><div class="rcpt-side">${cert?'':receipt()}</div></div>`;
 }
-function secState(){ if(st.screen!=='sale') return; try{readSale()}catch(_){}
+function secState(){ if(st.screen==='close') return closeMarks(); if(st.screen!=='sale') return; try{readSale()}catch(_){}
  const cert=sale.type==='Сертификат'&&sale.ptab!=='post', post=sale.ptab==='post', d={};
  d.op = post ? !!postRow() : !!sale.type;
  d.items = cert ? num(sale.certv)>0 : post ? !!postRow() : (sale.items||[]).length>0;
@@ -914,10 +918,10 @@ function secState(){ if(st.screen!=='sale') return; try{readSale()}catch(_){}
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.ctshow!==undefined){CT[t.dataset.ctshow]=!t.checked; const y=window.scrollY; render(); window.scrollTo(0,y)}
  else if(t.dataset.gbsel!==undefined){const n=t.dataset.gbsel, P=st.gb.ppl; if(t.checked&&!P.includes(n)) P.push(n); if(!t.checked) st.gb.ppl=P.filter(x=>x!==n)}});
-document.addEventListener('input',e=>{if(st.screen==='sale') requestAnimationFrame(secState); if(e.target.dataset&&e.target.dataset.gaq!==undefined) st.ga.q[e.target.dataset.gaq]=e.target.value;
+document.addEventListener('input',e=>{if(st.screen==='close'){if(e.target.id==='early') st.early=e.target.value; if(e.target.id==='note') st.cnote=e.target.value} if(st.screen==='sale'||st.screen==='close') requestAnimationFrame(secState); if(e.target.dataset&&e.target.dataset.gaq!==undefined) st.ga.q[e.target.dataset.gaq]=e.target.value;
  if(e.target.id==='certq'){sale.certq=e.target.value; const el=$('certList'); if(el) el.innerHTML=certList()}
  if(e.target.id==='ctq'){CT.q=e.target.value; const y=window.scrollY, pos=e.target.selectionStart; render(); window.scrollTo(0,y); const n=$('ctq'); if(n){n.focus(); try{n.setSelectionRange(pos,pos)}catch(_){}}}});
-document.addEventListener('click',()=>{if(st.screen==='sale') setTimeout(secState,0)});
+document.addEventListener('click',()=>{if(st.screen==='sale'||st.screen==='close') setTimeout(secState,0)});
 const SEC_START={'Операция':'op','Товары':'items','Сертификат':'items','Заказ для доплаты':'items','Оплата':'pay','Кто продал':'seller','Покупатель':'buyer','Как забирает':'get','Комментарий':'note'};
 function secWrap(html){let out='', open=false, tail='';
  for(const part of html.split(/(?=<h2[ >])/)){const m=part.match(/^<h2[^>]*>([^<]*)/); const t=m?m[1].trim():'';
@@ -1723,32 +1727,41 @@ function expScr(){st.ek=st.ek||'Расход из кассы';
 
 // --- закрытие ---
 function earlyMin(){const ct=(S.ct||{})[st.city]; if(!ct) return 0; const [h,m]=ct.split(':').map(Number), n=new Date(); return Math.max(0,h*60+m-(n.getHours()*60+n.getMinutes()))}
-function closeScr(){const c=C(), exp=c.e||0, t=cashTotal(), diff=t-exp, em=earlyMin();
- setMain('Закрыть смену', ()=>{ if(!cashTotal() && exp) return toast('Посчитайте кассу');
-  const early=(($('early')||{}).value||'').trim(); if(earlyMin()>5&&early.length<5) return toast('Смена закрывается раньше времени: напишите причину');
-  const d=cashTotal()-exp, note=($('note')||{}).value||'';
-  if(d && note.trim().length<5) return toast('Касса не сходится: без объяснения закрыть нельзя');
-  const stf=c.st||[], ld={}; st.ld=st.ld||{};
-  for(const n of stf){const v=st.ld[n]||{}; if(v.on===undefined||v.on===''||v.off===undefined||v.off==='') return toast('Укажите лиды: '+n.split(' ')[0]); ld[n]=[+v.on,+v.off]}
-  st.cl=st.cl||{}; const cl={}; for(const n of stf){ if(!st.cl[n]) return toast('Отметьте уборку: '+n.split(' ')[0]); cl[n]=st.cl[n] }
-  const ph=phPayload('close'); if(ph===null) return;
-  submit({a:'close', cash:cashCounts(), note:note.trim(), leads:ld, early, clean:cl, ph})});
- return hero('Закрытие смены', esc(st.city)) + (em>5?`<div class="trip"><b>⏰</b><div><b style="font-size:14.5px">Рано: до закрытия ещё ${Math.floor(em/60)?Math.floor(em/60)+' ч ':''}${em%60} мин</b><small>Шоурум работает до ${esc((S.ct||{})[st.city])}. Напишите, почему закрываетесь раньше: отключили свет, праздник, другое.</small><textarea class="field" id="early" style="margin-top:8px" placeholder="Причина раннего закрытия"></textarea></div></div>`:'') + daySummary(c) + leadsHtml(c) + cleanHtml(c) +
-  `<h2>Касса</h2><div class="card"><div class="stat"><span>На начало</span><b>${f(c.start)}</b></div><div class="stat"><span>+ наличные продажи</span><b>${f((c.t||{})['Наличные'])}</b></div><div class="stat"><span>− расходы</span><b>${f(c.ex)}</b></div><div class="stat"><span>− инкассация</span><b>${f(c.out)}</b></div><div class="stat"><span>Должно быть</span><b>${f(exp)}</b></div></div>
+// что в закрытии уже заполнено; по этим же правилам блоки зеленеют и разрешается закрыть смену
+function closeState(){const c=C(), stf=c.st||[], ld=st.ld||{}, cl=st.cl||{}, t=cashTotal(), exp=c.e||0, has=v=>v!==undefined&&v!=='', d={};
+ const L=stf.find(n=>!has((ld[n]||{}).on)||!has((ld[n]||{}).off)), U=stf.find(n=>!cl[n]);
+ if(earlyMin()>5&&(st.early||'').trim().length<5) d.early='Смена закрывается раньше времени: напишите причину';
+ if(L) d.leads='Укажите лиды: '+first(L)+'. Если не было, впишите 0';
+ if(U) d.clean='Отметьте уборку: '+first(U);
+ if(!t&&exp) d.cash='Посчитайте кассу'; else if(t!==exp&&(st.cnote||'').trim().length<5) d.cash='Касса не сходится: без объяснения закрыть нельзя';
+ if(phOn()&&PHS.close.some((_,r)=>!phRows('close')[r].some(x=>x.id))) d.photo='Добавьте все фото';
+ return d}
+function closeMarks(){const d=closeState(); document.querySelectorAll('#app .sec[data-cs]').forEach(x=>x.classList.toggle('done',!d[x.dataset.cs]))}
+function closeScr(){const c=C(), exp=c.e||0, t=cashTotal(), diff=t-exp, em=earlyMin(), stf=c.st||[];
+ setMain('Закрыть смену', ()=>{const bad=closeState(), k=['early','leads','clean','cash'].find(k=>bad[k]);
+  const show=k=>{const el=document.querySelector(`#app .sec[data-cs="${k}"]`); if(el) el.scrollIntoView({behavior:'smooth',block:k==='cash'?'end':'center'})};
+  if(k){toast(bad[k]); show(k); return}
+  const ph=phPayload('close'); if(ph===null){show('photo'); return}
+  const ld={}, cl={}; for(const n of stf){ld[n]=[+st.ld[n].on,+st.ld[n].off]; cl[n]=st.cl[n]}
+  submit({a:'close', cash:cashCounts(), note:cashTotal()===exp?'':(st.cnote||'').trim(), leads:ld, early:(st.early||'').trim(), clean:cl, ph})});
+ const inf=(a,b)=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`;
+ return hero('Закрытие смены', esc(st.city)) + (em>5?`<section class="sec sec-early" data-cs="early"><h2>⏰ Рано: до закрытия ещё ${Math.floor(em/60)?Math.floor(em/60)+' ч ':''}${em%60} мин</h2><div class="muted" style="font-size:13px">Шоурум работает до ${esc((S.ct||{})[st.city])}. Напишите, почему закрываетесь раньше: отключили свет, праздник, другое.</div><textarea class="field" id="early" style="margin-top:8px" placeholder="Причина раннего закрытия">${esc(st.early||'')}</textarea></section>`:'') +
+  `<div class="inf"><h2>За смену</h2>${salesDD(c)}${revDD(c)}</div>` + leadsHtml(c) + cleanHtml(c) +
+  `<section class="sec" data-cs="cash"><h2>Касса</h2><div class="inf">${inf('Начало',f(c.start))}${inf('+ наличные',f((c.t||{})['Наличные']))}${inf('− расходы',f(c.ex))}${c.rcash?inf('− возвраты наличными',f(c.rcash)):''}${inf('− инкассация',f(c.out))}${inf('Должно быть в кассе',f(exp))}</div>
   <h2>Пересчёт по купюрам</h2><div class="card stick"><div class="big" id="ctot">${f(t)}</div><div id="cdiff" class="${diff?'bad':'ok'}">${(t||!exp)?(diff?'Разница '+(diff>0?'+':'')+f(diff):'Сходится ✓'):''}</div></div>
   <div style="margin-top:10px">${cashHtml()}</div>
-  <div id="noteBox" ${t&&diff?'':'hidden'}><h2>Почему не сходится?</h2><textarea class="field" id="note" placeholder="Без объяснения закрыть смену нельзя"></textarea></div>
-  ${phOn()?phHtml('close'):''}<div class="card" style="margin-top:14px${phOn()?';display:none':''}"><b>📷 Потом бот попросит фото по шагам</b><div class="muted" style="margin-top:4px">1. 🖥 Отчёты всех терминалов: Halyk, Kaspi, Freedom<br>2. 🧾 X/Z-отчёт кассы на экране<br>3. 📋 Таблицу продаж за сегодня<br>4. 🏬 Весь магазин: все стеллажи и витрины</div></div>`}
+  <div id="noteBox" ${t&&diff?'':'hidden'}><h2>Почему не сходится?</h2><textarea class="field" id="note" placeholder="Без объяснения закрыть смену нельзя">${esc(st.cnote||'')}</textarea></div></section>
+  ${phOn()?`<section class="sec" data-cs="photo">${phHtml('close')}</section>`:`<div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото по шагам</b><div class="muted" style="margin-top:4px">1. 🖥 Отчёты всех терминалов: Halyk, Kaspi, Freedom<br>2. 🧾 X/Z-отчёт кассы на экране<br>3. 📋 Таблицу продаж за сегодня<br>4. 🏬 Весь магазин: все стеллажи и витрины</div></div>`}`}
 
 const CLO=[['none','Не убирал(а)'],['solo','Убирал(а) один'],['team','Убирали вместе']];
 const CL_LIST=['Пыль на полках и стеллажах','За шкафами','Под столом','Склад','Под стульями','Листья растений','Зеркало: всегда чистое'];
 function clDays(c){if(!c.lcl) return 99; return Math.floor((Date.now()-new Date(c.lcl+'T12:00'))/864e5)}
 function clRemind(c,short){const d=clDays(c); if(d<7) return ''; return `<div class="trip clrem"><b>🧹</b><div><b style="font-size:14.5px">${c.lcl?`Генеральной уборки не было ${d} дн.`:'Генеральную уборку ещё не отмечали'}</b>${short?'<small>Проверьте список при закрытии смены</small>':`<small>Пройдитесь по списку:</small><ul class="clul">${CL_LIST.map(x=>`<li>${x}</li>`).join('')}</ul>`}</div></div>`}
-function cleanHtml(c){st.cl=st.cl||{}; const stf=c.st||[]; if(!stf.length) return ''; const n=stf.filter(x=>st.cl[x]).length, due=clDays(c)>=7;
- return `<details class="clsh"${due||n?' open':''}><summary><span>🧹 Уборка</span><small>${n?`отмечено ${n} из ${stf.length}`:due?'пора генеральную':'нажмите, если убирались'}</small></summary>${clRemind(c)}<div class="card"><div class="muted" style="margin-bottom:6px">Отметьте честно за каждого: от этого зависит надбавка за уборку. «Убирали вместе» — когда убирали двое или больше.</div>${stf.map(n=>`<div class="clrow"><b>${esc(n.split(' ')[0])}</b><div class="cltiles">${CLO.map(([k,t])=>`<button type="button" class="cltile${st.cl[n]===k?' on':''}" data-clean="${esc(n)}|${k}" style="background-image:url(cl_${k}.jpg)"><span>${t}</span></button>`).join('')}</div></div>`).join('')}</div></details>`}
+function cleanHtml(c){st.cl=st.cl||{}; const stf=c.st||[]; if(!stf.length) return '';
+ return `<section class="sec" data-cs="clean"><h2>🧹 Уборка</h2>${clRemind(c)}<div class="muted" style="margin-bottom:6px;font-size:13px">Отметьте честно за каждого: от этого зависит надбавка за уборку. «Убирали вместе»: когда убирали двое или больше.</div>${stf.map(n=>`<div class="clrow"><b>${esc(first(n))}</b><div class="cltiles">${CLO.map(([k,t])=>`<button type="button" class="cltile${st.cl[n]===k?' on':''}" data-clean="${esc(n)}|${k}" style="background-image:url(cl_${k}.jpg)"><span>${t}</span></button>`).join('')}</div></div>`).join('')}</section>`}
 function leadsHtml(c){st.ld=st.ld||{}; const stf=c.st||[]; if(!stf.length) return '';
- return `<h2>Лиды за смену</h2><div class="card">
- ${stf.map(n=>{const v=st.ld[n]||{};return `<div class="ldrow"><b>${esc(n.split(' ')[0])}</b><label>онлайн<input class="field" type="number" inputmode="numeric" min="0" data-ld="${esc(n)}|on" value="${v.on??''}"></label><label>офлайн<input class="field" type="number" inputmode="numeric" min="0" data-ld="${esc(n)}|off" value="${v.off??''}"></label></div>`}).join('')}<details class="ldh"><summary><span class="tri">▸</span> <span data-ht="leads_t">${H('leads_t')}</span></summary><div class="ldhb">${hlBar()}<div data-hb="leads">${H('leads')}</div><button type="button" class="act" data-memo="1" style="margin-top:10px;width:100%;background:#8a4b24;color:#fff" data-ht="memo_btn">${H('memo_btn')}</button></div></details></div>`}
+ return `<section class="sec" data-cs="leads"><h2>Лиды за смену</h2>
+ ${stf.map(n=>{const v=st.ld[n]||{};return `<div class="ldrow"><b>${esc(first(n))}</b><label>онлайн<input class="field" type="number" inputmode="numeric" min="0" data-ld="${esc(n)}|on" value="${v.on??''}"></label><label>офлайн<input class="field" type="number" inputmode="numeric" min="0" data-ld="${esc(n)}|off" value="${v.off??''}"></label></div>`}).join('')}<details class="ldh"><summary><span class="tri">▸</span> <span data-ht="leads_t">${H('leads_t')}</span></summary><div class="ldhb">${hlBar()}<div data-hb="leads">${H('leads')}</div><button type="button" class="act" data-memo="1" style="margin-top:10px;width:100%;background:#8a4b24;color:#fff" data-ht="memo_btn">${H('memo_btn')}</button></div></details></section>`}
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.ld; if(!k) return; const [n,t]=k.split('|'); st.ld=st.ld||{}; st.ld[n]={...(st.ld[n]||{}),[t]:e.target.value.replace(/\D/g,'')}});
 function cashUpdate(){const t=cashTotal(), c=C(); const exp=st.screen==='close'?(c.e||0):c.last;
  for(const d of [...DEN,...COINS]){const e=$('cs'+d); if(e) e.textContent=f(d*(cash[d]||0))}
