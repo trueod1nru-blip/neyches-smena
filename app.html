@@ -717,6 +717,7 @@ function stockScr(){setMain(null); if(!SK.data&&!SK.loading&&!SK.err) loadStock(
   <div id="slist">${stockList()}</div>`}
 
 function render(){
+ if(S.ro&&st.screen!=='rep') st.screen='rep';
  const fn = {home, rep:repScr, more:moreScr, stats:statsScr, sched:schedScr, note:noteScr, ret:retScr, open:openScr, sale:saleScr, mid:midScr, exp:expScr, close:closeScr, stock:stockScr}[st.screen];
  document.body.dataset.scr=st.screen;
  $('app').innerHTML = fn(); drawSheet(); drawNav(); after(); fitTitle();
@@ -1247,7 +1248,7 @@ const IC={
 const ico=(k,sw)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw||1.9}" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 const NAVS=['home','stock','stats','sched','more','rep','note'];
 const isDesk=()=>window.matchMedia('(min-width:900px)').matches;
-function navHtml(){const c=C(), o=c.o, nt=(c.nt||[]).length, cur=st.screen, bd=nt?`<span class="bd">${nt}</span>`:'', B=(go,k,t,cls,extra)=>`<button type="button" class="${cls||''}${cur===go?' on':''}" data-go="${go}">${ico(k)}<span>${t}</span>${extra||''}</button>`;
+function navHtml(){if(S.ro) return ''; const c=C(), o=c.o, nt=(c.nt||[]).length, cur=st.screen, bd=nt?`<span class="bd">${nt}</span>`:'', B=(go,k,t,cls,extra)=>`<button type="button" class="${cls||''}${cur===go?' on':''}" data-go="${go}">${ico(k)}<span>${t}</span>${extra||''}</button>`;
  const plus=`<button type="button" class="plus${o?'':' open'}${cur==='sale'||cur==='open'?' on':''}" data-go="${o?'sale':'open'}"><i>${ico(o?'plus':'door',2.2)}</i><span>${o?(isDesk()?'Новая продажа':'Продажа'):(isDesk()?'Открыть смену':'Открыть')}</span></button>`;
  const statT=S.pv==='all'?'Статистика':'Моя статистика';
  if(!isDesk()) return B('home','home','Сегодня') + B('stock','box','Остатки') + plus
@@ -1260,7 +1261,7 @@ function navHtml(){const c=C(), o=c.o, nt=(c.nt||[]).length, cur=st.screen, bd=n
   + B('note','inbox','Принять возврат','',bd)
   + `<div class="nh">Обзор</div>` + B('stock','box','Остатки') + (S.rp==='all'?B('rep','tool','Ремонты'):'') + (S.pv==='none'?'':B('stats','chart',statT)) + B('sched','cal','График')
   + (o?`<div class="nend">${B('close','power','Закрыть смену','red')}</div>`:'')}
-function drawNav(){const n=$('nav'); if(!n) return; const show=isDesk()||(NAVS.includes(st.screen)&&!st.sheet); n.hidden=!show; document.body.classList.toggle('hasnav',show); if(show) n.innerHTML=navHtml()}
+function drawNav(){const n=$('nav'); if(!n) return; const show=!S.ro&&(isDesk()||(NAVS.includes(st.screen)&&!st.sheet)); n.hidden=!show; document.body.classList.toggle('hasnav',show); if(show) n.innerHTML=navHtml()}
 window.addEventListener('resize',()=>{clearTimeout(drawNav.t);drawNav.t=setTimeout(drawNav,150)});
 function LR(go,k,color,t,sub,val,cls){return `<button type="button" class="lr ${cls||''}" data-go="${go}"><span class="ic" style="background:${color}">${ico(k,2.1)}</span><span class="lt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${val!=null&&val!==''?`<span class="lv">${val}</span>`:''}<span class="chev">›</span></button>`}
 function moreScr(){setMain(null); const c=C(), o=c.o, nt=(c.nt||[]).length;
