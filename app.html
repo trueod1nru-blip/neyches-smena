@@ -1306,7 +1306,7 @@ function salaryOf(name, d, rev, shifts){const city=cityOf(name), R=((DEMO||{})._
 // ---------- ремонты ----------
 const RP={hist:{p:'',items:null,loading:false,all:false},items:null,loading:false,err:'',tab:'board',f:'act',city:'',q:'',form:null,id:null,busy:false,role:''};
 const RP_ST=['Отправлена нам','Принят · в шоуруме','В цехе','Готов · в шоуруме','Закрыт','Отказ'], RP_ACT=['Отправлена нам','Принят · в шоуруме','В цехе','Готов · в шоуруме'], RP_CITY_ST=['Принят · в шоуруме','Готов · в шоуруме','Закрыт','Отказ'];
-const RP_WORKS=['Замена подошвы','Подклейка подошвы','Перетяжка','Замена стельки','Молния','Замена фурнитуры','Подклад','Покраска','Каблук / набойки','Прошивка','Растяжка'];
+const RP_WORKS=['Замена подошвы','Наборная подошва','Подклейка подошвы','Перетяжка','Замена союзки','Замена стельки','Молния','Замена фурнитуры','Подклад','Покраска','Каблук / набойки','Прошивка','Растяжка'];
 const RP_COL={'Отправлена нам':'#7048e8','Принят · в шоуруме':'#1c7ed6','В цехе':'#f08c00','Готов · в шоуруме':'#2b8a3e','Закрыт':'#adb5bd','Отказ':'#e03131'};
 function rpWorkDays(n){const d=new Date(); while(n>0){d.setDate(d.getDate()+1); if(d.getDay()%6) n--} return d.toISOString().slice(0,10)}
 function rpNewForm(){return {cw:[],wg:[],works:[],paid:1,urg:0,rem:0,due:rpWorkDays(10),city:st.city}}
@@ -1669,7 +1669,7 @@ document.addEventListener('click',e=>{
  const k=ch.dataset.chip, v=ch.dataset.v;
  if(st.screen==='sale') readSale();
  if(k==='ssz'){SK.size=SK.size===v?'':v; render(); return}
- if(k.startsWith('rp')){rpRead(); const F=RP.form; if(k==='rpcity') RP.city=v==='Все города'?'':v; else if(k==='rpw'){F.works=F.works.includes(v)?F.works.filter(x=>x!==v):[...F.works,v]; rpAutoPrice()} else if(k==='rppaid') F.paid=v==='Платный'?1:0; else if(k==='rpurg') F.urg=v==='Срочно'?1:0; else if(k==='rpway') F.rem=v==='Отправит нам почтой'?1:0; else if(k==='rpcityf') F.city=v; const y=window.scrollY; render(); window.scrollTo(0,y); return}
+ if(k.startsWith('rp')){rpRead(); const F=RP.form; if(k==='rpcity') RP.city=v==='Все города'?'':v; else if(k==='rpw'){F.works=F.works.includes(v)?F.works.filter(x=>x!==v):[...F.works,v]; rpAutoPrice()} else if(k==='rppaid') F.paid=v==='Платный'?1:0; else if(k==='rpurg'){F.urg=v==='Срочно'?1:0; F.due=rpWorkDays(F.urg?5:10)} else if(k==='rpway') F.rem=v==='Отправит нам почтой'?1:0; else if(k==='rpcityf') F.city=v; const y=window.scrollY; render(); window.scrollTo(0,y); return}
  if(k==='city'){st.city=v; st.staff=[]; st.extra=[]; st.adding=false; go('home'); return}
  if(k==='extra'){addExtra(v); return}
  if(k==='staff'){st.staff=st.staff.includes(v)?st.staff.filter(x=>x!==v):[...st.staff,v]}
