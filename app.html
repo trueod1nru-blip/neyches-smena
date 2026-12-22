@@ -442,13 +442,17 @@ body{background:color-mix(in srgb,var(--bg) 91%,#6b4a30)}
 .rpl{display:flex;flex-direction:column;gap:8px}
 .rpc{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:color-mix(in srgb,var(--bg) 90%,#fff);border:1px solid var(--line);border-radius:18px;padding:12px 14px;cursor:pointer;box-shadow:0 8px 20px -16px rgba(60,30,10,.5)}
 .rpc.late{border-color:#e03131;box-shadow:0 0 0 1px #e03131 inset}
+.rpc.age6{border-color:#f08c00;box-shadow:inset 3px 0 0 #f08c00,0 0 0 1px #f08c00 inset}.rpc.age8{border-color:#e03131;box-shadow:inset 3px 0 0 #e03131,0 0 0 1px #e03131 inset}.rpag{font-size:12px;color:#7048e8;margin-top:2px}.rpc.age6 .rpag{color:#d9480f}.rpc.age8 .rpag{color:#e03131;font-weight:600}.chip.rpdel{color:#e03131}
+.clsh{margin-top:18px}.clsh>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--bg) 88%,#fff);border:1px solid var(--line);font-weight:600;font-size:16px}.clsh>summary::-webkit-details-marker{display:none}.clsh>summary small{font-weight:400;color:var(--muted);font-size:13px}.clsh[open]>summary{margin-bottom:10px}.clul{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.5}.clrem{margin-bottom:10px}
+.tl3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.tl{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 10px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,#fff);font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:92px}.tl i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff}.tl i svg{width:19px;height:19px}.tl span{font-size:13.5px;font-weight:600;line-height:1.2}.tl em{position:absolute;top:8px;right:8px;font-style:normal;background:#e03131;color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:2px 8px}
+.rph3{font-size:14px;margin:14px 2px 6px;color:var(--muted)}.rptp{display:grid;gap:6px}.rptp div{display:flex;justify-content:space-between;gap:10px;font-size:14px}.rptp b{font-variant-numeric:tabular-nums}
 .rpt{display:flex;align-items:center;justify-content:space-between;gap:8px}.rpt b{font-size:17px}
 .rps{display:inline-block;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}
 .rpcI{font-weight:600;margin-top:4px}.rpcW{color:var(--mut);font-size:14px;margin-top:2px}
 .rpcM{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rpcM span{font-size:12px;border-radius:8px;padding:2px 8px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .rpcM .bad{background:#e03131;color:#fff}.rpcM .warn{background:#f59f00;color:#fff}
 .rpcN{font-size:13px;color:var(--mut);margin-top:6px}
-.kan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start;margin-top:8px}
+.kan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start;margin-top:8px}
 .kcol{background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
 .kh{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;padding:2px 4px}.kh i{width:9px;height:9px;border-radius:50%}.kh span{margin-left:auto;color:var(--mut)}
 .kempty{text-align:center;padding:14px 0;font-size:13px}
@@ -724,6 +728,7 @@ function render(){
 }
 function hero(title, sub){return `<div class="hero ${C().o?'on':'off'}"><img class="logo" src="logo.png" alt="neyches"><h1>${title}</h1>${sub?`<div class="hcity">${sub}</div>`:''}</div>`}
 
+function TL(go,ic,col,t,badge){return `<button type="button" class="tl" data-go="${go}"><i style="background:${col}">${ico(ic,2)}</i><span>${t}</span>${badge?`<em class="pill">${badge}</em>`:''}</button>`}
 function home(){
  const c=C(); setMain(null);
  let h = hero(c.o?'Смена открыта':'Смена закрыта', esc(st.city)) + `<h2>Шоурум</h2><div class="car" id="car">${carOrder().map(n=>`<button type="button" class="ctile${n===st.city?' on':''}" data-car="${esc(n)}" style="background-image:url(cities/${CIMG[n]||'karaganda'}.jpg)"><span>${esc(n)}</span></button>`).join('')}</div>${tripNote()}`;
@@ -735,10 +740,11 @@ function home(){
  h += `<h2>Сегодня</h2><div class="card">
   <div class="stat"><span>На смене</span><span class="avs">${(c.st||[]).map(n=>`<i${avStyle(n)}>${esc(initials(n))}</i>`).join('')}<b style="margin-left:6px">${esc((c.st||[]).map(n=>n.split(' ')[0]).join(', '))}</b></span></div>
   ${salesDD(c)}${revDD(c)}${c.rn?`<div class="stat"><span>↩️ Возвраты: ${c.rn}</span><b class="fr">−${f(c.rt)}</b></div>`:''}</div>
-  <div style="margin-top:12px" class="mobonly"><button type="button" class="bigcta" data-go="sale">${ico('plus',2.4)}<span><b>Новая продажа</b><small>${c.n?`Сегодня ${c.n} · ${f((c.mt||{}).money||0)}`:'Первая продажа за смену'}</small></span></button></div>
+  <div style="margin-top:12px" class="mobonly"><button type="button" class="bigcta" data-go="sale">${ico('plus',2.4)}<span><b>Новая продажа</b><small>${c.n?`Сегодня ${c.n} · ${f((c.mt||{}).money||0)}`:'Первая продажа за смену'}</small></span></button>
+  <div class="tl3">${TL('ret','undo','#e03131','Оформить возврат',c.rn||'')}${TL('note','inbox','#7048e8','Принять возврат',(c.nt||[]).length||'')}${S.rp?TL('rep','tool','#c2410c','Ремонты',''):TL('sched','cal','#0ca678','График','')}</div>
+  <div class="lrs" style="margin-top:12px">${LR('exp','cash','#f08c00','Расход / инкассация','',(c.ex||c.out)?f((c.ex||0)+(c.out||0)):'')}${LR('mid','clip','#1c7ed6','Промежуточный отчёт','Фото и сверка кассы')}${S.rp?LR('sched','cal','#0ca678','График','Смены на месяц'):''}</div></div>
   ${(c.sl||[]).length?`<h2>Продажи за смену</h2><div class="card slist">${c.sl.slice().reverse().map(r=>saleRow(r)).join('')}</div>`:''}
-  <div class="mobonly"><h2>Смена</h2><div class="lrs">${LR('mid','clip','#1c7ed6','Промежуточный отчёт','Фото и сверка кассы')}${LR('exp','cash','#f08c00','Расход / инкассация','',(c.ex||c.out)?f((c.ex||0)+(c.out||0)):'')}${LR('ret','undo','#e03131','Оформить возврат','для менеджера',c.rn||'')}${LR('note','inbox','#7048e8','Принять возврат','для логиста',(c.nt||[]).length?`<span class="pill">${c.nt.length}</span>`:'')}${S.rp?LR('rep','tool','#c2410c','Ремонты','Доска, приём, оплата'):''}${LR('sched','cal','#0ca678','График','Смены на месяц')}</div>
-  <div class="lrs" style="margin-top:14px">${LR('close','power','#495057','Закрыть смену','','','red')}</div></div>`;
+  <div class="mobonly">${clRemind(c,1)}<div class="lrs" style="margin-top:14px">${LR('close','power','#495057','Закрыть смену','','','red')}</div></div>`;
  return h;
 }
 
@@ -818,7 +824,7 @@ function saleScr(){
  const cert=sale.type==='Сертификат'&&sale.ptab!=='post'; syncFees();
  setMain(st.editId?'Сохранить изменения':'Провести продажу', saleSubmit); loadClients(); loadBuyers(); if(sale.ptab==='post') loadRS();
  if(!cert&&!SK.data&&!SK.loading&&!SK.err) loadStock();
- let h = hero(st.editId?'Исправление №'+st.editN:'Новая продажа', esc(st.city)) + `<h2>Операция</h2>${sale.ptab==='post'?'<div class="muted" style="margin:0 2px">Доплата по ранее оформленному заказу</div>':chips('type',['Продажа','Заказ (пошив)','Сертификат'],sale.type)}${(()=>{const ws=[...new Set(sale.items.map(i=>i.w).filter(Boolean))]; return ws.length&&sale.ptab!=='post'?`<div class="xfer">🚚 Продажа с перемещением со склада ${ws.map(w=>esc(WH_GEN[w]||w)).join(', ')}</div>`:''})()}`;
+ let h = hero(st.editId?'Исправление №'+st.editN:'Новая продажа', esc(st.city)) + `<h2>Операция</h2>${sale.ptab==='post'?'<div class="muted" style="margin:0 2px">Доплата по ранее оформленному заказу</div>':chips('type',['Продажа','Заказ (пошив)','Сертификат'],sale.type)}${sale.type==='Продажа'&&sale.ptab!=='post'&&(sale.items||[]).some(i=>i.rp)?`<div class="xfer">🛠 В отчёте будет: ${(sale.items||[]).every(i=>i.k==='repair'||i.k==='delivery')?'Оплата ремонта':'Продажа + оплата ремонта'}</div>`:''}${(()=>{const ws=[...new Set(sale.items.map(i=>i.w).filter(Boolean))]; return ws.length&&sale.ptab!=='post'?`<div class="xfer">🚚 Продажа с перемещением со склада ${ws.map(w=>esc(WH_GEN[w]||w)).join(', ')}</div>`:''})()}`;
  if(cert){
   h += `<h2>Сертификат</h2><div class="card">${chips('certk',['Бумажный','Электронный'],sale.certk||'Бумажный')}
    <input class="field money" id="certv" inputmode="numeric" placeholder="Номинал, ₸" value="${sale.certv||''}"></div>`;
@@ -874,6 +880,10 @@ function postList(){const q=(sale.postQ||'').trim().toLowerCase(), dq=q.replace(
  rows.sort((a,b)=>(b[1]===st.city)-(a[1]===st.city)||b[0]-a[0]);
  return rows.length?`<div class="card slist">${rows.slice(0,20).map(x=>`<div class="srow" data-post="${x[0]}"><span class="sn">№${x[2]}</span><span class="st">${esc(x[4]||'Без имени')} · ${rDate(x[3])}${x[1]!==st.city?' · '+esc(x[1]):''}<small>${esc(x[7].map(i=>i[0]).join(', ').slice(0,80))}</small></span><b class="fr">${f(x[10])}</b></div>`).join('')}</div>`:'<div class="muted">Открытых заказов с остатком нет</div>'}
 // --- доставка ---
+function kpCalc(){const it=(sale.items||[]).filter(i=>i.k!=='delivery'&&i.k!=='extra'&&i.k!=='due'); if(!it.length) return null;
+ const box=it.reduce((a,i)=>a+((i.s||i.k==='shoe'||i.k==='order'||i.k==='repair'||i.k==='jacket'||/сумк|рюкзак|портфел|куртк|бомбер/i.test(i.n))?(i.q||1):0),0);
+ const p=box===0?2000:box===1?3500:box===2?5000:box===3?7500:null; return p?{p,t:box?box+' '+(box===1?'коробка':'коробки'):'только аксессуары'}:{p:null,t:box+' коробок'}}
+function kpApply(){if(draft.dmi!=='Казпочта'){if(draft.kpAuto){draft.price=''; draft.kpAuto=0} return} const k=kpCalc(); if(!k||!k.p) return; if(!draft.price||draft.kpAuto){draft.price=String(k.p); draft.kpAuto=1}}
 const DMETH=['Казпочта','СДЭК','Курьер / такси','DHL','Другое'];
 const KZC=['Алматы','Астана','Шымкент','Караганда','Актобе','Тараз','Павлодар','Усть-Каменогорск','Семей','Атырау','Костанай','Кызылорда','Уральск','Петропавловск','Актау','Темиртау','Туркестан','Кокшетау','Талдыкорган','Экибастуз','Рудный','Жезказган','Жанаозен','Балхаш','Кентау','Сатпаев','Конаев','Каскелен','Степногорск','Риддер','Аксу','Шахтинск','Сарань','Абай','Щучинск','Лисаковск','Арыс','Аральск','Байконур','Жаркент','Текели','Сарыагаш','Шу','Кульсары','Житикара','Аягоз','Алтай','Есик','Талгар','Хромтау','Алга','Кандыагаш','Приозерск','Каражал','Каратау','Ленгер','Шардара','Жетысай','Атбасар','Макинск','Акколь','Ерейментау','Есиль','Аркалык','Тобыл','Булаево','Тайынча','Курчатов','Шемонаиха','Серебрянск','Каркаралинск','Косшы','Эмба','Шалкар','Казалинск','Жанатас','Ушарал','Уштобе','Сарканд','Кордай','Мерке','Талас','Каратобе','Тараз','Атасу','Осакаровка','Топар','Новая Дубовка','Ботакара'];
 function deliveryHtml(){const d=sale.dl=sale.dl||{}, b=buyer(), ad=(b&&b.a)||[], other=['Астана','Караганда','Алматы'].filter(c=>c!==st.city&&D.cities[c]), hasDl=(sale.items||[]).some(i=>i.k==='delivery');
@@ -935,7 +945,7 @@ function builder(cat){
  if(b.model==='Аксессуар'){h+=`<h2>Аксессуар</h2>${chips('acc',cat.accessories,b.acc)}`; ready=!!b.acc}
  else if(b.model==='Уход'){h+=`<h2>Средство ухода</h2>${chips('acc',cat.care||[],b.acc)}`; ready=!!b.acc}
  else if(b.model==='Доплата за заказ'){ if(b.price==null) b.price='7000'; h+=`<div class="muted" style="margin-top:8px">Доплата за услугу заказа, обычно 7 000 ₸</div>` }
- else if(b.model==='Доставка'){ h+=`${(D.dlp||[]).length?`<h2>Готовые варианты</h2>${D.dlp.map((x,i)=>`<button type="button" class="pop" data-dlp="${i}"><b>${esc(x.n)}</b><span>${f(x.p)}</span></button>`).join('')}`:''}<h2>Чем отправляем</h2>${chips('dmi',DMETH,b.dmi)}${b.dmi==='Другое'?`<input class="field" id="other" placeholder="Чем отправляем" value="${esc(b.other||'')}">`:''}<div class="muted" style="margin-top:8px">📍 Адрес не нужен здесь: он заполняется ниже, в блоке «Как забирает».</div>` }
+ else if(b.model==='Доставка'){ h+=`${(D.dlp||[]).length?`<h2>Готовые варианты</h2>${D.dlp.map((x,i)=>`<button type="button" class="pop" data-dlp="${i}"><b>${esc(x.n)}</b><span>${f(x.p)}</span></button>`).join('')}`:''}<h2>Чем отправляем</h2>${chips('dmi',DMETH,b.dmi)}${b.dmi==='Казпочта'?(()=>{const k=kpCalc(); return `<div class="muted" style="margin-top:6px;font-size:12.5px">${!k?'Добавьте сначала товары: цена Казпочты посчитается сама.':k.p?`Казпочта: ${esc(k.t)}, ${f(k.p)}. Цену можно исправить.`:`Больше 3 коробок (${esc(k.t)}): впишите цену вручную.`}</div>`})():''}${b.dmi==='Другое'?`<input class="field" id="other" placeholder="Чем отправляем" value="${esc(b.other||'')}">`:''}<div class="muted" style="margin-top:8px">📍 Адрес не нужен здесь: он заполняется ниже, в блоке «Как забирает».</div>` }
  else if(EXTRA_CATS.includes(b.model)) h+=`<input class="field" id="other" placeholder="${{'Куртка':'Модель, цвет, размер','Гравировка':'Что и где гравировали','Ремонт':'Поиск: номер ремонта, клиент или модель','Другое':'Опишите товар'}[b.model]}" value="${esc(b.other||'')}" autocomplete="off">${b.model==='Ремонт'?`<div id="rpsel">${rpSelHtml()}</div>`:''}`;
  else if(shoeModel){
   ready=false;
@@ -1135,7 +1145,7 @@ function ymTitle(ym){const [y,m]=ym.split('-').map(Number); return ['январ�
 function calGrid(ym, cell){const [y,m]=ym.split('-').map(Number), n=new Date(y,m,0).getDate(), off=(new Date(y,m-1,1).getDay()+6)%7, today=new Date();
  let h=`<div class="cal">${['пн','вт','ср','чт','пт','сб','вс'].map(d=>`<div class="cwd">${d}</div>`).join('')}${'<div></div>'.repeat(off)}`;
  for(let d=1;d<=n;d++){const isT=today.getFullYear()===y&&today.getMonth()+1===m&&today.getDate()===d; h+=cell(d,isT)} return h+'</div>'}
-function statsScr(){ setMain(null); const c=C(), ps=c.ps||{}, names=S.pv==='all'?[...new Set([...mgrs(),...(S.u?[S.u]:[])])]:(S.u?[S.u]:[]);
+function statsScr(){ setMain(null); const c=C(), ps=c.ps||{}, names=S.pv==='all'&&(S.sa||(S.ed||[]).includes(st.city))?[...new Set([...mgrs(),...(S.u?[S.u]:[])])]:(S.u?[S.u]:[]);
  st.sp=st.sp&&names.includes(st.sp)?st.sp:(S.u&&names.includes(S.u)?S.u:((c.st||[]).find(n=>names.includes(n))||names[0]));
  const p=ps[st.sp]||{n:0,k:{},t:{},full:0,disc:0,money:0,fee:0,barter:0,sh:0}, G=D.payment_groups||{}, ym=c.ym||new Date().toISOString().slice(0,7);
  const grp=Object.entries(G).map(([g,l])=>[g,l.reduce((a,m)=>a+(p.t[m]||0),0)]).filter(x=>x[1]);
@@ -1287,23 +1297,25 @@ function salaryOf(name, d, rev, shifts){const city=cityOf(name), R=((DEMO||{})._
 
 // ---------- ремонты ----------
 const RP={hist:{p:'',items:null,loading:false,all:false},items:null,loading:false,err:'',tab:'board',f:'act',city:'',q:'',form:null,id:null,busy:false,role:''};
-const RP_ST=['Принят · в шоуруме','В цехе','Готов · в шоуруме','Закрыт','Отказ'], RP_ACT=['Принят · в шоуруме','В цехе','Готов · в шоуруме'], RP_CITY_ST=['Готов · в шоуруме','Закрыт','Отказ'];
+const RP_ST=['Отправлена нам','Принят · в шоуруме','В цехе','Готов · в шоуруме','Закрыт','Отказ'], RP_ACT=['Отправлена нам','Принят · в шоуруме','В цехе','Готов · в шоуруме'], RP_CITY_ST=['Принят · в шоуруме','Готов · в шоуруме','Закрыт','Отказ'];
 const RP_WORKS=['Замена подошвы','Подклейка подошвы','Перетяжка','Замена стельки','Молния','Замена фурнитуры','Подклад','Покраска','Каблук / набойки','Прошивка','Растяжка'];
-const RP_COL={'Принят · в шоуруме':'#1c7ed6','В цехе':'#f08c00','Готов · в шоуруме':'#2b8a3e','Закрыт':'#adb5bd','Отказ':'#e03131'};
-function rpNewForm(){const d=new Date(); d.setDate(d.getDate()+7); return {cw:[],wg:[],works:[],paid:1,urg:0,due:d.toISOString().slice(0,10),city:st.city}}
+const RP_COL={'Отправлена нам':'#7048e8','Принят · в шоуруме':'#1c7ed6','В цехе':'#f08c00','Готов · в шоуруме':'#2b8a3e','Закрыт':'#adb5bd','Отказ':'#e03131'};
+function rpWorkDays(n){const d=new Date(); while(n>0){d.setDate(d.getDate()+1); if(d.getDay()%6) n--} return d.toISOString().slice(0,10)}
+function rpNewForm(){return {cw:[],wg:[],works:[],paid:1,urg:0,rem:0,due:rpWorkDays(10),city:st.city}}
+function rpAge2(x){if(x.st!=='Отправлена нам') return 0; const h=(x.hist||[]).filter(z=>z[1]==='Отправлена нам').pop(), t=h?h[0]:x.cr; return t?Math.floor((Date.now()-new Date(t.replace(' ','T')))/864e5):0}
 async function rpCall(op,extra,ms){const ac=new AbortController(), t=setTimeout(()=>ac.abort(),ms||(op==='hist'?20000:10000)); try{const r=await fetch(S.up+'/rp',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',op,...(extra||{})})}); return await r.json()} finally{clearTimeout(t)}}
 function rpBusy(on){RP.busy=on; document.body.classList.toggle('busy',on)}
 async function rpLoad(force){ if(RP.loading||(RP.items&&!force)) return; RP.loading=true; RP.err='';
  try{const j=await rpCall('list'); if(j.ok){RP.items=j.items; RP.role=j.role} else RP.err=j.err||'Ошибка'}catch(e){RP.err='Не получилось связаться с ботом. Проверьте интернет и откройте приложение последней кнопкой из чата бота.'}
  RP.loading=false; if(st.screen==='rep'){const y=window.scrollY; render(); window.scrollTo(0,y)} const sel=$('rpsel'); if(sel) sel.innerHTML=rpSelHtml()}
-function rpDays(x){if(!x.due||!RP_ACT.includes(x.st)) return null; return Math.ceil((new Date(x.due+'T23:59')-Date.now())/864e5)}
+function rpDays(x){if(!x.due||!RP_ACT.includes(x.st)||x.st==='Отправлена нам') return null; return Math.ceil((new Date(x.due+'T23:59')-Date.now())/864e5)}
 const LEATH=/краст|кх|замш|гладк|зерн|нубук|велюр|лак|кож|crazy|horse|пулл|оил|наппа/i;
 function rpShort(it){const p=String(it||'').replace(/\s*\([^)]*\)\s*$/,'').split(',').map(z=>z.trim()).filter(Boolean); if(!p.length) return ''; return LEATH.test(p[0])||p.length<2?p[0]:p[0]+', '+p[1]}
 const rpOld=d=>!!d&&(Date.now()-new Date(d))/864e5>365;
 function rpAge(d){const y=(Date.now()-new Date(d))/864e5/365; return d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4)+(y>=1?', больше '+Math.floor(y)+' '+(Math.floor(y)===1?'года':'лет')+' назад':'')}
 const rpWorks=x=>[...(x.works||[]).map(w=>(x.wg||[]).includes(w)?w+' (гарантия)':w),x.wx].filter(Boolean).join(', ');
 function rpCard(x){const sel=RP.sel&&RP_ACT.includes(x.st), on=sel&&RP.sel.has(x.id), d=rpDays(x), late=d!=null&&d<0, item=rpShort(x.item);
- return `<button type="button" class="rpc${late?' late':''}${x.urg&&RP_ACT.includes(x.st)?' urg':''}${on?' pick':''}" ${sel?`data-rpk="${x.id}"`:`data-rp="${x.id}"`}><div class="rpt"><b>${sel?`<i class="rpck">${on?'✓':''}</i>`:''}№${esc(x.num)}</b>${isDesk()?'':`<span class="rps" style="background:${RP_COL[x.st]}">${esc(x.st)}</span>`}</div><div class="rpcI">${esc(item)}</div>${x.name?`<div class="rpcN">${esc(x.name)}${rpOld(x.bd)?` · <span class="rpoldt">${x.bd.slice(0,4)} г.</span>`:''}</div>`:''}</button>`}
+ const ag=rpAge2(x); return `<button type="button" class="rpc${late?' late':''}${ag>=8?' age8':ag>=6?' age6':''}${x.urg&&RP_ACT.includes(x.st)?' urg':''}${on?' pick':''}" ${sel?`data-rpk="${x.id}"`:`data-rp="${x.id}"`}><div class="rpt"><b>${sel?`<i class="rpck">${on?'✓':''}</i>`:''}№${esc(x.num)}</b>${isDesk()?'':`<span class="rps" style="background:${RP_COL[x.st]}">${esc(x.st)}</span>`}</div><div class="rpcI">${esc(item)}</div>${x.st==='Отправлена нам'?`<div class="rpag">в пути ${ag} дн.</div>`:''}${x.name?`<div class="rpcN">${esc(x.name)}${rpOld(x.bd)?` · <span class="rpoldt">${x.bd.slice(0,4)} г.</span>`:''}</div>`:''}</button>`}
 function rpMatch(x,q){q=(q||'').trim().toLowerCase().replace(/^№/,''); if(!q) return true;
  return q.split(/\s+/).every(w=>/^\d[\d-]*$/.test(w)?String(x.num).includes(w):((x.name||'')+' '+(x.item||'')+' '+rpWorks(x)).toLowerCase().includes(w))}
 function rpFiltered(){let a=RP.items||[]; if(RP.city) a=a.filter(x=>x.city===RP.city); if(RP.q.trim()) a=a.filter(x=>rpMatch(x,RP.q)); return a}
@@ -1316,12 +1328,12 @@ function rpBoard(){const a=rpFiltered(), cnt=v=>a.filter(x=>x.st===v).length, is
  const list=RP.f==='act'?a.filter(x=>RP_ACT.includes(x.st)):RP.f==='late'?a.filter(isLate):a.filter(x=>x.st===RP.f);
  return h+`<div class="rpf">${fl.map(([k,t,n])=>`<button type="button" class="chip${RP.f===k?' on':''}" data-rpf="${k}">${t} <b>${n}</b></button>`).join('')}</div><div class="rpl">${list.map(rpCard).join('')||'<div class="muted" style="padding:24px;text-align:center">Здесь пусто</div>'}</div>`+doneH}
 function rpForm(){const F=RP.form=RP.form||rpNewForm(); const p=ph10(F.phone);
- return `<section class="sec"><h2>Клиент</h2><input class="field" id="rpphone" type="tel" inputmode="tel" placeholder="Телефон, 8707…" value="${esc(F.phone||'')}" autocomplete="off"><input class="field" id="rpname" placeholder="Имя и фамилия (поиск по базе)" value="${esc(F.name||'')}" autocomplete="off"><div id="rpsug"></div><div id="rphist">${rpHistHtml()}</div><div class="muted" id="rpnum" style="margin:6px 2px 0">${p.length>=4?'Номер ремонта: <b>'+p.slice(-4)+'</b> (последние цифры телефона)':'Номер ремонта бот поставит по последним 4 цифрам телефона'}</div></section>
+ return `<section class="sec"><h2>Как сдают</h2>${chips('rpway',['Принёс в шоурум','Отправит нам почтой'],F.rem?'Отправит нам почтой':'Принёс в шоурум')}${F.rem?'<div class="muted" style="margin:6px 2px 0;font-size:12.5px">Карточка встанет в «Отправлена нам». Когда посылка придёт, отметьте «Принят · в шоуруме». Через 6 дней карточка станет оранжевой, через 8 красной.</div>':''}</section><section class="sec"><h2>Клиент</h2><input class="field" id="rpphone" type="tel" inputmode="tel" placeholder="Телефон, 8707…" value="${esc(F.phone||'')}" autocomplete="off"><input class="field" id="rpname" placeholder="Имя и фамилия (поиск по базе)" value="${esc(F.name||'')}" autocomplete="off"><div id="rpsug"></div><div id="rphist">${rpHistHtml()}</div><div class="muted" id="rpnum" style="margin:6px 2px 0">${p.length>=4?'Номер ремонта: <b>'+p.slice(-4)+'</b> (последние цифры телефона)':'Номер ремонта бот поставит по последним 4 цифрам телефона'}</div></section>
  <section class="sec"><h2>Изделие</h2><input class="field" id="rpitem" placeholder="Модель, кожа, цвет, размер" value="${esc(F.item||'')}"><h2>Дата покупки</h2><input class="field" id="rpbd" type="date" value="${esc(F.bd||'')}">${rpOld(F.bd)?`<div class="rpold">⚠️ Пара куплена ${rpAge(F.bd)}</div>`:''}<h2>Что сделать</h2><div class="chips">${[...RP_WORKS,...(F.cw||[])].map(w=>{const on=F.works.includes(w), g=on&&(F.wg||[]).includes(w), pr=(F.cwp||{})[w]||(S.rpprice||{})[w]; return `<button type="button" class="chip rpwc${on?(g?' wg':' wp'):''}" data-rpw="${esc(w)}">${esc(w)}${pr&&!g?`<small class="fee">${f(pr)}</small>`:''}${g?'<small class="fee">гарантия</small>':''}</button>`}).join('')}</div><div class="rpleg"><span><i class="wp"></i>Зелёное, одно нажатие: платная работа</span><span><i class="wg"></i>Оранжевое, двойное нажатие: по гарантии</span></div><div class="rpadd"><input class="field" id="rpcw" placeholder="Своя работа, например: шнурки" autocomplete="off" enterkeyhint="next"><input class="field money" id="rpcwp" inputmode="numeric" placeholder="₸" autocomplete="off"><button type="button" class="act green" id="rpaddw">Добавить</button></div></section>
  <section class="sec"><h2>Цена</h2>${rpPaidAny(F)||!F.works.length?`<input class="field money" id="rpprice" inputmode="numeric" placeholder="Цена ремонта, ₸ (можно позже)" value="${F.price?fmtIn(F.price):''}">${Object.keys(S.rpprice||{}).length&&!F.priceManual&&F.price?'<div class="muted" style="margin:4px 2px 0;font-size:12.5px">Посчитано по прайсу, можно исправить</div>':''}`:'<div class="muted" style="margin:2px">Все работы по гарантии, оплаты нет.</div>'}
  <h2>Срок</h2><input class="field" id="rpdue" type="date" value="${esc(F.due||'')}">${chips('rpurg',['Обычный','Срочно'],F.urg?'Срочно':'Обычный')}
  ${RP.role==='all'?`<h2>Город</h2>${chips('rpcityf',Object.keys(D.cities),F.city)}`:''}</section>
- ${phHtml('rep')}
+ ${phHtml(F.rem?'rprem':'rep')}
  <section class="sec"><h2>Комментарий</h2><textarea class="field" id="rpnote" placeholder="Необязательно">${esc(F.note||'')}</textarea></section>`}
 function rpRead(){const F=RP.form; if(!F) return; for(const [k,id] of [['phone','rpphone'],['name','rpname'],['item','rpitem'],['bd','rpbd'],['price','rpprice'],['due','rpdue'],['note','rpnote']]){const e=$(id); if(e) F[k]=e.value}}
 function rpHistHtml(){const H=RP.hist, F=RP.form||{}; if(!H.p) return '';
@@ -1343,18 +1355,21 @@ function rpAddW(){const e=$('rpcw'); const v=((e||{}).value||'').trim(); if(!v) 
 async function rpSubmit(){ if(RP.busy) return; rpRead(); const F=RP.form;
  if(!(F.phone||'').trim()&&!(F.name||'').trim()) return toast('Укажите клиента');
  if(!(F.item||'').trim()) return toast('Что за изделие?'); if(!F.works.length&&!(F.wx||'').trim()) return toast('Что нужно сделать?');
- const ph=phPayload('rep'); if(ph===null) return;
+ const ph=F.rem?phPayload('rprem',1):phPayload('rep'); if(ph===null) return;
  rpBusy(true); RP.hist={p:'',items:null,loading:false,all:false}; toast('Отправляю…');
- try{const j=await rpCall('new',{...F, paid:rpPaidAny(F)?1:0, price:rpPaidAny(F)?num(F.price):0, ph:ph?ph[0]:[]});
-  if(j.ok){RP.items=j.items; RP.form=null; PH.rep=null; RP.tab='board'; RP.f='act'; render(); toast('Ремонт №'+j.num+' принят и опубликован')} else toast(j.err||'Ошибка')}
+ try{const j=await rpCall('new',{...F, rem:F.rem?1:0, paid:rpPaidAny(F)?1:0, price:rpPaidAny(F)?num(F.price):0, ph:ph?ph[0]:[]});
+  if(j.ok){RP.items=j.items; RP.form=null; PH.rep=null; RP.tab='board'; RP.f='act'; render(); toast('Ремонт №'+j.num+(F.rem?' ждём посылку':' принят и опубликован'))} else toast(j.err||'Ошибка')}
  catch(e){toast('Нет связи с ботом')} rpBusy(false)}
+function rpTypes(m){const cnt=g=>{const o={}; m.forEach(x=>(x.works||[]).forEach(w=>{if(((x.wg||[]).includes(w))===g) o[w]=(o[w]||0)+1})); return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+ const W=cnt(true), P=cnt(false), L=(t,a)=>a.length?`<h3 class="rph3">${t}</h3><div class="rptp">${a.map(([w,n])=>`<div><span>${esc(w)}</span><b>${n}</b></div>`).join('')}</div>`:'';
+ return L('Брак по гарантии, по типам работ',W)+L('Платные ремонты, по типам работ',P)}
 function rpStat(){const a=RP.items||[], ym=new Date().toISOString().slice(0,7), m=a.filter(x=>(x.cr||'').slice(0,7)===ym);
  const act=a.filter(x=>RP_ACT.includes(x.st)), late=act.filter(x=>(rpDays(x)??1)<0);
  const dur=a.map(x=>{const h=x.hist||[], s=h[0], r=h.find(z=>z[1]==='Готов · в шоуруме'); return s&&r?(new Date(r[0].replace(' ','T'))-new Date(s[0].replace(' ','T')))/864e5:null}).filter(v=>v!=null);
  const T=(t,v,c)=>`<div class="rpst"><b${c?` style="color:${c}"`:''}>${v}</b><span>${t}</span></div>`;
  return `<section class="sec"><h2>Сейчас</h2><div class="rpsts">${T('в работе',act.length)}${T('просрочены',late.length,late.length?'#e03131':'')}${T('готовы, ждут выдачи',a.filter(x=>x.st==='Готов · в шоуруме').length)}</div>
  <div class="rpbars">${RP_ACT.map(v=>{const n=act.filter(x=>x.st===v).length; return `<div class="rpbr"><span>${v}</span><i style="width:${act.length?Math.max(4,n/act.length*100):0}%;background:${RP_COL[v]}"></i><b>${n}</b></div>`}).join('')}</div></section>
- <section class="sec"><h2>Этот месяц</h2><div class="rpsts">${T('поступило',m.length)}${T('платные',m.filter(x=>x.paid).length)}${T('по гарантии',m.filter(x=>!x.paid).length)}</div><div class="muted" style="margin-top:10px">${dur.length?'Средний срок до готовности: '+(dur.reduce((s,v)=>s+v,0)/dur.length).toFixed(1).replace('.',',')+' дн.':'Средний срок появится, когда ремонты дойдут до «Готов».'}</div></section>`}
+ <section class="sec"><h2>Этот месяц</h2><div class="rpsts">${T('поступило',m.length)}${T('платные',m.filter(x=>x.paid).length)}${T('по гарантии',m.filter(x=>!x.paid).length)}</div>${rpTypes(m)}<div class="muted" style="margin-top:10px">${dur.length?'Средний срок до готовности: '+(dur.reduce((s,v)=>s+v,0)/dur.length).toFixed(1).replace('.',',')+' дн.':'Средний срок появится, когда ремонты дойдут до «Готов».'}</div></section>`}
 function rpSelHtml(){ if(!phOn()) return ''; if(!RP.items){rpLoad(); return '<div class="muted rphl"><i class="spin"></i>Загружаю принятые ремонты…</div>'}
  const open=RP.items.filter(x=>RP_ACT.includes(x.st)&&!x.payd);
  if(!open.length) return '<div class="muted rphl">Принятых ремонтов в работе нет. Опишите ремонт вручную.</div>';
@@ -1372,14 +1387,16 @@ function rpSheet(){const x=(RP.items||[]).find(z=>z.id===RP.id); if(!x) return '
  return `<div class="card">${R('Этап',`<span class="rps" style="background:${RP_COL[x.st]}">${esc(x.st)}</span>`)}${R('Город',esc(x.city))}${R('Изделие',esc(x.item||''))}${x.bd?R('Куплена',`<span class="${rpOld(x.bd)?'rpoldt':''}">${rpAge(x.bd)}</span>`):''}${R('Что сделать',esc(rpWorks(x)))}${R('Оплата',x.paid?(x.price?f(x.price):'платный, цена не указана'):'по гарантии')}${R('Срок',x.due?x.due.slice(8,10)+'.'+x.due.slice(5,7)+(d!=null&&d<0?' · просрочен':'')+(x.urg?' · срочно':''):'')}${R('Клиент',esc(x.name||''))}${R('Телефон',x.phone?`<a href="tel:+7${esc(ph10(x.phone))}">${esc(fmtPh(ph10(x.phone)))}</a>`:'')}${R('Принял',esc(x.by||''))}${x.payd?R('Оплата принята','продажа №'+esc(String(x.payd))):''}${x.note?`<div class="muted" style="margin-top:6px">${esc(x.note)}</div>`:''}</div>
  ${x.paid&&!x.payd&&RP_ACT.includes(x.st)&&(RP.role==='all'||x.by===S.u)?`<h2>Цена ремонта</h2><div class="rpprice" style="margin-top:0"><input class="field money" id="rpnp" inputmode="numeric" placeholder="Новая цена, ₸" value="${x.price?fmtIn(x.price):''}"><button type="button" class="act green" data-rpnp="${x.id}">Сохранить цену</button></div>`:''}
  ${S.rpp&&x.paid&&!x.payd&&RP_ACT.includes(x.st)?`<button type="button" class="act green" data-rppay="${x.id}" style="margin-top:12px;width:100%;justify-content:center;padding:12px">Принять оплату${x.price?' '+f(x.price):''}</button>`:''}
- ${opts.length?`<h2>Отметить этап</h2><input class="field" id="rpstn" placeholder="Комментарий к этапу (необязательно)">${nxt&&opts.includes(nxt)?`<button type="button" class="btn" data-rpto="${nxt}" style="margin-top:10px">→ ${nxt}</button>`:''}<div class="chips" style="margin-top:10px">${opts.filter(v=>v!==nxt).map(v=>`<button type="button" class="chip" data-rpto="${v}">${v}</button>`).join('')}</div>`:''}
+ ${opts.length?`<h2>Отметить этап</h2><input class="field" id="rpstn" placeholder="Комментарий к этапу (для отказа обязательно)">${phHtml('rpst')}${nxt&&opts.includes(nxt)&&nxt!=='Отказ'?`<button type="button" class="btn" data-rpto="${nxt}" style="margin-top:10px">→ ${nxt}</button>`:''}<div class="chips" style="margin-top:10px">${opts.filter(v=>v!==nxt||v==='Отказ').map(v=>`<button type="button" class="chip${v==='Отказ'?' rpdel':''}" data-rpto="${v}">${v==='Отказ'?'Отказ / удалить':v}</button>`).join('')}</div>`:''}
  <h2>История</h2><div class="card rph">${(x.hist||[]).slice().reverse().map(h=>`<div><b>${esc(h[1])}</b> · ${esc(h[0].slice(8,10)+'.'+h[0].slice(5,7)+' '+h[0].slice(11,16))} · ${esc(first(h[2]||''))}${h[3]?`<br><span class="muted">${esc(h[3])}</span>`:''}</div>`).join('')}</div>`}
 async function rpPrice(id){const v=num(($('rpnp')||{}).value); if(RP.busy) return; rpBusy(true);
  try{const j=await rpCall('price',{id,price:v}); if(j.ok){RP.items=j.items; drawSheet(); toast('Цена сохранена: '+f(v))} else toast(j.err||'Ошибка')}catch(e){toast('Нет связи с ботом')} rpBusy(false)}
 async function rpBulk(to){if(RP.busy||!RP.sel||!RP.sel.size) return; rpBusy(true); const ids=[...RP.sel];
  try{const j=await rpCall('st',{ids,to}); if(j.ok){RP.items=j.items; RP.sel=null; render(); toast(`Отмечено: ${to} (${ids.length})`)} else toast(j.err||'Ошибка')}catch(e){toast('Нет связи с ботом')} rpBusy(false)}
-async function rpSet(to){if(RP.busy) return; const note=(($('rpstn')||{}).value||'').trim(); rpBusy(true);
- try{const j=await rpCall('st',{id:RP.id,to,note}); if(j.ok){RP.items=j.items; closeSheet(true); render(); toast('Отмечено: '+to)} else toast(j.err||'Ошибка')}catch(e){toast('Нет связи с ботом')} rpBusy(false)}
+async function rpSet(to){if(RP.busy) return; const note=(($('rpstn')||{}).value||'').trim();
+ if(to==='Отказ'&&!note){toast('Напишите причину отказа в комментарии'); const e=$('rpstn'); if(e) e.focus(); return}
+ const ph=phPayload('rpst',1); if(ph===null) return; rpBusy(true);
+ try{const j=await rpCall('st',{id:RP.id,to,note,ph:ph?ph[0]:[]}); if(j.ok){RP.items=j.items; PH.rpst=null; closeSheet(true); render(); toast('Отмечено: '+to)} else toast(j.err||'Ошибка')}catch(e){toast('Нет связи с ботом')} rpBusy(false)}
 function repScr(){RP.role=RP.role||S.rp||'';
  if(!phOn()){setMain(null); return hero('Ремонты','')+`<div class="card" style="margin-top:14px">Ремонты работают напрямую через бота. Откройте приложение заново кнопкой из чата бота.</div>`}
  loadClients(); rpLoad();
@@ -1395,6 +1412,8 @@ const PHS={open:[['🤳 Селфи на рабочем месте','Так, чт
  sale:[['🧾 Чек или терминал','Фото чека, экрана терминала или перевода']],
  exp:[['🧾 Чек','Фото чека расхода']],
  rep:[['📷 Пара до ремонта','Общий вид и место поломки']],
+ rprem:[['📷 Фото от клиента','Что прислал клиент: общий вид и поломка. Можно добавить позже']],
+ rpst:[['📷 Фото на этом этапе','Необязательно: как пара выглядит сейчас']],
  ret:[['📦 Товар и возврат денег','Возвращаемый товар и чек возврата с терминала или скрин перевода']]};
 const PH={};
 const phOn=()=>!!(S.up&&(S.tk||(tg&&tg.initData)));
@@ -1412,9 +1431,9 @@ async function phAdd(key,r,files){const rows=phRows(key);
    const j=await res.json(); if(j.ok) x.id=j.id; else x.err=j.err||'ошибка'}
   catch(e){x.err='нет связи'}
   phRedraw(key); if(x.err) toast('Фото не загрузилось: '+x.err+'. Удалите и добавьте снова')}}
-function phPayload(key){if(!phOn()) return undefined; const rows=phRows(key);
+function phPayload(key,opt){if(!phOn()) return undefined; const rows=phRows(key);
  if(rows.some(r=>r.some(x=>!x.id&&!x.err))){toast('Подождите, фото ещё загружаются'); return null}
- const miss=PHS[key].findIndex((_,r)=>!rows[r].some(x=>x.id)); if(miss>=0){toast('Добавьте фото: '+PHS[key][miss][0].replace(/^\S+\s/,'')); return null}
+ const miss=opt?-1:PHS[key].findIndex((_,r)=>!rows[r].some(x=>x.id)); if(miss>=0){toast('Добавьте фото: '+PHS[key][miss][0].replace(/^\S+\s/,'')); return null}
  return rows.map(r=>r.filter(x=>x.id).map(x=>x.id))}
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.pha; if(!k) return; const [key,r]=k.split('|'); const fs=[...e.target.files]; e.target.value=''; if(fs.length) phAdd(key,+r,fs)});
 function canEd(){return (S.ed||[]).includes(st.city)}
@@ -1486,8 +1505,11 @@ function closeScr(){const c=C(), exp=c.e||0, t=cashTotal(), diff=t-exp, em=early
   ${phOn()?phHtml('close'):''}<div class="card" style="margin-top:14px${phOn()?';display:none':''}"><b>📷 Потом бот попросит фото по шагам</b><div class="muted" style="margin-top:4px">1. 🖥 Отчёты всех терминалов: Halyk, Kaspi, Freedom<br>2. 🧾 X/Z-отчёт кассы на экране<br>3. 📋 Таблицу продаж за сегодня<br>4. 🏬 Весь магазин: все стеллажи и витрины</div></div>`}
 
 const CLO=[['none','Не убирал(а)'],['solo','Убирал(а) один'],['team','Убирали вместе']];
-function cleanHtml(c){st.cl=st.cl||{}; const stf=c.st||[]; if(!stf.length) return '';
- return `<h2>Уборка</h2><div class="card"><div class="muted" style="margin-bottom:6px">Отметьте честно за каждого: от этого зависит надбавка за уборку. «Убирали вместе» — когда убирали двое или больше.</div>${stf.map(n=>`<div class="clrow"><b>${esc(n.split(' ')[0])}</b><div class="cltiles">${CLO.map(([k,t])=>`<button type="button" class="cltile${st.cl[n]===k?' on':''}" data-clean="${esc(n)}|${k}" style="background-image:url(cl_${k}.jpg)"><span>${t}</span></button>`).join('')}</div></div>`).join('')}</div>`}
+const CL_LIST=['Пыль на полках и стеллажах','За шкафами','Под столом','Склад','Под стульями','Листья растений','Зеркало: всегда чистое'];
+function clDays(c){if(!c.lcl) return 99; return Math.floor((Date.now()-new Date(c.lcl+'T12:00'))/864e5)}
+function clRemind(c,short){const d=clDays(c); if(d<7) return ''; return `<div class="trip clrem"><b>🧹</b><div><b style="font-size:14.5px">${c.lcl?`Генеральной уборки не было ${d} дн.`:'Генеральную уборку ещё не отмечали'}</b>${short?'<small>Проверьте список при закрытии смены</small>':`<small>Пройдитесь по списку:</small><ul class="clul">${CL_LIST.map(x=>`<li>${x}</li>`).join('')}</ul>`}</div></div>`}
+function cleanHtml(c){st.cl=st.cl||{}; const stf=c.st||[]; if(!stf.length) return ''; const n=stf.filter(x=>st.cl[x]).length, due=clDays(c)>=7;
+ return `<details class="clsh"${due||n?' open':''}><summary><span>🧹 Уборка</span><small>${n?`отмечено ${n} из ${stf.length}`:due?'пора генеральную':'нажмите, если убирались'}</small></summary>${clRemind(c)}<div class="card"><div class="muted" style="margin-bottom:6px">Отметьте честно за каждого: от этого зависит надбавка за уборку. «Убирали вместе» — когда убирали двое или больше.</div>${stf.map(n=>`<div class="clrow"><b>${esc(n.split(' ')[0])}</b><div class="cltiles">${CLO.map(([k,t])=>`<button type="button" class="cltile${st.cl[n]===k?' on':''}" data-clean="${esc(n)}|${k}" style="background-image:url(cl_${k}.jpg)"><span>${t}</span></button>`).join('')}</div></div>`).join('')}</div></details>`}
 function leadsHtml(c){st.ld=st.ld||{}; const stf=c.st||[]; if(!stf.length) return '';
  return `<h2>Лиды за смену</h2><div class="card"><div class="muted" style="margin-bottom:8px">Онлайн: написали или позвонили (Instagram, WhatsApp, TikTok, 2GIS). Офлайн: пришли в шоурум и интересовались обувью. Компания или семья, где выбирает один человек, это один лид. Зашёл что-то спросить и ушёл: не лид.</div>
  ${stf.map(n=>{const v=st.ld[n]||{};return `<div class="ldrow"><b>${esc(n.split(' ')[0])}</b><label>онлайн<input class="field" type="number" inputmode="numeric" min="0" data-ld="${esc(n)}|on" value="${v.on??''}"></label><label>офлайн<input class="field" type="number" inputmode="numeric" min="0" data-ld="${esc(n)}|off" value="${v.off??''}"></label></div>`}).join('')}</div>`}
@@ -1540,8 +1562,8 @@ document.addEventListener('click',e=>{
  if(e.target.id==='itemDel'){sale.items.splice(st.ik,1); closeSheet(); const y=window.scrollY; render(); window.scrollTo(0,y); return}
  const dlp=e.target.closest('[data-dlp]'); if(dlp){const x=D.dlp[+dlp.dataset.dlp]; readDraft(); draft.dmi=DMETH.includes(x.m)?x.m:'Другое'; if(draft.dmi==='Другое') draft.other=x.m||x.n; draft.price=String(x.p); drawSheet(); return}
  const wb=e.target.closest('[data-warn]'); if(wb){putWarn(wb.dataset.warn); return}
- const qkb=e.target.closest('[data-quick]'); if(qkb){readSale(); readDl(); for(const x in draft) delete draft[x]; draft.model=qkb.dataset.quick; if(draft.model==='Доставка'){const m=(sale.dl||{}).m; if(DMETH.includes(m)) draft.dmi=m} openSheet('custom'); return}
- if(e.target.closest('#addDl')){readSale(); readDl(); for(const x in draft) delete draft[x]; draft.model='Доставка'; const m=(sale.dl||{}).m; if(DMETH.includes(m)) draft.dmi=m; openSheet('custom'); return}
+ const qkb=e.target.closest('[data-quick]'); if(qkb){readSale(); readDl(); for(const x in draft) delete draft[x]; draft.model=qkb.dataset.quick; if(draft.model==='Доставка'){const m=(sale.dl||{}).m; if(DMETH.includes(m)) draft.dmi=m; kpApply()} openSheet('custom'); return}
+ if(e.target.closest('#addDl')){readSale(); readDl(); for(const x in draft) delete draft[x]; draft.model='Доставка'; const m=(sale.dl||{}).m; if(DMETH.includes(m)) draft.dmi=m; kpApply(); openSheet('custom'); return}
  const shb=e.target.closest('[data-sheet]'); if(shb){openSheet(shb.dataset.sheet); return}
  if(e.target.id==='shClose'||e.target.id==='sheetBg'){closeSheet(); const y=window.scrollY; render(); window.scrollTo(0,y); return}
  const pcq=e.target.closest('[data-pcq]'); if(pcq&&st.pc){const P=st.pend, p=SK.data.p[P.ix], ci=SK.data.c.indexOf(P.w||st.city), max=(p.z[P.z]||[])[ci]||99; st.pc.q=Math.min(max,Math.max(1,st.pc.q+ +pcq.dataset.pcq)); drawSheet(); return}
@@ -1598,7 +1620,7 @@ document.addEventListener('click',e=>{
  const k=ch.dataset.chip, v=ch.dataset.v;
  if(st.screen==='sale') readSale();
  if(k==='ssz'){SK.size=SK.size===v?'':v; render(); return}
- if(k.startsWith('rp')){rpRead(); const F=RP.form; if(k==='rpcity') RP.city=v==='Все города'?'':v; else if(k==='rpw'){F.works=F.works.includes(v)?F.works.filter(x=>x!==v):[...F.works,v]; rpAutoPrice()} else if(k==='rppaid') F.paid=v==='Платный'?1:0; else if(k==='rpurg') F.urg=v==='Срочно'?1:0; else if(k==='rpcityf') F.city=v; const y=window.scrollY; render(); window.scrollTo(0,y); return}
+ if(k.startsWith('rp')){rpRead(); const F=RP.form; if(k==='rpcity') RP.city=v==='Все города'?'':v; else if(k==='rpw'){F.works=F.works.includes(v)?F.works.filter(x=>x!==v):[...F.works,v]; rpAutoPrice()} else if(k==='rppaid') F.paid=v==='Платный'?1:0; else if(k==='rpurg') F.urg=v==='Срочно'?1:0; else if(k==='rpway') F.rem=v==='Отправит нам почтой'?1:0; else if(k==='rpcityf') F.city=v; const y=window.scrollY; render(); window.scrollTo(0,y); return}
  if(k==='city'){st.city=v; st.staff=[]; st.extra=[]; st.adding=false; go('home'); return}
  if(k==='extra'){addExtra(v); return}
  if(k==='staff'){st.staff=st.staff.includes(v)?st.staff.filter(x=>x!==v):[...st.staff,v]}
@@ -1608,7 +1630,7 @@ document.addEventListener('click',e=>{
  else if(['ip','ch','get','certk','src','seller'].includes(k)){sale[k]=v; if(k==='src') sale.srcAuto=0; if(k==='get'&&v==='Доставка') fillLastAddr(buyer())}
  else if(k==='dm'){readDl(); sale.dl.m=v; sale.dl.show=''}
  else if(k==='nto'){st.nto=v}
- else if(k==='dmi'){readDraft(); draft.dmi=v; drawSheet(); return}
+ else if(k==='dmi'){readDraft(); draft.dmi=v; kpApply(); drawSheet(); return}
  else if(['model','acc','leather','lining','sole','size','sizeL','sizeR','disc'].includes(k)){ if(st.sheet==='custom'&&draft.model) readDraft(); if(k==='model'&&draft.model!==v){for(const x in draft) delete draft[x]} draft[k]=v }
  else if(k==='ek'||k==='eto'){st[k]=v}
  tg&&tg.HapticFeedback&&tg.HapticFeedback.selectionChanged();
