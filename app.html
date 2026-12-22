@@ -1459,7 +1459,7 @@ function anScr(){setMain(null); anLoad(); const A=AN.data, cs=(S.an||[]);
  if(KK.length) h+=`<h2>Что продали</h2><div class="card anl">${KK.map(([k,n])=>k==='extra'?anOrd(n,A):`<div class="anrt"><span>${esc(({zip:'Доплата за замок',acc:'Другие аксессуары'})[k]||KL[k]||k)}</span><b>${n}</b></div>`).join('')}</div>`;
  return h+`<div class="muted" style="font-size:12px;margin:14px 4px 0">Доступны последние 4 месяца. Комиссии банков посчитаны по ставкам каждого способа оплаты.</div>`}
 function repScr(){RP.role=RP.role||S.rp||'';
- if(!phOn()){setMain(null); if(S.tk&&!RP.upTry){RP.upTry=1; upFresh().then(ch=>{RP.upTry=2; if(st.screen==='rep') render()})} return hero('Ремонты','')+`<div class="card" style="margin-top:14px">${S.tk&&RP.upTry===1?'<i class="spin"></i>Подключаюсь к боту…':'Ремонты работают напрямую через бота. Откройте приложение заново кнопкой из чата бота.'}</div>`}
+ if(!phOn()){setMain(null); if(S.tk&&!RP.upTry){RP.upTry=1; upFresh().then(ch=>{RP.upTry=2; if(st.screen==='rep') render()})} return hero('Ремонты','')+`<div class="card" style="margin-top:14px">${S.tk&&RP.upTry===1?'<i class="spin"></i>Подключаюсь к боту…':(S.tk?'Бот сейчас недоступен. Подождите минуту и откройте приложение заново.':'Эта кнопка устарела. Отправьте боту /start и откройте приложение кнопкой из нового сообщения.')}</div>`}
  loadClients(); rpLoad();
  if(RP.tab==='new') setMain('Принять ремонт', rpSubmit); else setMain(null);
  const tabs=`<div class="ptabs rtabs">${[['board','Доска'],['new','Принять ремонт'],['stat','Статистика']].filter(t=>t[0]!=='stat'||RP.role==='all').map(([v,t])=>`<button type="button" class="ptab${RP.tab===v?' on':''}" data-rptab="${v}">${t}</button>`).join('')}</div>`;
