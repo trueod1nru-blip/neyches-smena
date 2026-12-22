@@ -1553,11 +1553,13 @@ async function phShrink(file){const url=URL.createObjectURL(file); const img=new
  c.getContext('2d').drawImage(img,0,0,c.width,c.height); return {url, data:c.toDataURL('image/jpeg',0.82)}}
 async function phAdd(key,r,files){const rows=phRows(key);
  for(const file of files){const x={url:'',id:'',err:''}; rows[r].push(x);
-  try{const z=await phShrink(file); x.url=z.url; phRedraw(key);
-   const res=await fetch(S.up+'/up',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',img:z.data})});
-   const j=await res.json(); if(j.ok) x.id=j.id; else x.err=j.err||'ошибка'}
-  catch(e){x.err='нет связи'}
-  phRedraw(key); if(x.err) toast('Фото не загрузилось: '+x.err+'. Удалите и добавьте снова')}}
+  try{const z=await phShrink(file); x.url=z.url; x.data=z.data; phRedraw(key)}catch(e){x.err='не удалось прочитать фото'; phRedraw(key); continue}
+  await phUp(key,x)}}
+async function phUp(key,x){x.err=''; phRedraw(key);
+ const once=async()=>{const res=await fetch(S.up+'/up',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',img:x.data})}); return await res.json()};
+ try{let j; try{j=await once()}catch(e){if(await upFresh()) j=await once(); else throw e} if(j.ok){x.id=j.id; x.data=''} else x.err=j.err||'ошибка'}
+ catch(e){x.err='нет связи'}
+ phRedraw(key); if(x.err) toast('Фото не загрузилось: '+x.err+'. Нажмите на фото, чтобы повторить')}
 function phPayload(key,opt){if(!phOn()) return undefined; const rows=phRows(key);
  if(rows.some(r=>r.some(x=>!x.id&&!x.err))){toast('Подождите, фото ещё загружаются'); return null}
  const miss=opt?-1:PHS[key].findIndex((_,r)=>!rows[r].some(x=>x.id)); if(miss>=0){toast('Добавьте фото: '+PHS[key][miss][0].replace(/^\S+\s/,'')); return null}
@@ -1682,6 +1684,7 @@ document.addEventListener('click',e=>{
  const cta=e.target.closest('[data-ctadj]'); if(cta){CT.adj=+cta.dataset.ctadj; render(); return}
  if(e.target.closest('[data-ctadd]')){ctReadForm(); const F=CT.form; ctCall(Object.assign({op:'add'},F)).then(j=>{if(j.ok){CT.form=null; toast('Сертификат внесён'); ctLoad(true)} else toast(j.err||'Ошибка')}).catch(()=>toast('Бот недоступен')); return}
  const cts=e.target.closest('[data-ctsave]'); if(cts){ctCall({op:'adj',id:+cts.dataset.ctsave,bal:($('ctab')||{}).value,why:(($('ctaw')||{}).value||'').trim()}).then(j=>{if(j.ok){CT.adj=null; toast('Остаток обновлён'); ctLoad(true)} else toast(j.err||'Ошибка')}).catch(()=>toast('Бот недоступен')); return}
+ const bad=e.target.closest('.phi.bad'); if(bad&&!e.target.closest('.phx')){const x=e.target.closest('[data-phx]')||bad.querySelector('[data-phx]'); if(x){const [k,r,i]=x.dataset.phx.split('|'); const it=(PH[k]||[])[+r]&&PH[k][+r][+i]; if(it&&it.data) phUp(k,it)} return}
  const hlb=e.target.closest('[data-hl]'); if(hlb){hlSet(hlb.dataset.hl); return}
  if(e.target.closest('[data-memo]')){memoOpen(); return}
  if(e.target.closest('[data-memox]')){const m=$('memo'); if(m) m.remove(); document.body.classList.remove('memo'); return}
