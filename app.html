@@ -390,7 +390,7 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 .cd.today{outline:2px solid var(--acc,#7a3a1d)}.cd.mine{background:color-mix(in srgb,#2f7d4f 18%,transparent)}.cd .dots{display:flex;flex-wrap:wrap;gap:2px}.cd .dots i{width:8px;height:8px;border-radius:50%}
 .cd.big{min-height:62px}.cd.ed{cursor:pointer}.cd .nms{display:flex;flex-direction:column;gap:2px}.cd .nms em{font-style:normal;color:#fff;font-size:10px;border-radius:5px;padding:1px 3px;line-height:1.3;overflow:hidden;white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12.5px;color:var(--mut)}.legend span{display:flex;align-items:center;gap:5px}.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.sdn{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--glass);border-radius:14px;padding:12px;margin-bottom:6px;font:inherit;font-size:15px;color:inherit;cursor:pointer}.sdn i{width:12px;height:12px;border-radius:50%}.sdn span{margin-left:auto;font-weight:700}.sdn.on{border-color:var(--acc,#7a3a1d)}
+.grbtns{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.grbtns .btn{flex:1 1 220px;margin:0}.grbtns .btn.on{background:#8a4b24;color:#fff}.grpanel{margin-bottom:12px}.grp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;font-size:14.5px}.grp label,.grp span{display:flex;align-items:center;gap:8px}.grp i,.legend i{display:inline-block;width:10px;height:10px;border-radius:50%}.grp .field{width:90px;margin:0;padding:8px;text-align:center}.grck{display:flex;align-items:center;gap:8px;margin:8px 2px;font-size:14px}.grbox{margin:8px 0;padding:10px;border:1px dashed var(--line);border-radius:12px}.grrow{display:flex;gap:6px;margin-top:6px}.grrow .field{margin:0}.gbd{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.gbd.we .gbt{color:#c92a2a}.gbt{width:64px;font-weight:700;font-variant-numeric:tabular-nums}.gbt small{font-weight:400;color:var(--mut)}.gbn{display:flex;flex-wrap:wrap;gap:6px}.gbc{border:1.5px solid var(--c);background:transparent;color:var(--ink);opacity:.45;border-radius:10px;padding:5px 10px;font:600 13px system-ui;cursor:pointer}.gbc.on{background:var(--c);color:#fff;opacity:1}.sdn{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--glass);border-radius:14px;padding:12px;margin-bottom:6px;font:inherit;font-size:15px;color:inherit;cursor:pointer}.sdn i{width:12px;height:12px;border-radius:50%}.sdn span{margin-left:auto;font-weight:700}.sdn.on{border-color:var(--acc,#7a3a1d)}
 .tile b small{display:block;font-size:11.5px;font-weight:500;opacity:.85;margin-top:1px}
 .endbtn{margin-top:34px;padding-top:18px;border-top:1px dashed var(--line)}
 .cltiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
@@ -895,7 +895,12 @@ function secState(){ if(st.screen!=='sale') return; try{readSale()}catch(_){}
  const dl=sale.dl||{};
  d.get = !!sale.get && (sale.get!=='Доставка' || ((!!dl.show || !!(dl.raw||'').trim() || ['city','street','house'].every(k=>(dl[k]||'').trim())) && ((sale.items||[]).some(i=>i.k==='delivery')||!!dl.pay)));
  document.querySelectorAll('#app .sec').forEach(x=>{const m=x.className.match(/sec-(\w+)/); x.classList.toggle('done', !!(m&&d[m[1]]))})}
-document.addEventListener('input',e=>{if(st.screen==='sale') requestAnimationFrame(secState);
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.gasel!==undefined){st.ga.sel[t.dataset.gasel]=t.checked}
+ else if(t.dataset.gaw3!==undefined){document.querySelectorAll('[data-gaq]').forEach(i=>st.ga.q[i.dataset.gaq]=i.value); st.ga.w3=t.checked; render()}
+ else if(t.dataset.galite!==undefined){document.querySelectorAll('[data-gaq]').forEach(i=>st.ga.q[i.dataset.gaq]=i.value); st.ga.lite=t.checked; render()}
+ else if(t.dataset.gbsel!==undefined){const n=t.dataset.gbsel, P=st.gb.ppl; if(t.checked&&!P.includes(n)) P.push(n); if(!t.checked) st.gb.ppl=P.filter(x=>x!==n)}});
+document.addEventListener('input',e=>{if(st.screen==='sale') requestAnimationFrame(secState); if(e.target.dataset&&e.target.dataset.gaq!==undefined) st.ga.q[e.target.dataset.gaq]=e.target.value;
  if(e.target.id==='certq'){sale.certq=e.target.value; const el=$('certList'); if(el) el.innerHTML=certList()}
  if(e.target.id==='ctq'){CT.q=e.target.value; const y=window.scrollY, pos=e.target.selectionStart; render(); window.scrollTo(0,y); const n=$('ctq'); if(n){n.focus(); try{n.setSelectionRange(pos,pos)}catch(_){}}}});
 document.addEventListener('click',()=>{if(st.screen==='sale') setTimeout(secState,0)});
@@ -1216,7 +1221,7 @@ function retRe(){const y=window.scrollY; render(); window.scrollTo(0,y)}
 // --- уведомления, статистика, график ---
 const PAL=['#c0582b','#2f7d4f','#3a6fb0','#9a4fb5','#c79a1e','#d0457a','#2a9aa0'];
 function mgrs(){return (D.cities[st.city]||{}).managers||[]}
-function colorOf(n){const i=mgrs().indexOf(n); return i<0?'#888':PAL[i%PAL.length]}
+function colorOf(n){const i=mgrs().indexOf(n); if(i>=0) return PAL[i%PAL.length]; let h=0; for(const ch of String(n)) h=(h*31+ch.charCodeAt(0))%997; return ['#6b7280','#8d6e63','#5c7cfa','#20c997','#e8590c','#ae3ec9'][h%6]}
 const first=n=>{const w=String(n||'').split(' '), dup=mgrs().filter(x=>x!==n&&x.split(' ')[0]===w[0]).length; return dup&&w[1]?w[0]+' '+w[1][0]+'.':w[0]};
 const short=n=>{const w=String(n||'').split(' '), dup=mgrs().filter(x=>x!==n&&x.split(' ')[0]===w[0]).length; return dup&&w[1]?w[0].slice(0,3)+' '+w[1][0]:w[0].slice(0,5)};
 function notesBlock(c){const nt=c.nt||[]; if(!nt.length) return '';
@@ -1317,6 +1322,45 @@ function resultsHtml(name){if(!DEMO){loadRes(); return `<div class="muted" style
    <div class="rs-note">${SL.note}</div></div>
  </div>`}
 const PER_DAY={'Караганда':2,'Астана':1,'Алматы':1};
+function grPeople(ym){st.grP=st.grP||{}; const key=st.city+'|'+ym; if(!st.grP[key]){const g=grEdit(ym), set=new Set(mgrs()); for(const l of Object.values(g)) for(const n of l) set.add(n); st.grP[key]=[...set]} return st.grP[key]}
+function grOthers(ym){const here=grPeople(ym); return [...new Set([...Object.entries(D.cities).filter(([c])=>c!==st.city).flatMap(([c,v])=>v.managers),...(D.extra_staff||[])])].filter(n=>!here.includes(n))}
+function grAddBox(ym,tag){const o=grOthers(ym); return `<div class="grbox"><b>Добавить менеджера</b>${o.length?`<div class="chips" style="margin-top:6px">${o.map(n=>`<button type="button" class="chip" data-gradd="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}<div class="grrow"><input class="field" id="grNew${tag}" placeholder="Или впишите имя и фамилию"><button type="button" class="act" data-gradd-x="${tag}" style="background:#8a4b24;color:#fff">Добавить</button></div></div>`}
+function isWknd(ym,d){const [y,m]=ym.split('-').map(Number), w=new Date(y,m-1,d).getDay(); return w===0||w===6}
+function autoPanel(ym){const A=st.ga=st.ga||{}, ppl=grPeople(ym); A.sel=A.sel||{}; A.q=A.q||{};
+ const base=PER_DAY[st.city]||1, wd=A.lite?1:base, we=(A.lite?2:base)+(A.w3?1:0);
+ return `<div class="card grpanel"><b>Автозаполнение пустых дней</b><div class="muted" style="font-size:12.5px;margin:4px 0 8px">Отметьте, кто работает в этом месяце. Можно задать человеку точное число дней, остальным дни распределятся поровну.</div>
+ ${ppl.map(n=>`<div class="grp"><label><input type="checkbox" data-gasel="${esc(n)}"${A.sel[n]!==false?' checked':''}> <i style="background:${colorOf(n)}"></i>${esc(n)}</label><input class="field" type="number" min="0" max="31" inputmode="numeric" placeholder="дней" data-gaq="${esc(n)}" value="${A.q[n]??''}"></div>`).join('')}
+ ${A.add?grAddBox(ym,'A'):`<button type="button" class="aline" data-gaaddtog="1">＋ Добавить менеджера (замена, командировка)</button>`}
+ <label class="grck"><input type="checkbox" data-gaw3="1"${A.w3?' checked':''}> В выходные на 1 человека больше</label>
+ <label class="grck"><input type="checkbox" data-galite="1"${A.lite?' checked':''}> В будни 1 человек, в выходные 2</label>
+ <div class="muted" style="font-size:12.5px;margin:4px 2px 8px">Получится: в будни ${wd}, в выходные ${we}.</div>
+ <button type="button" class="act green" id="autoGo" style="width:100%">Заполнить пустые дни</button><button type="button" class="aline" data-gaclose="1">Закрыть</button></div>`}
+function autoSched2(ym){const A=st.ga||{}, g=grEdit(ym), ppl=grPeople(ym).filter(n=>(A.sel||{})[n]!==false); if(!ppl.length) return 0;
+ const base=PER_DAY[st.city]||1, kWd=A.lite?1:base, kWe=(A.lite?2:base)+(A.w3?1:0);
+ const [y,m]=ym.split('-').map(Number), nd=new Date(y,m,0).getDate(), cnt={}, run={}; ppl.forEach(p=>{cnt[p]=0;run[p]=0});
+ for(let d=1;d<=nd;d++) for(const p of g[String(d)]||[]) if(p in cnt) cnt[p]++;
+ let slots=0; for(let d=1;d<=nd;d++){if(!(g[String(d)]||[]).length) slots+=Math.min(isWknd(ym,d)?kWe:kWd,ppl.length)}
+ const fixed=ppl.filter(p=>num((A.q||{})[p])>0), free=ppl.filter(p=>!fixed.includes(p)), tgt={};
+ let left=slots+ppl.reduce((a,p)=>a+cnt[p],0); fixed.forEach(p=>{tgt[p]=num(A.q[p]); left-=tgt[p]}); free.forEach(p=>tgt[p]=Math.max(0,left)/(free.length||1));
+ let filled=0;
+ for(let d=1;d<=nd;d++){const key=String(d); let l=g[key]||[];
+  if(!l.length){const k=Math.min(isWknd(ym,d)?kWe:kWd,ppl.length);
+   const need=p=>(tgt[p]||0)-cnt[p];
+   const pick=[...ppl].filter(p=>need(p)>0.0001||!fixed.includes(p)).sort((a,b)=>((run[a]>=3)-(run[b]>=3))||(need(b)/(tgt[b]||1)-need(a)/(tgt[a]||1))||(cnt[a]-cnt[b])).slice(0,k);
+   g[key]=pick; l=pick; pick.forEach(p=>cnt[p]++); if(pick.length) filled++}
+  for(const p of ppl) run[p]=l.includes(p)?run[p]+1:0}
+ return filled}
+function builderScr(ym){const B=st.gb, g=B.g, ppl=B.ppl, [y,mm]=ym.split('-').map(Number), nd=new Date(y,mm,0).getDate();
+ if(B.step===1) return `<div class="card grpanel"><b>Собрать график вручную · шаг 1</b><div class="muted" style="font-size:12.5px;margin:4px 0 8px">Выберите, кто работает в этом месяце.</div>
+  ${grPeople(ym).map(n=>`<label class="grp"><span><input type="checkbox" data-gbsel="${esc(n)}"${ppl.includes(n)?' checked':''}> <i style="background:${colorOf(n)}"></i>${esc(n)}</span></label>`).join('')}
+  ${B.add?grAddBox(ym,'B'):`<button type="button" class="aline" data-gbaddtog="1">＋ Добавить менеджера (новичок, командировка, замена)</button>`}
+  <button type="button" class="act green" data-gbnext="1" style="width:100%;margin-top:8px">Дальше: расставить по дням</button><button type="button" class="aline" data-gbcancel="1">Отмена</button></div>`;
+ let rows=''; for(let d=1;d<=nd;d++){const l=g[String(d)]||[], dt=new Date(y,mm-1,d), we=isWknd(ym,d);
+  rows+=`<div class="gbd${we?' we':''}"><span class="gbt">${d} <small>${dt.toLocaleDateString('ru-RU',{weekday:'short'})}</small></span><div class="gbn">${ppl.map(n=>`<button type="button" class="gbc${l.includes(n)?' on':''}" data-gbd="${d}|${esc(n)}" style="--c:${colorOf(n)}">${esc(short(n))}</button>`).join('')}</div></div>`}
+ const cnt={}; for(const l of Object.values(g)) for(const n of l) cnt[n]=(cnt[n]||0)+1;
+ return `<div class="card grpanel"><b>Собрать график вручную · шаг 2</b><div class="muted" style="font-size:12.5px;margin:4px 0 8px">Нажимайте на имена, кто работает в какой день. Потом «Утвердить».</div>
+  <div class="legend" style="margin-bottom:8px">${ppl.map(n=>`<span><i style="background:${colorOf(n)}"></i>${esc(first(n))} · ${cnt[n]||0}</span>`).join('')}</div>${rows}
+  <button type="button" class="act green" data-gbok="1" style="width:100%;margin-top:10px">Утвердить график</button><button type="button" class="aline" data-gbback="1">← Назад к выбору людей</button></div>`}
 function autoSched(ym){const g=grEdit(ym), people=mgrs(), k=Math.min(PER_DAY[st.city]||1,people.length); if(!people.length) return 0;
  const [y,m]=ym.split('-').map(Number), nd=new Date(y,m,0).getDate(), cnt={}, run={}; people.forEach(p=>{cnt[p]=0;run[p]=0});
  for(let d=1;d<=nd;d++) for(const p of g[String(d)]||[]) if(p in cnt) cnt[p]++;
@@ -1577,15 +1621,15 @@ function canEd(){return (S.ed||[]).includes(st.city)}
 function grEdit(ym){st.grE=st.grE||{}; const key=st.city+'|'+ym; if(!st.grE[key]) st.grE[key]=JSON.parse(JSON.stringify(((C().gr||{})[ym])||{})); return st.grE[key]}
 function dayTitle(){const [y,m]=st.gym.split('-').map(Number); return new Date(y,m-1,st.sday).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}
 function daySheet(){const g=grEdit(st.gym), l=g[String(st.sday)]||[];
- return `<div class="muted" style="margin:0 2px 10px">Отметьте, кто работает в этот день</div>${mgrs().map(n=>`<button type="button" class="sdn${l.includes(n)?' on':''}" data-sdn="${esc(n)}"><i style="background:${colorOf(n)}"></i>${esc(n)}<span>${l.includes(n)?'✓':''}</span></button>`).join('')}<button type="button" class="btn" id="dayDone">Готово</button>`}
+ return `<div class="muted" style="margin:0 2px 10px">Отметьте, кто работает в этот день</div>${grPeople(st.gym).map(n=>`<button type="button" class="sdn${l.includes(n)?' on':''}" data-sdn="${esc(n)}"><i style="background:${colorOf(n)}"></i>${esc(n)}<span>${l.includes(n)?'✓':''}</span></button>`).join('')}<button type="button" class="btn" id="dayDone">Готово</button>`}
 function schedScr(){ const c=C(), yms=Object.keys(c.gr||{}).sort(); st.gym=st.gym&&yms.includes(st.gym)?st.gym:(yms[0]||new Date().toISOString().slice(0,7)); const ed=canEd();
  const g=ed?grEdit(st.gym):((c.gr||{})[st.gym]||{});
  setMain(ed&&st.grDirty?'Сохранить график':null, ()=>submit({a:'sched', ym:st.gym, days:grEdit(st.gym)}));
  const cnt={}; for(const l of Object.values(g)) for(const n of l) cnt[n]=(cnt[n]||0)+1;
  return hero('График', esc(st.city))+`<div class="chips">${yms.map(x=>`<button type="button" class="chip${x===st.gym?' on':''}" data-gym="${x}">${ymTitle(x)}</button>`).join('')}</div>
-  ${ed?'<div class="muted" style="margin:6px 4px">Нажмите на день, чтобы отметить, кто работает. Потом «Сохранить график».</div><button type="button" class="btn ghost" id="autoGr" style="margin:4px 0 10px">✨ Заполнить пустые дни автоматически</button>':'<div class="muted" style="margin:6px 4px">Только просмотр. Меняет график старший менеджер.</div>'}
-  <div class="card">${calGrid(st.gym,(d,isT)=>{const l=g[String(d)]||[]; return `<div class="cd big${isT?' today':''}${ed?' ed':''}" data-sday="${d}"><span>${d}</span><div class="nms">${l.map(n=>`<em style="background:${colorOf(n)}">${esc(short(n))}</em>`).join('')}</div></div>`})}
-  <div class="legend">${mgrs().map(n=>`<span><i style="background:${colorOf(n)}"></i>${esc(first(n))} · ${cnt[n]||0}</span>`).join('')}</div></div>`}
+  ${ed?(st.gb?builderScr(st.gym):`<div class="muted" style="margin:6px 4px">Нажмите на день, чтобы отметить, кто работает. Потом «Сохранить график».</div><div class="grbtns"><button type="button" class="btn ghost${st.ga&&st.ga.open?' on':''}" id="autoGr">✨ Заполнить пустые дни автоматически</button><button type="button" class="btn ghost" id="buildGr">🧩 Собрать график вручную</button></div>${st.ga&&st.ga.open?autoPanel(st.gym):''}`):'<div class="muted" style="margin:6px 4px">Только просмотр. Меняет график старший менеджер.</div>'}
+  <div class="card"${st.gb?' style="display:none"':''}>${calGrid(st.gym,(d,isT)=>{const l=g[String(d)]||[]; return `<div class="cd big${isT?' today':''}${ed?' ed':''}" data-sday="${d}"><span>${d}</span><div class="nms">${l.map(n=>`<em style="background:${colorOf(n)}">${esc(short(n))}</em>`).join('')}</div></div>`})}
+  <div class="legend">${[...new Set([...mgrs(),...Object.keys(cnt)])].map(n=>`<span><i style="background:${colorOf(n)}"></i>${esc(first(n))} · ${cnt[n]||0}</span>`).join('')}</div></div>`}
 
 // --- промежуточный ---
 function midScr(){const c=C(); setMain('Отправить отчёт', ()=>{const ph=phPayload('mid'); if(ph===null) return; submit({a:'mid', ph})});
@@ -1702,7 +1746,19 @@ document.addEventListener('click',e=>{
  const sday=e.target.closest('[data-sday]'); if(sday){if(!canEd()) return; st.sday=+sday.dataset.sday; openSheet('day'); return}
  const sdn=e.target.closest('[data-sdn]'); if(sdn){const ym=st.gym, d=String(st.sday), g=grEdit(ym); const l=g[d]||[], n=sdn.dataset.sdn; g[d]=l.includes(n)?l.filter(x=>x!==n):[...l,n]; st.grDirty=1; drawSheet(); return}
  if(e.target.id==='dayDone'){closeSheet(); render(); return}
- if(e.target.closest('#autoGr')){const n=autoSched(st.gym); toast(n?`Заполнено дней: ${n}. Проверьте и сохраните`:'Пустых дней нет'); if(n){st.grDirty=1; render()} return}
+ if(e.target.closest('#autoGr')){st.ga=st.ga||{}; st.ga.open=!st.ga.open; render(); return}
+ if(e.target.closest('[data-gaclose]')){st.ga.open=false; render(); return}
+ if(e.target.closest('[data-gaaddtog]')){st.ga.add=1; render(); return}
+ if(e.target.closest('#autoGo')){document.querySelectorAll('[data-gaq]').forEach(i=>st.ga.q[i.dataset.gaq]=i.value); const n=autoSched2(st.gym); toast(n?`Заполнено дней: ${n}. Проверьте и сохраните`:'Пустых дней нет'); if(n){st.grDirty=1; st.ga.open=false; render()} return}
+ if(e.target.closest('#buildGr')){const ym=st.gym, g=JSON.parse(JSON.stringify(grEdit(ym))); const used=new Set(); for(const l of Object.values(g)) l.forEach(n=>used.add(n)); st.gb={step:1, g, ppl:grPeople(ym).filter(n=>mgrs().includes(n)||used.has(n))}; render(); return}
+ if(e.target.closest('[data-gbaddtog]')){st.gb.add=1; render(); return}
+ if(e.target.closest('[data-gbcancel]')){st.gb=null; render(); return}
+ if(e.target.closest('[data-gbnext]')){if(!st.gb.ppl.length) return toast('Выберите хотя бы одного человека'); st.gb.step=2; window.scrollTo(0,0); render(); return}
+ if(e.target.closest('[data-gbback]')){st.gb.step=1; render(); return}
+ const gbd=e.target.closest('[data-gbd]'); if(gbd){const [d,n]=gbd.dataset.gbd.split('|'); const l=st.gb.g[d]||[]; st.gb.g[d]=l.includes(n)?l.filter(x=>x!==n):[...l,n]; gbd.classList.toggle('on'); const y=window.scrollY; render(); window.scrollTo(0,y); return}
+ if(e.target.closest('[data-gbok]')){const key=st.city+'|'+st.gym; st.grE[key]=st.gb.g; st.gb=null; st.grDirty=1; window.scrollTo(0,0); render(); toast('График собран. Нажмите «Сохранить график»'); return}
+ const gadd=e.target.closest('[data-gradd]'); if(gadd){const n=gadd.dataset.gradd; const P=grPeople(st.gym); if(!P.includes(n)) P.push(n); if(st.gb&&!st.gb.ppl.includes(n)) st.gb.ppl.push(n); if(st.ga){st.ga.sel[n]=true; st.ga.add=0} if(st.gb) st.gb.add=0; render(); return}
+ const gaddx=e.target.closest('[data-gradd-x]'); if(gaddx){const inp=$('grNew'+gaddx.dataset.graddX); const n=((inp||{}).value||'').trim(); if(!n) return toast('Впишите имя'); const P=grPeople(st.gym); if(!P.includes(n)) P.push(n); if(st.gb&&!st.gb.ppl.includes(n)) st.gb.ppl.push(n); if(st.ga){st.ga.sel[n]=true; st.ga.add=0} if(st.gb) st.gb.add=0; render(); return}
  const gym=e.target.closest('[data-gym]'); if(gym){st.gym=gym.dataset.gym; render(); return}
  const ri=e.target.closest('[data-item]'); if(ri){st.ik=+ri.dataset.item; openSheet('item'); return}
  const qb=e.target.closest('[data-iq]'); if(qb){const i=sale.items[st.ik]; if(i){i.q=Math.max(1,iq(i)+ +qb.dataset.iq)} drawSheet(); refreshSale(); return}
