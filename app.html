@@ -551,6 +551,10 @@ body.busy #fallback,body.busy [data-rpbulk],body.busy [data-rpto]{opacity:.5;poi
 .inf{margin:14px 4px;color:#54708c}.sec .inf{margin:0}.inf .stat,.inf .dd>summary{display:flex;align-items:baseline;border:0;background:none;padding:5px 0;font-size:15px;color:#54708c}.inf .stat>span,.inf .dd>summary>span{flex:1;display:flex;align-items:baseline;gap:6px}.inf .stat>span:after,.inf .dd>summary>span:after{content:'';flex:1;border-bottom:2px dotted currentColor;opacity:.4;margin-right:6px}.inf .stat b,.inf .dd>summary>b{font-weight:650;color:inherit}.inf .dd{border:0}.inf .dd>summary>b:after{content:' ▸';font-size:12px;opacity:.6}.inf .dd[open]>summary>b:after{content:' ▾'}
 .sec[data-cs] .cltile{aspect-ratio:auto;height:76px;background-position:center 30%}.sec[data-cs] .cltile span{padding:16px 4px 5px;font-size:11.5px}.sec[data-cs] .cltile.on{box-shadow:0 0 0 3px #1c7ed6,0 4px 14px rgba(0,0,0,.2)}.sec[data-cs] .cltile.on::after{background:#1c7ed6;box-shadow:0 0 0 2px #fff}
 .sec .ldh>summary{display:flex;justify-content:flex-end;gap:4px;text-align:right}
+.toast.ok{background:#2b8a3e}
+#actw{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;background:rgba(40,28,18,.18)}#actw span{background:var(--bg);color:var(--ink);padding:14px 20px;border-radius:16px;font-weight:600;box-shadow:0 12px 34px -12px rgba(0,0,0,.45)}
+#actb{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(40,28,18,.42)}
+.actc{width:100%;max-width:360px;background:var(--bg);color:var(--ink);border-radius:22px;padding:22px 18px 18px;text-align:center;box-shadow:0 20px 50px -16px rgba(0,0,0,.5)}.actc>i{display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:#37b24d;color:#fff;font-style:normal;font-size:28px;font-weight:700}.actc.warn>i{background:#f59f00}.actc.bad>i{background:#e03131}.actc>b{font-size:20px}.actc>p{margin:8px 0 16px;font-size:15px;line-height:1.4;white-space:pre-line}.actc>button{width:100%;margin-top:8px}.actc>.btn.ghost{color:var(--ink);font-size:15px}
 </style></head><body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
@@ -596,20 +600,69 @@ const num = v => parseInt(String(v||'').replace(/\D/g,'')) || 0;
 const $ = id => document.getElementById(id);
 const CIMG = {'Караганда':'karaganda','Астана':'astana','Алматы':'almaty'};
 const C = () => S.cities[st.city] || {};
-function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600);tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('error')}
+function toast(t,ok){const e=$('toast');e.textContent=t;e.classList.toggle('ok',!!ok);e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600);tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred(ok?'success':'error')}
 function chips(name, opts, sel, multi){const fee=name==='paym'?(D.fees||{}):{}; return `<div class="chips ch-${esc(name)}">${opts.map(o=>`<button type="button" class="chip${(multi?sel.includes(o):sel===o)?' on':''}" data-chip="${esc(name)}" data-v="${esc(o)}">${esc(o)}${fee[o]?`<small class="fee">${esc(fee[o])}</small>`:''}</button>`).join('')}</div>`}
 
 // ---------- главная кнопка ----------
-let mainAction = null;
-function setMain(label, fn){mainAction=fn;
+let mainAction = null, mainLabel = '';
+function mainShow(){setMain(mainLabel, mainAction)}
+function setMain(label, fn){mainAction=fn; mainLabel=label;
  if(tg&&tg.MainButton){ if(label&&!st.sheet){tg.MainButton.setParams({text:label,color:'#8a4b24',text_color:'#ffffff'});tg.MainButton.show()} else tg.MainButton.hide() }
  else { const b=$('fallback'); b.textContent=label||''; b.style.display=label&&!st.sheet?'block':'none' } }
-if(tg){tg.MainButton.onClick(()=>mainAction&&mainAction());tg.BackButton.onClick(()=>go('home'))}
-$('fallback').onclick=()=>mainAction&&mainAction();
-function submit(data){data.city=st.city; const s=JSON.stringify(data);
- if(s.length>4000){toast('Слишком много данных, сократите комментарий');return}
- if(tg&&tg.sendData) tg.sendData(s); else toast('Откройте через Telegram: '+s.slice(0,80))}
-function go(screen){closeSheet(true); st.screen=screen; if(tg){screen==='home'?tg.BackButton.hide():tg.BackButton.show()} window.scrollTo(0,0); render(); const a=$('app'); a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter'); clearTimeout(go.t); go.t=setTimeout(()=>a.classList.remove('enter'),900)}
+if(tg){tg.MainButton.onClick(()=>mainAction&&!ACT.busy&&!$("actb")&&mainAction());tg.BackButton.onClick(()=>go('home'))}
+$('fallback').onclick=()=>mainAction&&!ACT.busy&&!$("actb")&&mainAction();
+// Действия уходят боту напрямую, приложение остаётся открытым (tg.sendData по правилам Telegram его закрывает).
+// У каждого действия свой номер rid: повтор с тем же номером бот второй раз не записывает.
+const ACT={busy:false,last:{}};
+const actRid=()=>Date.now().toString(36)+'-'+[...crypto.getRandomValues(new Uint8Array(9))].map(x=>x.toString(36)).join('');
+const actNew=d=>['sale','ret','exp','note_add','open','close','mid'].includes(d.a)&&!d.edit; // создают новую запись, их дубль недопустим
+async function submit(data){if(ACT.busy) return; data.city=st.city; const s=JSON.stringify(data), key=st.city+'|'+data.a, L=ACT.last[key];
+ // прошлая попытка осталась без ответа: то же самое шлём с тем же номером, исправленное с пометкой prev
+ const rid=L&&L.s===s?L.rid:actRid(), prev=L&&L.s!==s&&actNew(data)?L.rid:undefined;
+ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+ actBusy(true); let j=null; try{j=await actSend(rid,data,prev)}catch(_){} actBusy(false);
+ if(!j){ACT.last[key]={s,rid};
+  const chat=tg&&tg.sendData&&JSON.stringify({...data,rid,prev}).length<4000;
+  return actBox('bad','Связь с ботом прервалась','Всё, что вы заполнили, сохранено. Нажмите «Повторить»: если бот уже успел записать, второй раз он не запишет.',[['Повторить',()=>submit(data)],...(chat?[['Через чат (приложение закроется)',()=>tg.sendData(JSON.stringify({...data,rid,prev}))]]:[]),['Вернуться',()=>{}]])}
+ delete ACT.last[key]; if(j.state) actState(j.state);
+ if(j.ok&&j.edit) return editOpen(j.edit);
+ if(j.ok){actDone(data); const t=j.msg||'Готово';
+  if(prev&&j.old) return actBox('ok','Уже было записано','Прошлая отправка всё-таки дошла, поэтому последние исправления в неё не вошли. '+t);
+  return ['note_done','sched','sale_cancel','exp'].includes(data.a)?toast(t,1):actBox('ok','Готово',t)}
+ if(j.chat){actDone(data); return actBox('warn','Осталось фото',j.msg)}
+ if(st.screen==='close') {const y=window.scrollY; render(); window.scrollTo(0,y)}
+ actBox(j.unk?'warn':'bad',j.unk?'Проверьте, записалось ли':'Не записано',j.msg||j.err||'Попробуйте ещё раз')}
+async function actSend(rid,d,prev){const t0=Date.now(); let n=0;
+ const once=async()=>{const ac=new AbortController(), t=setTimeout(()=>ac.abort(),30000);
+  try{const r=await fetch(S.up+'/act',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',rid,prev,d})});
+   const j=await r.json(); if(r.status===403) return {ok:false,msg:'Бот не узнал это приложение. Нажмите /start в чате с ботом и откройте приложение новой кнопкой.'}; if(!r.ok) throw new Error('http '+r.status); return j} finally{clearTimeout(t)}};
+ while(true){let j=null; if(S.up) try{j=await once()}catch(_){}
+  if(j&&!j.wait) return j;
+  if(Date.now()-t0>(j?150000:25000)) return null;
+  if(!j){n++; await upFresh(); await new Promise(r=>setTimeout(r,Math.min(6000,1500*n)))}}}
+function actBusy(on){ACT.busy=on; let e=$('actw'); if(on&&!e){e=document.createElement('div'); e.id='actw'; e.innerHTML='<span><i class="spin"></i>Отправляю…</span>'; document.body.appendChild(e)} if(!on&&e) e.remove();
+ try{if(tg&&tg.MainButton){on?tg.MainButton.showProgress(false):tg.MainButton.hideProgress()}}catch(_){}}
+function actBox(kind,title,text,btns){const o=$('actb'); if(o) o.remove(); const e=document.createElement('div'); e.id='actb'; btns=btns||[['Хорошо',()=>{}]];
+ e.innerHTML=`<div class="actc ${kind}"><i>${{ok:'✓',warn:'!',bad:'✕'}[kind]}</i><b>${esc(title)}</b><p>${esc(text)}</p>${btns.map((b,k)=>`<button type="button" class="${k?'btn ghost':'btn'}" data-actb="${k}">${esc(b[0])}</button>`).join('')}</div>`;
+ e.onclick=x=>{const b=x.target.closest('[data-actb]'); if(!b) return; x.stopPropagation(); e.remove(); mainShow(); btns[+b.dataset.actb][1]()};
+ document.body.appendChild(e); if(tg&&tg.MainButton) tg.MainButton.hide(); else $('fallback').style.display='none';
+ try{tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred({ok:'success',warn:'warning',bad:'error'}[kind])}catch(_){}}
+// свежие данные бота вместо перезапуска приложения; ключ аватарок остаётся прежним
+function actState(x){const up=S.up; Object.assign(S,x); if(!x.up) S.up=up; delete S.edit; Object.assign(D,{cities:S.cfg||{},cash_out_to:S.out_to||[],extra_staff:S.xs||[]})}
+// после успеха чистим только то, что отправили
+function actDone(d){const a=d.a; let to=st.screen;
+ if(a==='sale'){if(st.editId) to='home'; saleReset(); BY.b=null; CT.items=null; RP.items=null; R.data=null}
+ if(a==='sale_cancel'){R.data=null; closeSheet()}
+ if(a==='ret'){retReset(); R.data=null}
+ if(a==='open'||a==='close'){for(const k of ['staff','extra','ld','cl','early','cnote']) delete st[k]; to='home'}
+ if(a==='sched'){if(st.grE) delete st.grE[st.city+'|'+d.ym]; st.grDirty=0; st.grUndo=null}
+ if(PHS[a]) PH[a]=null; if(['open','close'].includes(a)) for(const k in cash) delete cash[k];
+ if(to!==st.screen||['sale','ret','mid','exp','note_add'].includes(a)) return go(to);
+ const y=window.scrollY; render(); window.scrollTo(0,y)}
+function saleReset(){for(const k in sale) delete sale[k]; Object.assign(sale,{type:'Продажа',items:[],pay:{},payOrder:[],ch:'Оффлайн',get:'Забрал в шоуруме'}); st.editId=st.editN=null; st.dlWarn=''; st.allAddr=0; window._payDirty=null}
+function retReset(){Object.assign(R,{q:'',sel:null,pick:{},manual:false,mi:[{n:'',s:'',o:0}],when:'',reason:'',rx:'',note:'',ref:{},refOrder:[],phone:'',name:'',data:null,err:''})}
+function editOpen(E){closeSheet(true); saleReset(); editLoad(E); PH.sale=null; go('sale')}
+function go(screen){if(ACT.busy) return; if(st.editId&&screen!=='sale') saleReset(); closeSheet(true); st.screen=screen; if(tg){screen==='home'?tg.BackButton.hide():tg.BackButton.show()} window.scrollTo(0,0); render(); const a=$('app'); a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter'); clearTimeout(go.t); go.t=setTimeout(()=>a.classList.remove('enter'),900)}
 
 // ---------- касса по купюрам ----------
 const cash = {};
@@ -2043,14 +2096,14 @@ document.addEventListener('input',e=>{
  if(st.screen==='sale'&&(e.target.dataset.pay!==undefined||e.target.id==='given'||e.target.id==='certv')){readSale(); const pm=e.target.dataset.pay; const v=fmtIn(e.target.value); if(v!==e.target.value){e.target.value=v; try{e.target.setSelectionRange(v.length,v.length)}catch(_){}} window._payDirty=pm||'_'}
 });
 if(tg){tg.ready(); tg.expand(); try{if(tg.isFullscreen) tg.exitFullscreen()}catch(_){} try{if(['tdesktop','macos','windows','linux'].includes(tg.platform)&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')){const fb=document.createElement('button'); fb.type='button'; fb.id='fsbtn'; fb.style.cssText='position:fixed;right:12px;top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 10px);z-index:9999;border:0;border-radius:10px;padding:6px 10px;font:600 12px system-ui;background:rgba(42,26,16,.55);backdrop-filter:blur(6px);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)'; const lab=()=>fb.textContent=tg.isFullscreen?'⤡ Окном':'⤢ На весь экран'; lab(); fb.onclick=()=>{try{tg.isFullscreen?tg.exitFullscreen():tg.requestFullscreen()}catch(_){}}; tg.onEvent&&tg.onEvent('fullscreenChanged',lab); document.body.appendChild(fb)}}catch(_){} try{tg.disableVerticalSwipes()}catch(_){} try{tg.setHeaderColor('#2a1a10')}catch(_){}}
-if(S.edit){const E=S.edit; st.city=S.me||st.city; st.screen='sale'; st.editId=E.id; st.editN=E.n;
+function editLoad(E){st.editId=E.id; st.editN=E.n;
  Object.assign(sale,{type:E.type||'Продажа', ip:E.ip||'', to:E.to||'', phone:E.phone||'', name:E.name||'', note:E.note||''});
  sale.items=(E.items||[]).map(([n,p,d,sh,k])=>({n,p,d:0,dx:d,dp:0,q:1,s:sh,k}));
  sale.payOrder=[]; sale.pay={}; sale.payNote={}; for(const [m,v,nt] of (E.pay||[])){sale.payOrder.push(m); sale.pay[m]=v; if(nt) sale.payNote[m]=nt}
  if((E.ch||'').startsWith('Другое: ')){sale.ch='Другое'; sale.chx=E.ch.slice(8)} else sale.ch=E.ch||'Оффлайн';
  if(SOURCES.includes(E.src)) sale.src=E.src; else if(E.src){sale.src='Другое'; sale.srcx=E.src}
- if(E.addr){sale.get='Доставка'; sale.dl={raw:E.addr, note:E.addr}} else if((sale.note||'').startsWith('Самовывоз. ')||sale.note==='Самовывоз.'){sale.get='Самовывоз позже'; sale.note=sale.note.replace(/^Самовывоз\.\s*/,'')}
- if(tg) tg.BackButton.hide()}
+ if(E.addr){sale.get='Доставка'; sale.dl={raw:E.addr, note:E.addr}} else if((sale.note||'').startsWith('Самовывоз. ')||sale.note==='Самовывоз.'){sale.get='Самовывоз позже'; sale.note=sale.note.replace(/^Самовывоз\.\s*/,'')}}
+if(S.edit){st.city=S.me||st.city; st.screen='sale'; editLoad(S.edit); if(tg) tg.BackButton.hide()}
 render();
 loadAvatars();
 document.addEventListener('focusin',e=>{const t=e.target; if(t&&t.dataset&&(t.dataset.pay!==undefined||t.id==='given'||t.id==='postAmt')&&t.value) setTimeout(()=>{try{t.select()}catch(_){}},0)});
