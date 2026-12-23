@@ -530,15 +530,18 @@ body.busy .mbtn,body.busy [data-rpbulk],body.busy [data-rpto]{opacity:.5;pointer
 .dsum{margin:10px 2px 2px;font-size:14px;color:var(--mut)}.dsum b{color:var(--ink)}
 .known{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent)}.known small{display:block;color:var(--mut);font-size:12px}
 
-.drum{position:relative;display:flex;align-items:center;gap:4px;margin:12px 0 4px;user-select:none;-webkit-user-select:none}
-.drv{position:relative;flex:1;height:64px;overflow:hidden;perspective:520px;touch-action:pan-y;cursor:grab;border-radius:16px;background:color-mix(in srgb,var(--card,#fff) 70%,transparent);box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
+.drum{position:relative;display:flex;align-items:center;gap:2px;margin:12px 0 6px;padding:2px 4px;user-select:none;-webkit-user-select:none;background:var(--card,#fff);border-radius:18px;box-shadow:0 6px 20px -14px rgba(60,40,20,.5)}
+.drv{position:relative;isolation:isolate;flex:1;min-width:0;height:104px;overflow:hidden;touch-action:pan-y;cursor:grab}
 .drv:active{cursor:grabbing}
-.drt{position:absolute;left:0;top:6px;height:52px;display:flex;will-change:transform}
-.dri{flex:0 0 96px;height:52px;margin:0 3px;box-sizing:border-box;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:hsl(var(--h) 55% 92%);color:hsl(var(--h) 45% 28%);transform-origin:50% 50%;will-change:transform,opacity;border:1.5px solid transparent;transition:border-color .2s,background .2s}
-.dri b{font-size:15px;font-weight:650;line-height:1.1}.dri small{font-size:11px;opacity:.75;margin-top:2px}
-.dri.on{background:hsl(var(--h) 60% 42%);color:#fff;border-color:hsl(var(--h) 60% 34%);box-shadow:0 6px 14px -8px hsl(var(--h) 60% 30%)}
-.drv::before,.drv::after{content:"";position:absolute;top:0;bottom:0;width:38px;z-index:2;pointer-events:none}
-.drv::before{left:0;background:linear-gradient(90deg,var(--bg,#f3eee7),transparent)}.drv::after{right:0;background:linear-gradient(-90deg,var(--bg,#f3eee7),transparent)}
+.drt{position:absolute;left:50%;top:0;height:100%}
+.dri{position:absolute;left:-33px;top:19px;width:66px;height:76px;box-sizing:border-box;border-radius:12px;display:flex;flex-direction:column;align-items:center;padding-top:9px;background:hsl(var(--h) 82% 95%);color:#2b2523;transform-origin:50% 50%;will-change:transform,opacity;cursor:pointer}
+.dri b{font-size:16px;font-weight:700;line-height:1.1}.dri small{font-size:11.5px;opacity:.72;margin-top:3px;font-variant-numeric:tabular-nums}
+.dri i{position:absolute;left:50%;bottom:7px;width:22px;margin-left:-11px;border-radius:3px;background:rgba(60,50,60,.32)}
+.dri.on{background:#1a1817;color:#fff}.dri.on small{opacity:.9}.dri.on i{background:rgba(255,255,255,.72)}
+.dri.ys::before{content:"";position:absolute;left:-3px;top:0;bottom:0;width:12px;border-left:4px solid #e5484d;border-radius:12px 0 0 12px}
+.dri .dry{position:absolute;left:2px;right:0;top:-15px;font:700 11.5px/13px inherit;font-size:11.5px;color:#e5484d;text-align:center;letter-spacing:.06em;font-style:normal}
+.grlog{margin:12px 4px 0;font-size:13px;color:#7b7168}.grlog summary{cursor:pointer;margin-top:6px}.grlog summary span{background:rgba(0,0,0,.07);border-radius:9px;padding:0 7px;font-size:12px}.grli{padding:7px 0;border-bottom:1px solid rgba(0,0,0,.07);color:var(--ink)}.grli small{display:block;color:#8a8176}
+.gbx{flex:0 0 28px;height:28px;align-self:center;border:0;border-radius:50%;background:rgba(224,49,49,.1);color:#e03131;font-size:12px;cursor:pointer}.gbx:disabled{opacity:.18}.grclr button:disabled{opacity:.35}
 .drar{flex:0 0 30px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:22px;opacity:.55;cursor:pointer}.drar:hover{opacity:1}
 .sthd{display:flex;align-items:center;gap:14px;margin:14px 2px 2px}.sthd b{font-size:24px;font-weight:750;letter-spacing:-.3px;line-height:1.15}
 .stav{flex:0 0 58px;height:58px;border-radius:50%;background:#c9a27e center/cover;color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:20px;box-shadow:0 4px 14px -6px rgba(0,0,0,.4)}
@@ -1041,7 +1044,7 @@ function secState(){ if(st.screen!=='sale') return formMarks(); try{readSale()}c
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.ctshow!==undefined){CT.show[t.dataset.ctshow]=t.checked; const y=window.scrollY; render(); window.scrollTo(0,y)}
  else if(t.dataset.gbsel!==undefined){const n=t.dataset.gbsel, P=st.gb.ppl; if(t.checked&&!P.includes(n)) P.push(n); if(!t.checked) st.gb.ppl=P.filter(x=>x!==n)}});
-document.addEventListener('input',e=>{if(st.screen==='close'){if(e.target.id==='early') st.early=e.target.value; if(e.target.id==='note') st.cnote=e.target.value} if(st.screen==='open'&&e.target.id==='note') st.onote=e.target.value; if(FORMS.includes(st.screen)) requestAnimationFrame(secState); if(e.target.dataset&&e.target.dataset.gaq!==undefined) st.ga.q[e.target.dataset.gaq]=e.target.value;
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.gaq!==undefined) gaClamp(e.target); if(st.screen==='close'){if(e.target.id==='early') st.early=e.target.value; if(e.target.id==='note') st.cnote=e.target.value} if(st.screen==='open'&&e.target.id==='note') st.onote=e.target.value; if(FORMS.includes(st.screen)) requestAnimationFrame(secState); if(e.target.dataset&&e.target.dataset.gaq!==undefined) st.ga.q[e.target.dataset.gaq]=e.target.value;
  if(e.target.id==='certq'){sale.certq=e.target.value; const el=$('certList'); if(el) el.innerHTML=certList()}
  if(e.target.id==='ctq'){CT.q=e.target.value; const y=window.scrollY, pos=e.target.selectionStart; render(); window.scrollTo(0,y); const n=$('ctq'); if(n){n.focus(); try{n.setSelectionRange(pos,pos)}catch(_){}}}});
 document.addEventListener('click',()=>{if(FORMS.includes(st.screen)) setTimeout(secState,0)});
@@ -1443,26 +1446,31 @@ function ymTitle(ym){const [y,m]=ym.split('-').map(Number); return ['январ�
 
 const MONF=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 // --- барабан (месяцы и т.п.): инерция, объём, доводка ---
-function drumHtml(id, items, sel){return `<div class="drum" data-drum="${id}"><button type="button" class="drar" data-drstep="-1" aria-label="Назад">‹</button><div class="drv"><div class="drt">${items.map(it=>`<div class="dri${it.k===sel?' on':''}" data-k="${esc(it.k)}" style="--h:${((it.m||1)*29+15)%360}"><b>${esc(it.t)}</b>${it.s?`<small>${esc(it.s)}</small>`:''}</div>`).join('')}</div></div><button type="button" class="drar" data-drstep="1" aria-label="Вперёд">›</button></div>`}
+const MON3=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'], YHUE=[262,3,205,140]; // оттенок карточки зависит от года
+function drumHtml(id, yms, sel, vals){const V=vals||{}, mx=Math.max(1,...yms.map(k=>+V[k]||0));
+ return `<div class="drum" data-drum="${id}"><button type="button" class="drar" data-drstep="-1" aria-label="Раньше">‹</button><div class="drv"><div class="drt">${yms.map((k,i)=>{const [y,m]=k.split('-').map(Number), seam=i&&yms[i-1].slice(0,4)!==k.slice(0,4);
+  return `<div class="dri${k===sel?' on':''}${seam?' ys':''}" data-k="${k}" style="--h:${YHUE[(y+3)%4]}">${seam?`<em class="dry">${y}</em>`:''}<b>${MON3[m-1]}</b><small>${y}</small><i style="height:${Math.round(4+12*(+V[k]||0)/mx)}px"></i></div>`}).join('')}</div></div><button type="button" class="drar" data-drstep="1" aria-label="Позже">›</button></div>`}
 function drumPick(id,k){if(id==='sym'){st.sym=k; st.rsDay=0; if(RESALL){DEMO=resMonth(k); DEMO._ym=k} render()} else if(id==='gym'){st.gym=k; render()} else if(id==='anym'){AN.ym=k; AN.data=null; AN.day=0; anLoad()}}
 function drumInit(){document.querySelectorAll('[data-drum]').forEach(el=>{if(el._dr) return; el._dr=1;
  const id=el.dataset.drum, v=el.querySelector('.drv'), t=el.querySelector('.drt'), its=[...t.children], n=its.length; if(!n) return;
- const W=102; let x=Math.max(0,its.findIndex(e=>e.classList.contains('on'))), raf=0, sel=x;
- const paint=()=>{const vw=v.clientWidth; t.style.transform=`translateX(${vw/2-(x+.5)*W}px)`; its.forEach((e,i)=>{const d=i-x, a=Math.abs(d); e.style.transform=`rotateY(${Math.max(-60,Math.min(60,-d*24))}deg) scale(${Math.max(.62,1-a*.13)})`; e.style.opacity=Math.max(.18,1-a*.26)})};
- const done=()=>{const k=Math.round(x); if(k!==sel){sel=k; its.forEach((e,i)=>e.classList.toggle('on',i===k)); setTimeout(()=>drumPick(id,its[k].dataset.k),120)}};
+ const W=70; let x=Math.max(0,its.findIndex(e=>e.classList.contains('on'))), raf=0, sel=x;
+ // карточки лежат на цилиндре: к краям уже, ниже и бледнее
+ const paint=()=>{const R=Math.max(120,Math.min(520,v.clientWidth/2-6)), th=W/R, c0=Math.max(0,Math.min(n-1,Math.round(x))); its.forEach((e,i)=>{const a=(i-x)*th, c=Math.cos(a); if(Math.abs(a)>1.42){e.style.visibility='hidden'; return}
+  e.style.visibility=''; e.style.transform=`translateX(${(R*Math.sin(a)).toFixed(1)}px) scale(${Math.max(.12,c).toFixed(3)},${(.72+.28*c).toFixed(3)})`; e.style.opacity=Math.max(.12,Math.min(1,c*1.25-.12)).toFixed(2); e.style.zIndex=Math.round(c*50); e.classList.toggle('on',i===c0)})};
+ const done=()=>{const k=Math.round(x); if(k!==sel){sel=k; setTimeout(()=>drumPick(id,its[k].dataset.k),120)}};
  const anim=(to)=>{cancelAnimationFrame(raf); to=Math.max(0,Math.min(n-1,to)); const x0=x, t0=performance.now(), dur=Math.min(650,260+Math.abs(to-x0)*90);
   const step=tm=>{const p=Math.min(1,(tm-t0)/dur), e=1-Math.pow(1-p,3); x=x0+(to-x0)*e; paint(); if(p<1) raf=requestAnimationFrame(step); else done()}; raf=requestAnimationFrame(step)};
  const fling=(vel)=>{cancelAnimationFrame(raf); let last=performance.now();
-  const step=tm=>{const dt=Math.min(40,tm-last); last=tm; x+=vel*dt; vel*=Math.pow(.994,dt); if(x<0||x>n-1){vel*=.5}
+  const step=tm=>{const dt=Math.min(40,tm-last); last=tm; x+=vel*dt; vel*=Math.pow(.9972,dt); if(x<0||x>n-1){vel*=.5}
    if(Math.abs(vel)<.002||x<-0.6||x>n-.4){anim(Math.round(x)); return} paint(); raf=requestAnimationFrame(step)}; raf=requestAnimationFrame(step)};
  let drag=null;
  v.addEventListener('pointerdown',e=>{cancelAnimationFrame(raf); drag={sx:e.clientX, x0:x, lt:performance.now(), lx:e.clientX, vel:0, moved:false}; v.setPointerCapture(e.pointerId)});
  v.addEventListener('pointermove',e=>{if(!drag) return; const dx=e.clientX-drag.sx; if(Math.abs(dx)>4) drag.moved=true; let nx=drag.x0-dx/W; if(nx<0) nx=nx/3; if(nx>n-1) nx=n-1+(nx-n+1)/3; x=nx; const tm=performance.now(), dt=tm-drag.lt; if(dt>0){drag.vel=.7*drag.vel+.3*(-(e.clientX-drag.lx)/W/dt); drag.lt=tm; drag.lx=e.clientX} paint()});
- const up=e=>{if(!drag) return; const d=drag; drag=null; if(!d.moved){const it=e.target.closest('.dri'); if(it) anim(its.indexOf(it)); else anim(Math.round(x)); return} if(performance.now()-d.lt>80) d.vel=0; fling(Math.max(-.03,Math.min(.03,d.vel)))};
+ const up=e=>{if(!drag) return; const d=drag; drag=null; if(!d.moved){const pt=document.elementFromPoint(e.clientX,e.clientY), it=pt&&pt.closest&&pt.closest('.dri'); if(it&&it.parentNode===t) anim(its.indexOf(it)); else anim(Math.round(x)); return} if(performance.now()-d.lt>80) d.vel=0; fling(Math.max(-.03,Math.min(.03,d.vel)))};
  v.addEventListener('pointerup',up); v.addEventListener('pointercancel',up);
  let wt=0; v.addEventListener('wheel',e=>{const dd=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY; if(!dd) return; e.preventDefault(); cancelAnimationFrame(raf); x=Math.max(-.3,Math.min(n-.7,x+dd/W*.6)); paint(); clearTimeout(wt); wt=setTimeout(()=>anim(Math.round(x)),140)},{passive:false});
  el.querySelectorAll('[data-drstep]').forEach(b=>b.addEventListener('click',()=>anim(Math.round(x)+(+b.dataset.drstep))));
- paint(); requestAnimationFrame(paint)})}
+ paint(); requestAnimationFrame(paint); if(window.ResizeObserver) new ResizeObserver(()=>paint()).observe(v)})}
 // --- дата тремя окошками: день · месяц · год ---
 const MONG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 function isoToday(){const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -1482,7 +1490,7 @@ function statsScr(){ setMain(null); const c=C(), ps=c.ps||{}, names=S.pv==='all'
  if(DEMO&&RESALL&&DEMO._ym!==sym){DEMO=resMonth(sym); DEMO._ym=sym}
  let h=hero('Личная статистика', esc(st.city))+(names.length>1?chips('sp0',names,st.sp).replace(/data-chip="sp0"/g,'data-sp-x').replace(/data-v="/g,'data-sp="'):'');
  h+=st.sp?`<div class="sthd"><i class="stav"${avStyle(st.sp)}>${esc(initials(st.sp))}</i><b>${esc(st.sp)}</b></div>`:'';
- h+=drumHtml('sym', stMonths().map(x=>{const [yy,mm]=x.split('-').map(Number); return {k:x,t:MONF[mm-1],s:String(yy),m:mm}}), sym);
+ h+=drumHtml('sym', stMonths(), sym, resSums(st.sp));
  h+=((S.an||[]).length?`<div class="lrs mobonly" style="margin-top:12px">${LR('an','trend','#1971c2','Аналитика точки','Продажи по дням, счета, менеджеры')}</div>`:'')+resultsHtml(st.sp)+`<button type="button" class="act salh" data-salhelp="1">Как считается зарплата</button>`+calHtml(st.sp,sym);
  if(!botM) return h+statCal(sym, c, {});
  h+=`<h2>Из бота (текущий месяц)</h2>`;
@@ -1532,6 +1540,8 @@ let RESALL=null;
 const cym=()=>{const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 async function loadRes(){ if(DEMO||DEMO_LOADING) return; DEMO_LOADING=true; try{RESALL=await loadEnc('s/res.bin')}catch(_){RESALL={}} DEMO=resMonth(st.sym||cym()); DEMO_LOADING=false; if(st.screen==='stats') render() }
 function resMonth(ym){const A=RESALL||{}, r=(A.d||{})._r||{}; if(A.m) return Object.assign({},A.m[ym]||{},{_pt:(A.pt||{})[ym]||{},_r:r}); return ym===A.ym?(A.d||{}):{_r:r}}
+// выручка человека по месяцам: высота столбиков на диске
+function resSums(n){const o={}; for(const [k,v] of Object.entries((RESALL||{}).m||{})) o[k]=Object.values(v[n]||{}).reduce((a,d)=>a+(+d[4]||0),0); return o}
 function stMonths(){const s=new Set(Object.keys((RESALL||{}).m||{})); s.add(cym()); const c=C(); if(c.ym) s.add(c.ym); return [...s].sort()}
 function resData(name){return (DEMO||{})[name]||{}}
 function cuStart(){const els=document.querySelectorAll('[data-cu]'); els.forEach(el=>{const to=+el.dataset.cu, dec=+(el.dataset.dec||0), t0=performance.now(), dur=1100+Math.random()*300;
@@ -1572,13 +1582,15 @@ function grAddBox(ym,tag){const o=grOthers(ym); return `<div class="grbox"><b>Д
 function isWknd(ym,d){const [y,m]=ym.split('-').map(Number), w=new Date(y,m-1,d).getDay(); return w===0||w===6}
 const GA_MAX=6;
 function gaState(){const A=st.ga=st.ga||{}; A.q=A.q||{}; A.wd=A.wd||2; A.we=A.we||2; return A}
-function gaRead(){const A=gaState(); document.querySelectorAll('[data-gaq]').forEach(i=>A.q[i.dataset.gaq]=i.value)}
+const ymN=ym=>{const [y,m]=ym.split('-').map(Number); return new Date(y,m,0).getDate()};
+function gaClamp(i){const v=i.value.replace(/\D/g,''), mx=ymN(st.gym); if(v!==''&&+v>mx){i.value=mx; toast('В этом месяце '+mx+' дн., больше смен не поставить')} else if(v!==i.value) i.value=v}
+function gaRead(){const A=gaState(); document.querySelectorAll('[data-gaq]').forEach(i=>{gaClamp(i); A.q[i.dataset.gaq]=i.value})}
 function gaOff(n){const v=String((gaState().q||{})[n]??'').trim(); return v!==''&&num(v)===0} // 0 смен: в этом месяце не работает
 function gaStep(k,t,v){return `<div class="gast"><span>${t}</span><div class="gapm"><button type="button" data-gastep="${k}|-1" aria-label="Меньше"${v<=1?' disabled':''}>−</button><b>${v}</b><button type="button" data-gastep="${k}|1" aria-label="Больше"${v>=GA_MAX?' disabled':''}>＋</button></div></div>`}
 function smen(n){const a=n%10,b=n%100; return n+' '+(a===1&&b!==11?'смена':a>1&&a<5&&(b<12||b>14)?'смены':'смен')}
 function autoPanel(ym){const A=gaState(), ppl=grPeople(ym), o=grOthers(ym);
  return `<div class="card grpanel"><b>Автозаполнение пустых дней</b><div class="muted" style="font-size:12.5px;margin:4px 0 8px">Впишите, сколько смен у каждого за месяц. Пусто: дни распределятся поровну. 0: в этом месяце не работает.</div>
- ${ppl.map(n=>`<div class="gamb"><i style="background:${colorOf(n)}"></i><b>${esc(n)}</b><label><input class="field" type="number" min="0" max="31" inputmode="numeric" placeholder="поровну" data-gaq="${esc(n)}" value="${esc(A.q[n]??'')}">смен</label></div>`).join('')}
+ ${ppl.map(n=>`<div class="gamb"><i style="background:${colorOf(n)}"></i><b>${esc(n)}</b><label><input class="field" type="number" min="0" max="${ymN(ym)}" inputmode="numeric" placeholder="поровну" data-gaq="${esc(n)}" value="${esc(num(A.q[n])>ymN(ym)?ymN(ym):A.q[n]??'')}">смен</label></div>`).join('')}
  <div class="gamb gaadd"><b>＋ Добавить менеджера <small>командировка, замена</small></b>${o.length?`<div class="chips">${o.map(n=>`<button type="button" class="chip" data-gradd="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}<div class="grrow"><input class="field" id="grNewA" placeholder="Впишите имя и фамилию"><button type="button" class="act" data-gradd-x="A" style="background:#8a4b24;color:#fff">Добавить</button></div></div>
  ${gaStep('wd','Людей в будни',A.wd)}${gaStep('we','Людей в выходные',A.we)}
  ${A.short?`<div class="gashort"><b>Людей недостаточно для такого графика</b>Не хватает: ${smen(A.short)}. Добавьте человека, увеличьте число смен или поставьте меньше людей в день.<button type="button" class="aline" data-gaforce="1">Всё равно заполнить, сколько получится</button></div>`:''}
@@ -1589,7 +1601,7 @@ function gaPlan(ym){const A=gaState(), ppl=grPeople(ym).filter(n=>!gaOff(n)), sr
   for(let d=1;d<=nd;d++) for(const p of g[String(d)]||[]) if(p in cnt) cnt[p]++;
   const need=d=>isWknd(ym,d)?A.we:A.wd, empty=[]; for(let d=1;d<=nd;d++) if(!(g[String(d)]||[]).length) empty.push(d);
   const fixed=ppl.filter(p=>num(A.q[p])>0), free=ppl.filter(p=>!fixed.includes(p)), tgt={};
-  let left=empty.reduce((a,d)=>a+need(d),0)+ppl.reduce((a,p)=>a+cnt[p],0); fixed.forEach(p=>{tgt[p]=num(A.q[p]); left-=tgt[p]}); free.forEach(p=>tgt[p]=Math.max(0,left)/free.length);
+  let left=empty.reduce((a,d)=>a+need(d),0)+ppl.reduce((a,p)=>a+cnt[p],0); fixed.forEach(p=>{tgt[p]=Math.min(nd,num(A.q[p])); left-=tgt[p]}); free.forEach(p=>tgt[p]=Math.max(0,left)/free.length);
   let filled=0, miss=0, rest=empty.length;
   for(let d=1;d<=nd;d++){const key=String(d); let l=g[key]||[];
    if(!l.length){const k=need(d), nd_=p=>tgt[p]-cnt[p], must=p=>fixed.includes(p)&&nd_(p)>=rest;
@@ -1609,10 +1621,10 @@ function builderScr(ym){const B=st.gb, g=B.g, ppl=B.ppl, [y,mm]=ym.split('-').ma
   ${B.add?grAddBox(ym,'B'):`<button type="button" class="aline" data-gbaddtog="1">＋ Добавить менеджера (новичок, командировка, замена)</button>`}
   <button type="button" class="act green" data-gbnext="1" style="width:100%;margin-top:8px">Дальше: расставить по дням</button><button type="button" class="aline" data-gbcancel="1">Отмена</button></div>`;
  let rows=''; for(let d=1;d<=nd;d++){const l=g[String(d)]||[], dt=new Date(y,mm-1,d), we=isWknd(ym,d);
-  rows+=`<div class="gbd${we?' we':''}"><span class="gbt">${d} <small>${dt.toLocaleDateString('ru-RU',{weekday:'short'})}</small></span><div class="gbn">${ppl.map(n=>`<button type="button" class="gbc${l.includes(n)?' on':''}" data-gbd="${d}|${esc(n)}" style="--c:${colorOf(n)}">${esc(short(n))}</button>`).join('')}</div></div>`}
+  rows+=`<div class="gbd${we?' we':''}"><span class="gbt">${d} <small>${dt.toLocaleDateString('ru-RU',{weekday:'short'})}</small></span><div class="gbn">${ppl.map(n=>`<button type="button" class="gbc${l.includes(n)?' on':''}" data-gbd="${d}|${esc(n)}" style="--c:${colorOf(n)}">${esc(short(n))}</button>`).join('')}</div><button type="button" class="gbx" data-gbx="${d}" aria-label="Очистить ${d} число"${l.length?'':' disabled'}>✕</button></div>`}
  const cnt={}; for(const l of Object.values(g)) for(const n of l) cnt[n]=(cnt[n]||0)+1;
  return `<div class="card grpanel"><b>Собрать график вручную · шаг 2</b><div class="muted" style="font-size:12.5px;margin:4px 0 8px">Нажимайте на имена, кто работает в какой день. Потом «Утвердить».</div>
-  <div class="legend" style="margin-bottom:8px">${ppl.map(n=>`<span><i style="background:${colorOf(n)}"></i>${esc(first(n))} · ${cnt[n]||0}</span>`).join('')}</div>${rows}
+  <div class="legend" style="margin-bottom:8px">${ppl.map(n=>`<span><i style="background:${colorOf(n)}"></i>${esc(first(n))} · ${cnt[n]||0}</span>`).join('')}</div><div class="grclr">${B.undo&&!Object.values(g).some(l=>l.length)?'<button type="button" data-gbundo="1">↩ Вернуть как было</button>':`<button type="button" data-gbclr="1"${Object.values(g).some(l=>l.length)?'':' disabled'}>✕ Очистить все</button>`}</div>${rows}
   <button type="button" class="act green" data-gbok="1" style="width:100%;margin-top:10px">Утвердить график</button><button type="button" class="aline" data-gbback="1">← Назад к выбору людей</button></div>`}
 
 // ---------- навигация: вкладки снизу на телефоне, меню слева на компьютере ----------
@@ -1912,7 +1924,7 @@ function anScr(){setMain(null); anLoad(); const A=AN.data, cs=(S.an||[]);
  const ALL=AN.city==='*'; let h=hero(ALL?'Общая результативность':'Аналитика точки', ALL?'все точки':esc(AN.city||st.city));
  if(cs.length>1||S.aa) h+=`<div class="chips" style="margin-top:12px">${S.aa?`<button type="button" class="chip${ALL?' on':''}" data-ancity="*">Общая результативность</button>`:''}${cs.map(c=>`<button type="button" class="chip${(AN.city||st.city)===c?' on':''}" data-ancity="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
  const months=A?A.months:(AN.months||[]);
- if(months.length) h+=drumHtml('anym', months.slice().sort().map(x=>{const [yy,mm]=x.split('-').map(Number); return {k:x,t:MONF[mm-1],s:String(yy),m:mm}}), AN.ym||months[0]);
+ if(months.length) h+=drumHtml('anym', months.slice().sort(), AN.ym||months[0], AN.sums);
  if(AN.err) return h+`<div class="card" style="margin-top:12px">${esc(AN.err)}<br><button type="button" class="act" data-anre="1" style="margin-top:10px">Повторить</button></div>`;
  if(!A||AN.loading) return h+`<div class="card muted" style="margin-top:12px"><i class="spin"></i>Считаю…</div>`;
  if(A.all) return h+(A.test?`<div class="xfer" style="margin-top:12px">🧪 Бот пока в тестовом режиме: за этот месяц есть тестовые продажи.</div>`:'')+anAllHtml(A);
@@ -1975,14 +1987,16 @@ function grEdit(ym){st.grE=st.grE||{}; const key=st.city+'|'+ym; if(!st.grE[key]
 function dayTitle(){const [y,m]=st.gym.split('-').map(Number); return new Date(y,m-1,st.sday).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}
 function daySheet(){const g=grEdit(st.gym), l=g[String(st.sday)]||[];
  return `<div class="muted" style="margin:0 2px 10px">Отметьте, кто работает в этот день</div>${grPeople(st.gym).map(n=>`<button type="button" class="sdn${l.includes(n)?' on':''}" data-sdn="${esc(n)}"><i style="background:${colorOf(n)}"></i>${esc(n)}<span>${l.includes(n)?'✓':''}</span></button>`).join('')}${l.length?'<button type="button" class="aline dayclr" id="dayClr">Сбросить день</button>':''}<button type="button" class="btn" id="dayDone">Готово</button>`}
-function schedScr(){ const c=C(), now=new Date(), cur=now.toISOString().slice(0,7), yms=[]; for(let k=-4;k<=4;k++){const d=new Date(now.getFullYear(),now.getMonth()+k,1); yms.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))} st.gym=st.gym&&yms.includes(st.gym)?st.gym:cur; const past=st.gym<cur, ed=canEd()&&!past;
+function schedScr(){ const c=C(), now=new Date(), cur=cym(), yms=[]; for(let k=-4;k<=4;k++){const d=new Date(now.getFullYear(),now.getMonth()+k,1); yms.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))} st.gym=st.gym&&yms.includes(st.gym)?st.gym:cur; const past=st.gym<cur, ed=canEd()&&!past;
  const g=ed?grEdit(st.gym):((c.gr||{})[st.gym]||{});
  setMain(null); const any=Object.values(g).some(l=>l.length), undo=st.grUndo&&st.grUndo.key===st.city+'|'+st.gym&&!any;
  const cnt={}; for(const l of Object.values(g)) for(const n of l) cnt[n]=(cnt[n]||0)+1;
- return hero('График', esc(st.city))+drumHtml('gym', yms.map(x=>{const [yy,mm]=x.split('-').map(Number); return {k:x,t:MONF[mm-1],s:x<cur?yy+' · прошёл':String(yy),m:mm}}), st.gym)+`
+ return hero('График', esc(st.city))+drumHtml('gym', yms, st.gym, Object.fromEntries(yms.map(k=>[k,Object.values((c.gr||{})[k]||{}).reduce((a,l)=>a+l.length,0)])))+`
   ${ed?(st.gb?builderScr(st.gym):`<div class="muted" style="margin:6px 4px">Нажмите на день, чтобы отметить, кто работает. Потом «Сохранить график».</div><div class="grbtns"><button type="button" class="btn ghost${st.ga&&st.ga.open?' on':''}" id="autoGr">✨ Заполнить пустые дни автоматически</button><button type="button" class="btn ghost" id="buildGr">🧩 Собрать график вручную</button></div>${st.ga&&st.ga.open?autoPanel(st.gym):''}`):(past?`<div class="muted" style="margin:6px 4px">Прошедший месяц, только просмотр.${Object.keys((c.gr||{})[st.gym]||{}).length?'':' График за этот месяц в боте не сохранялся.'}</div>`:'<div class="muted" style="margin:6px 4px">Только просмотр. Меняет график старший менеджер.</div>')}
   ${ed&&!st.gb&&(any||undo)?`<div class="grclr">${undo?'<button type="button" id="grUndo">↩ Вернуть как было</button>':'<button type="button" id="grClr">✕ Обнулить все дни</button>'}</div>`:''}<div class="card"${st.gb?' style="display:none"':''}>${calGrid(st.gym,(d,isT)=>{const l=g[String(d)]||[]; return `<div class="cd big${isT?' today':''}${ed?' ed':''}" data-sday="${d}"><span>${d}</span><div class="nms">${l.map(n=>`<em style="background:${colorOf(n)}">${esc(short(n))}</em>`).join('')}</div></div>`})}
-  <div class="legend">${[...new Set([...mgrs(),...Object.keys(cnt)])].map(n=>`<span><i style="background:${colorOf(n)}"></i>${esc(first(n))} · ${cnt[n]||0}</span>`).join('')}</div></div>${ed&&st.grDirty&&!st.gb?`<button type="button" class="act grsave" id="grSave">💾 Сохранить график</button><div class="muted" style="font-size:12.5px;margin:6px 4px">Пока не сохраните, изменения видите только вы.</div>`:''}`}
+  <div class="legend">${[...new Set([...mgrs(),...Object.keys(cnt)])].map(n=>`<span><i style="background:${colorOf(n)}"></i>${esc(first(n))} · ${cnt[n]||0}</span>`).join('')}</div></div>${ed&&st.grDirty&&!st.gb?`<button type="button" class="act grsave" id="grSave">💾 Сохранить график</button><div class="muted" style="font-size:12.5px;margin:6px 4px">Пока не сохраните, изменения видите только вы.</div>`:''}${st.gb?'':grLog(st.gym)}`}
+const grAt=t=>t.slice(8,10)+'.'+t.slice(5,7)+' '+t.slice(11,16);
+function grLog(ym){const L=(C().gl||{})[ym]; if(!L) return ''; return `<div class="grlog">${L.by?`<div>Составлен ${grAt(L.by[0])} · <b>${esc(L.by[1])}</b></div>`:''}${L.log.length?`<details${L.log.length<3?' open':''}><summary>Изменения <span>${L.log.length}${L.log.length>5?'+':''}</span></summary>${L.log.map(x=>`<div class="grli"><small>${grAt(x[0])} · ${esc(x[1])}</small>${esc(x[2])}</div>`).join('')}</details>`:''}</div>`}
 
 // --- промежуточный ---
 function midScr(){const c=C(); setMain('Отправить отчёт', ()=>{if(!formOk()) return; const ph=phPayload('mid'); if(ph===null) return; submit({a:'mid', ph})});
@@ -2125,6 +2139,9 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-gbnext]')){if(!st.gb.ppl.length) return toast('Выберите хотя бы одного человека'); st.gb.step=2; window.scrollTo(0,0); render(); return}
  if(e.target.closest('[data-gbback]')){st.gb.step=1; render(); return}
  const gbd=e.target.closest('[data-gbd]'); if(gbd){const [d,n]=gbd.dataset.gbd.split('|'); const l=st.gb.g[d]||[]; st.gb.g[d]=l.includes(n)?l.filter(x=>x!==n):[...l,n]; gbd.classList.toggle('on'); const y=window.scrollY; render(); window.scrollTo(0,y); return}
+ const gbx=e.target.closest('[data-gbx]'); if(gbx){st.gb.g[gbx.dataset.gbx]=[]; const y=window.scrollY; render(); window.scrollTo(0,y); return}
+ if(e.target.closest('[data-gbclr]')){st.gb.undo=st.gb.g; st.gb.g={}; const y=window.scrollY; render(); window.scrollTo(0,y); return}
+ if(e.target.closest('[data-gbundo]')){st.gb.g=st.gb.undo; st.gb.undo=null; const y=window.scrollY; render(); window.scrollTo(0,y); return}
  if(e.target.closest('[data-gbok]')){const key=st.city+'|'+st.gym; st.grE[key]=st.gb.g; st.gb=null; st.grDirty=1; window.scrollTo(0,0); render(); toast('График собран. Нажмите «Сохранить график»'); return}
  const gadd=e.target.closest('[data-gradd]'); if(gadd){const n=gadd.dataset.gradd; const P=grPeople(st.gym); if(!P.includes(n)) P.push(n); if(st.gb&&!st.gb.ppl.includes(n)) st.gb.ppl.push(n); if(st.ga){gaRead(); st.ga.short=0} if(st.gb) st.gb.add=0; render(); return}
  const gaddx=e.target.closest('[data-gradd-x]'); if(gaddx){const inp=$('grNew'+gaddx.dataset.graddX); const n=((inp||{}).value||'').trim(); if(!n) return toast('Впишите имя'); const P=grPeople(st.gym); if(!P.includes(n)) P.push(n); if(st.gb&&!st.gb.ppl.includes(n)) st.gb.ppl.push(n); if(st.ga){gaRead(); st.ga.short=0} if(st.gb) st.gb.add=0; render(); return}
