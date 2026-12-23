@@ -524,7 +524,8 @@ i.spin{display:inline-block;width:14px;height:14px;border:2px solid color-mix(in
 body.busy::after{content:"";position:fixed;top:14px;right:14px;z-index:9999;width:22px;height:22px;border:3px solid rgba(0,0,0,.12);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite}
 body.busy .mbtn,body.busy [data-rpbulk],body.busy [data-rpto]{opacity:.5;pointer-events:none}
 .rpadd #rpcwp{flex:0 0 84px;text-align:center}
-.rpold{margin:6px 2px 0;font-size:13px;color:#e8590c;font-weight:600}.rpoldt{color:#e8590c;font-weight:600}
+.rpold{margin:6px 2px 0;font-size:13px;color:#e8590c;font-weight:600}
+.rphf{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff3bf;color:#7a5200;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13.5px}.rpoldt{color:#e8590c;font-weight:600}
 .rpprice{display:flex;gap:8px;align-items:center;margin-top:12px}.rpprice .field{margin:0;flex:1;min-width:0}.rpprice .act{flex:none;padding:12px 14px}
 .dsum{margin:10px 2px 2px;font-size:14px;color:var(--mut)}.dsum b{color:var(--ink)}
 .known{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent)}.known small{display:block;color:var(--mut);font-size:12px}
@@ -566,7 +567,7 @@ body.busy .mbtn,body.busy [data-rpbulk],body.busy [data-rpto]{opacity:.5;pointer
 .blh{display:flex;justify-content:space-between;align-items:center;padding:8px 2px}.blh b{font-size:18px}.blh button{border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);color:inherit;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
 .bln{padding:12px;margin-top:10px;border-radius:16px;background:#e9e0d5;border:1px solid #d6c8b8;font-size:14px;line-height:1.35}.bln.nw{box-shadow:inset 4px 0 0 #ffd43b}.bln>small{display:block;color:var(--mut);font-size:12px}.bln>b{display:block;font-size:15.5px;margin:2px 0 3px}.blw{margin-top:3px}.blw a{color:inherit;font-weight:600}.bln .nta{margin-top:8px}.blgo{width:100%;justify-content:center;padding:12px;margin-top:10px;font-size:15px}
 .blno{padding:22px 4px;text-align:center}.bloff{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,#ffd43b 30%,transparent);font-size:13px}
-body.sh #bell,body.memo #bell{visibility:hidden}.logo{left:68px;top:20px}@media(min-width:900px){#bell{top:18px;left:18px}.blc{top:70px;left:18px}body.hasnav #bell{left:258px}body.hasnav .blc{left:258px}}@media(min-width:1180px){body.hasnav:not([data-scr=sale]) .logo{left:18px;top:16px}}
+body.sh #bell,body.memo #bell{visibility:hidden}.logo{left:68px;top:20px}@media(min-width:900px){#bell{top:18px;left:18px}.blc{top:70px;left:18px}body.hasnav #bell{left:258px}body.hasnav .blc{left:258px}}@media(min-width:1180px){body.hasnav:not([data-scr=sale]):not([data-scr=rep]) .logo{left:18px;top:16px}}
 .toast.ok{background:#2b8a3e}
 #actw{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;background:rgba(40,28,18,.18)}#actw span{background:var(--bg);color:var(--ink);padding:14px 20px;border-radius:16px;font-weight:600;box-shadow:0 12px 34px -12px rgba(0,0,0,.45)}
 #actb{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(40,28,18,.42)}
@@ -1418,14 +1419,15 @@ function bellTake(j){const old=new Set(BL.items.map(n=>n[0])), fresh=j.items.fil
  if(mv&&RP.items&&!RP.busy){if(st.screen==='rep'&&RP.tab==='board'&&!st.sheet&&!RP.sel&&!(document.activeElement&&document.activeElement.id==='rpq')) rpLoad(true); else if(st.screen!=='rep') RP.items=null}}
 const bellT=x=>x.kind==='rep'?(x.title||'Ремонт'):x.kind==='clean'?(x.title||'Проверьте'):'Поступил возврат';
 function bellRead(){const n=BL.items.filter(x=>!x[4]); n.forEach(x=>{x[4]=1; x.nw=1; BL.seen.push(x[0])}); return n.length}
-function bellDraw(){const b=$('bell'); if(!b) return; const nw=BL.items.filter(n=>!n[4]).length, all=BL.items.length;
- b.innerHTML=ico('bell',2)+(nw?`<em>${nw}</em>`:all?`<em class="old">${all}</em>`:''); b.classList.toggle('nw',!!nw);
+function bellDraw(){const b=$('bell'); if(!b) return; const nw=BL.items.length; // дело висит в счётчике, пока не сделано: просмотр его не гасит
+ b.innerHTML=ico('bell',2)+(nw?`<em>${nw}</em>`:''); b.classList.toggle('nw',!!nw);
  const p=$('bellp'); if(BL.open){const y=(p.firstChild||{}).scrollTop||0; p.innerHTML=bellHtml(); p.firstChild.scrollTop=y}}
 function bellShow(on){if(on===BL.open||ACT.busy) return; BL.open=on; const p=$('bellp'); p.hidden=!on; if(on){if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); if(bellRead()) bellPoll()} else BL.items.forEach(x=>delete x.nw); bellDraw()}
 function bellHtml(){const many=new Set(BL.items.map(n=>n[3])).size>1||BL.items.some(n=>n[3]!==st.city);
  return `<div class="blc"><div class="blh"><b>Уведомления</b><button type="button" data-blx="1" aria-label="Закрыть">✕</button></div>${BL.fail>1?'<div class="bloff">Нет связи с ботом, новые уведомления пока не приходят</div>':''}${BL.items.map(n=>noteHtml(n,many)).join('')||'<div class="muted blno">Новых дел нет, всё разобрано</div>'}</div>`}
 function noteHtml(n,many){const [id,t,x,city]=n, c=S.cities[city]||{}, who=x.name||x.phone?`<div class="blw">${esc(x.name||'')}${x.phone?` <a href="tel:+7${esc(ph10(x.phone))}">${esc(fmtPh(ph10(x.phone)))}</a>`:''}</div>`:'', done=(t,cls)=>`<button type="button" class="chip${cls||''}" data-ntdone="${id}"${x.act==='pay'?' data-pay="1"':''}>✓ ${t}</button>`;
- let b=''; if(x.kind==='rep') b=x.act==='give'?(S.rp?rpGive(x.rid):'')+(/готов/.test(x.title||'')?`<div class="nta">${done('Связались с клиентом')}</div>`:''):(x.rid&&S.rpp?`<button type="button" class="act green blgo" data-rppay="${x.rid}">Принять оплату${x.price?' '+f(x.price):''}</button>`:'')+`<div class="nta">${done('Принял оплату')}</div>`;
+ let b=''; if(x.kind==='rep'&&x.act==='price') b=S.rp?`<button type="button" class="act green blgo" data-rpprice="${x.rid}">Вписать цену</button>`:'';
+ else if(x.kind==='rep') b=x.act==='give'?(S.rp?rpGive(x.rid):'')+(/готов/.test(x.title||'')?`<div class="nta">${done('Связались с клиентом')}</div>`:''):(x.rid&&S.rpp?`<button type="button" class="act green blgo" data-rppay="${x.rid}">Принять оплату${x.price?' '+f(x.price):''}</button>`:'')+`<div class="nta">${done('Принял оплату')}</div>`;
  else if(x.kind==='clean') b=`<div class="muted" style="font-size:13px">Видно только управляющему. Уточните у сотрудников и поправьте надбавку.</div><div class="nta">${done('Разобрался')}</div>`;
  else b=(c.o?`<button type="button" class="act green blgo" data-ntret="${esc(x.phone||x.name||'')}" data-ntcity="${esc(city)}">↩️ Начать возврат</button>`:'')+`<div class="nta">${done('Выполнено')}</div>`;
  return `<div class="bln${n.nw?' nw':''}"><small>${many?esc(city)+' · ':''}${esc(t)}${x.kind?'':' · принял '+esc(first(x.by))}</small><b>${esc(bellT(x))}</b><div>${esc(String(x.what||'').replace(/(\d) (?=\d|₸)/g,'$1\u00a0'))}</div>${who}${x.note?`<div class="muted">${esc(x.note)}</div>`:''}${b}</div>`}
@@ -1762,7 +1764,7 @@ function rpFiltered(){let a=RP.items||[]; if(RP.city) a=a.filter(x=>x.city===RP.
 function rpBoard(){const a=rpFiltered(), cnt=v=>a.filter(x=>x.st===v).length, isLate=x=>(rpDays(x)??1)<0;
  const can=(RP.role==='all'?RP_ST:RP_CITY_ST).filter(v=>v!=='Отказ');
  let h=(RP.sel?`<div class="rpselbar"><div><b>Выбрано: ${RP.sel.size}</b><button type="button" class="aline" id="rpselx">Отмена</button></div><div class="chips">${can.map(v=>`<button type="button" class="act ${v==='Закрыт'?'used':'green'}" data-rpbulk="${v}"${RP.sel.size?'':' disabled'}>→ ${rpLb(v)}</button>`).join('')}</div></div>`:`<button type="button" class="aline more" id="rpsel1">☑︎ Отметить несколько ремонтов сразу</button>`)+`<div class="rpbar"><input class="field" id="rpq" placeholder="Номер, клиент, телефон, изделие" value="${esc(RP.q)}" autocomplete="off">${RP.role==='all'?chips('rpcity',['Все города',...Object.keys(D.cities)],RP.city||'Все города'):''}</div>`;
- const done=a.filter(x=>x.st==='Закрыт'||x.st==='Отказ'), doneH=done.length?`<details class="dd rpdone"><summary>Завершённые и отказы за 45 дней <span>${done.length}</span></summary><div class="rpl">${done.map(rpCard).join('')}</div></details>`:'';
+ const d45=new Date(Date.now()-45*864e5).toISOString().slice(0,10), done=a.filter(x=>(x.st==='Закрыт'||x.st==='Отказ')&&(x.upd||'')>=d45), doneH=done.length?`<details class="dd rpdone"><summary>Завершённые и отказы за 45 дней <span>${done.length}</span></summary><div class="rpl">${done.map(rpCard).join('')}</div></details>`:'';
  if(isDesk()) return h+`<div class="kan">${RP_ACT.map(v=>`<div class="kcol"><div class="kh"><i style="background:${RP_COL[v]}"></i>${rpLb(v)}<span>${cnt(v)}</span></div>${a.filter(x=>x.st===v).map(rpCard).join('')||'<div class="muted kempty">пусто</div>'}</div>`).join('')}</div>`+doneH;
  const fl=[['act','Все активные',a.filter(x=>RP_ACT.includes(x.st)).length],['late','Просрочены',a.filter(isLate).length],...RP_ACT.map(v=>[v,rpLb(v),cnt(v)])];
  const list=RP.f==='act'?a.filter(x=>RP_ACT.includes(x.st)):RP.f==='late'?a.filter(isLate):a.filter(x=>x.st===RP.f);
@@ -1778,11 +1780,14 @@ function rpForm(){const F=RP.form=RP.form||rpNewForm(); const p=ph10(F.phone);
 function rpRead(){const F=RP.form; if(!F) return; for(const [k,id] of [['phone','rpphone'],['name','rpname'],['item','rpitem'],['bd','rpbd'],['price','rpprice'],['note','rpnote']]){const e=$(id); if(e) F[k]=e.value} const d3=date3Raw('rpdue'); if(d3){F.due3=d3; F.due=date3Read('rpdue',d3)||''}}
 function rpHistHtml(){const H=RP.hist, F=RP.form||{}; if(!H.p) return '';
  if(H.loading) return '<div class="muted rphl"><i class="spin"></i>Ищу покупки клиента в МоёмСкладе…</div>';
+ const bad=H.fail?`<div class="rphf"><span>${H.fail===2?'Нет связи с ботом':'МойСклад не ответил'}, попробуйте позже</span><button type="button" class="aline" id="rphre">Повторить</button></div>`:'';
+ if(bad&&!(H.items||[]).length) return bad;
  if(!H.items||!H.items.length) return '<div class="muted rphl">Покупок этого клиента не нашёл, впишите изделие вручную.</div>';
  const list=H.all?H.items:H.items.slice(0,3);
- return `<div class="rphb"><div class="rphh">Покупки клиента · нажмите на пару, которую сдают в ремонт</div>${list.map(o=>`<div class="rpo"><small>${esc(o.d.slice(8,10)+'.'+o.d.slice(5,7)+'.'+o.d.slice(0,4))} · ${esc(o.src==='Бот'?'Продажа в боте':o.src)} №${esc(String(o.n))}${o.city?' · '+esc(o.city):''}</small>${o.items.map(it=>`<button type="button" class="rpit${F.item===it?' on':''}" data-rpitem="${esc(it)}" data-rpdate="${esc(o.d)}">${esc(it)}</button>`).join('')}</div>`).join('')}${H.items.length>3&&!H.all?`<button type="button" class="aline more" id="rphall">ещё ${H.items.length-3}</button>`:''}</div>`}
+ return bad+`<div class="rphb"><div class="rphh">Покупки клиента · нажмите на пару, которую сдают в ремонт</div>${list.map(o=>`<div class="rpo"><small>${esc(o.d.slice(8,10)+'.'+o.d.slice(5,7)+'.'+o.d.slice(0,4))} · ${esc(o.src==='Бот'?'Продажа в боте':o.src)} №${esc(String(o.n))}${o.city?' · '+esc(o.city):''}</small>${o.items.map(it=>`<button type="button" class="rpit${F.item===it?' on':''}" data-rpitem="${esc(it)}" data-rpdate="${esc(o.d)}">${esc(it)}</button>`).join('')}</div>`).join('')}${H.items.length>3&&!H.all?`<button type="button" class="aline more" id="rphall">ещё ${H.items.length-3}</button>`:''}</div>`}
 async function rpHistLoad(p){p=ph10(p); if(p.length!==10||RP.hist.p===p) return; RP.hist={p,items:null,loading:true,all:false}; const el=$('rphist'); if(el) el.innerHTML=rpHistHtml();
- try{const j=await rpCall('hist',{phone:p}); if(RP.hist.p===p){const skip=/носк|бальзам|крем|щ[её]тк|губк|пропитк|спрей|уход|массаж|доставк/i; RP.hist.items=(j.ok?j.items:[]).map(o=>({...o,items:o.items.filter(i=>!skip.test(i))})).filter(o=>o.items.length)}}catch(e){RP.hist.items=[]}
+ try{const j=await rpCall('hist',{phone:p}); if(RP.hist.p===p){RP.hist.fail=j.ok?j.fail:1; const skip=/носк|бальзам|крем|щ[её]тк|губк|пропитк|спрей|уход|массаж|доставк/i; RP.hist.items=(j.ok?j.items:[]).map(o=>({...o,items:o.items.filter(i=>!skip.test(i))})).filter(o=>o.items.length)}}catch(e){if(RP.hist.p===p){RP.hist.items=[]; RP.hist.fail=2}}
+ if(RP.hist.p!==p) return;
  const ne=$('rpname'); if(ne&&!ne.value.trim()){const r=(CL.rows||[]).find(r=>r[1]===p); const nm=r?r[0]:((RP.hist.items||[]).find(o=>o.name)||{}).name; if(nm){ne.value=nm; if(RP.form) RP.form.name=nm}} RP.hist.loading=false; const e2=$('rphist'); if(e2) e2.innerHTML=rpHistHtml()}
 function rpSug(){const el=$('rpsug'); if(!el) return; if(!CL.rows){el.innerHTML=''; return}
  const qn=(($('rpname')||{}).value||'').trim().toLowerCase().replace(/\s+/g,''), qp=ph10(($('rpphone')||{}).value||'');
@@ -1804,13 +1809,16 @@ async function rpSubmit(){ if(RP.busy) return; rpRead(); const F=RP.form;
 function rpTypes(m){const cnt=g=>{const o={}; m.forEach(x=>(x.works||[]).forEach(w=>{if(((x.wg||[]).includes(w))===g) o[w]=(o[w]||0)+1})); return Object.entries(o).sort((a,b)=>b[1]-a[1])};
  const W=cnt(true), P=cnt(false), L=(t,a)=>a.length?`<h3 class="rph3">${t}</h3><div class="rptp">${a.map(([w,n])=>`<div><span>${esc(w)}</span><b>${n}</b></div>`).join('')}</div>`:'';
  return L('Брак по гарантии, по типам работ',W)+L('Платные ремонты, по типам работ',P)}
-function rpStat(){const a=RP.items||[], ym=new Date().toISOString().slice(0,7), m=a.filter(x=>(x.cr||'').slice(0,7)===ym);
+function rpStat(){const a=RP.items||[], now=new Date(), ymOf=k=>{const d=new Date(now.getFullYear(),now.getMonth()-k,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}, ym=ymOf(RP.sm?1:0), m=a.filter(x=>(x.cr||'').slice(0,7)===ym);
+ const endAt=x=>{const h=(x.hist||[]).filter(z=>z[1]===x.st).pop(); return ((h?h[0]:x.upd)||'').slice(0,7)}, fin=a.filter(x=>x.st==='Закрыт'&&endAt(x)===ym), no=a.filter(x=>x.st==='Отказ'&&endAt(x)===ym), sum=fin.filter(x=>x.paid&&x.payd).reduce((s,x)=>s+(+x.price||0),0);
  const act=a.filter(x=>RP_ACT.includes(x.st)), late=act.filter(x=>(rpDays(x)??1)<0);
  const dur=a.map(x=>{const h=x.hist||[], s=h[0], r=h.find(z=>z[1]==='Готов · в шоуруме'); return s&&r?(new Date(r[0].replace(' ','T'))-new Date(s[0].replace(' ','T')))/864e5:null}).filter(v=>v!=null);
  const T=(t,v,c)=>`<div class="rpst"><b${c?` style="color:${c}"`:''}>${v}</b><span>${t}</span></div>`;
  return `<section class="sec"><h2>Сейчас</h2><div class="rpsts">${T('в работе',act.length)}${T('просрочены',late.length,late.length?'#e03131':'')}${T('готовы, ждут выдачи',a.filter(x=>x.st==='Готов · в шоуруме').length)}</div>
  <div class="rpbars">${RP_ACT.map(v=>{const n=act.filter(x=>x.st===v).length; return `<div class="rpbr"><span>${rpLb(v)}</span><i style="width:${act.length?Math.max(4,n/act.length*100):0}%;background:${RP_COL[v]}"></i><b>${n}</b></div>`}).join('')}</div></section>
- <section class="sec"><h2>Этот месяц</h2><div class="rpsts">${T('поступило',m.length)}${T('платные',m.filter(x=>x.paid).length)}${T('по гарантии',m.filter(x=>!x.paid).length)}</div>${rpTypes(m)}<div class="muted" style="margin-top:10px">${dur.length?'Средний срок до готовности: '+(dur.reduce((s,v)=>s+v,0)/dur.length).toFixed(1).replace('.',',')+' дн.':'Средний срок появится, когда ремонты дойдут до «Готов».'}</div></section>`}
+ <div style="margin:14px 2px 0">${chips('rpsm',['Этот месяц','Прошлый месяц'],RP.sm?'Прошлый месяц':'Этот месяц')}</div>
+ <section class="sec"><h2>Завершённые</h2><div class="rpsts">${T('завершено',fin.length)}${T('платно',fin.filter(x=>x.paid).length)}${T('по гарантии',fin.filter(x=>!x.paid).length)}</div>${sum?`<div class="muted" style="margin-top:10px">Оплачено за завершённые: <b>${f(sum)}</b></div>`:''}${no.length?`<div class="muted" style="margin-top:6px">Отказов: ${no.length}</div>`:''}</section>
+ <section class="sec"><h2>Поступившие</h2><div class="rpsts">${T('поступило',m.length)}${T('платные',m.filter(x=>x.paid).length)}${T('по гарантии',m.filter(x=>!x.paid).length)}</div>${rpTypes(m)}<div class="muted" style="margin-top:10px">${dur.length?'Средний срок до готовности: '+(dur.reduce((s,v)=>s+v,0)/dur.length).toFixed(1).replace('.',',')+' дн.':'Средний срок появится, когда ремонты дойдут до «Готов».'}</div></section>`}
 function rpSelHtml(){ if(!phOn()) return ''; if(!RP.items){rpLoad(); return '<div class="muted rphl"><i class="spin"></i>Загружаю принятые ремонты…</div>'}
  const open=RP.items.filter(x=>RP_ACT.includes(x.st)&&!x.payd);
  if(!open.length) return '<div class="muted rphl">Принятых ремонтов в работе нет. Опишите ремонт вручную.</div>';
@@ -1840,16 +1848,24 @@ function rpSheet(){const x=(RP.items||[]).find(z=>z.id===RP.id); if(!x) return '
  const can=RP.role==='all'?RP_ST:RP_CITY_ST, nxt=RP_ST[RP_ST.indexOf(x.st)+1], opts=can.filter(v=>v!==x.st), d=rpDays(x);
  const R=(k,v)=>v?`<div class="stat"><span>${k}</span><b>${v}</b></div>`:'';
  return `<div class="card">${R('Этап',`<span class="rps" style="background:${RP_COL[x.st]}">${esc(rpLb(x.st))}</span>`)}${R('Город',esc(x.city))}${R('Изделие',esc(x.item||''))}${x.bd?R('Куплена',`<span class="${rpOld(x.bd)?'rpoldt':''}">${rpAge(x.bd)}</span>`):''}${R('Что сделать',esc(rpWorks(x)))}${R('Оплата',x.paid?(x.price?f(x.price):'платный, цена не указана'):'по гарантии')}${R('Срок',x.due?x.due.slice(8,10)+'.'+x.due.slice(5,7)+(d!=null&&d<0?' · просрочен':'')+(x.urg?' · срочно':''):'')}${R('Клиент',esc(x.name||''))}${R('Телефон',x.phone?`<a href="tel:+7${esc(ph10(x.phone))}">${esc(fmtPh(ph10(x.phone)))}</a>`:'')}${R('Принял',esc(x.by||''))}${x.payd?R('Оплата принята','продажа №'+esc(String(x.payd))):''}${x.note?`<div class="muted" style="margin-top:6px">${esc(x.note)}</div>`:''}</div>
- ${x.paid&&!x.payd&&RP_ACT.includes(x.st)&&(RP.role==='all'||x.by===S.u)?`<h2>Цена ремонта</h2><div class="rpprice" style="margin-top:0"><input class="field money" id="rpnp" inputmode="numeric" placeholder="Новая цена, ₸" value="${x.price?fmtIn(x.price):''}"><button type="button" class="act green" data-rpnp="${x.id}">Сохранить цену</button></div>`:''}
+ ${x.paid&&!x.payd&&RP_ACT.includes(x.st)&&(RP.role==='all'||x.by===S.u||!x.price)?`<h2>Цена ремонта</h2>${x.price?'':'<div class="rpold" style="margin:0 0 8px">Цена не указана: уточните у мастера и впишите</div>'}<div class="rpprice" style="margin-top:0"><input class="field money" id="rpnp" inputmode="numeric" placeholder="Новая цена, ₸" value="${x.price?fmtIn(x.price):''}"><button type="button" class="act green" data-rpnp="${x.id}">Сохранить цену</button></div>`:''}
  ${S.rpp&&x.paid&&!x.payd&&RP_ACT.includes(x.st)?`<button type="button" class="act green" data-rppay="${x.id}" style="margin-top:12px;width:100%;justify-content:center;padding:12px">Принять оплату${x.price?' '+f(x.price):''}</button>`:''}
  ${x.st==='Готов · в шоуруме'&&(!x.paid||x.payd)?`<h2>Пара у клиента?</h2>${rpGive(x.id)}`:''}
  ${opts.length?`<h2>Отметить этап</h2><input class="field" id="rpstn" placeholder="Комментарий к этапу (для отказа обязательно)">${phHtml('rpst')}${nxt&&opts.includes(nxt)&&nxt!=='Отказ'?`<button type="button" class="btn" data-rpto="${nxt}" style="margin-top:10px">→ ${rpLb(nxt)}</button>`:''}<div class="chips" style="margin-top:10px">${opts.filter(v=>v!==nxt||v==='Отказ').map(v=>`<button type="button" class="chip${v==='Отказ'?' rpdel':''}" data-rpto="${v}">${v==='Отказ'?'Отказ / удалить':rpLb(v)}</button>`).join('')}</div>`:''}
  <h2>История</h2><div class="card rph">${(x.hist||[]).slice().reverse().map(h=>`<div><b>${esc(rpLb(h[1]))}</b> · ${esc(h[0].slice(8,10)+'.'+h[0].slice(5,7)+' '+h[0].slice(11,16))} · ${esc(first(h[2]||''))}${h[3]?`<br><span class="muted">${esc(h[3])}</span>`:''}</div>`).join('')}</div>`}
 async function rpPrice(id){const v=num(($('rpnp')||{}).value); if(RP.busy) return; rpBusy(true);
  try{const j=await rpCall('price',{id,price:v}); if(j.ok){RP.items=j.items; drawSheet(); toast('Цена сохранена: '+f(v),1); bellPoll()} else toast(j.err||'Ошибка')}catch(e){toast('Нет связи с ботом')} rpBusy(false)}
-async function rpBulk(to){if(RP.busy||!RP.sel||!RP.sel.size) return; rpBusy(true); const ids=[...RP.sel];
+async function rpBulk(to,sure){if(RP.busy||!RP.sel||!RP.sel.size) return; const np=sure?[]:rpNoSum([...RP.sel],to);
+ if(np.length) return actBox('warn','Не у всех указана цена','Без цены: '+np.map(x=>'№'+x.num).join(', ')+'. Сергей и менеджеры города увидят уведомление «Укажите цену ремонта».',[['Отметить без цены',()=>rpBulk(to,1)],['Отмена',()=>{}]]);
+ rpBusy(true); const ids=[...RP.sel];
  try{const j=await rpCall('st',{ids,to}); if(j.ok){RP.items=j.items; RP.sel=null; render(); toast(`Отмечено: ${rpLb(to)} (${ids.length})`,1); bellPoll()} else toast(j.err||'Ошибка')}catch(e){toast('Нет связи с ботом')} rpBusy(false)}
-async function rpSet(to){if(RP.busy) return; const note=(($('rpstn')||{}).value||'').trim();
+async function rpPriceGo(id){if(!RP.items){rpBusy(true); await rpLoad(true); rpBusy(false)}
+ if(!(RP.items||[]).some(z=>z.id===id)) return toast(RP.err||'Ремонт не найден, обновите доску'); if(st.screen!=='rep') go('rep'); RP.tab='board'; render(); RP.id=id; openSheet('rp'); rpPriceFocus()}
+function rpPriceFocus(){setTimeout(()=>{const e=$('rpnp'); if(e){e.scrollIntoView({block:'center'}); e.focus({preventScroll:true})}},120)}
+// готов, а цены нет: предупреждаем, но не запрещаем
+function rpNoSum(ids,to){return to!=='Готов · в шоуруме'?[]:(RP.items||[]).filter(x=>ids.includes(x.id)&&x.paid&&!x.payd&&!x.price)}
+async function rpSet(to,sure){if(RP.busy) return; if(!sure&&rpNoSum([RP.id],to).length) return actBox('warn','Цена ремонта не указана','Впишите её сейчас или отметьте без цены: Сергей и менеджеры города увидят уведомление «Укажите цену ремонта».',[['Вписать цену',rpPriceFocus],['Отметить без цены',()=>rpSet(to,1)],['Отмена',()=>{}]]);
+ const note=(($('rpstn')||{}).value||'').trim();
  if(to==='Отказ'&&!note){toast('Напишите причину отказа в комментарии'); const e=$('rpstn'); if(e) e.focus(); return}
  const ph=phPayload('rpst',1); if(ph===null) return; rpBusy(true);
  try{const j=await rpCall('st',{id:RP.id,to,note,ph:ph?ph[0]:[]}); if(j.ok){RP.items=j.items; PH.rpst=null; closeSheet(true); render(); toast('Отмечено: '+rpLb(to),1); bellPoll()} else toast(j.err||'Ошибка')}catch(e){toast('Нет связи с ботом')} rpBusy(false)}
@@ -2174,6 +2190,8 @@ document.addEventListener('click',e=>{
  const rpf=e.target.closest('[data-rpf]'); if(rpf){RP.f=rpf.dataset.rpf; render(); return}
  if(e.target.closest('#unfold')){readSale(); st.unfold=1; refreshSale(); return}
  if(e.target.closest('#rpretry')){RP.err=''; RP.items=null; render(); rpLoad(true); return}
+ if(e.target.closest('#rphre')){const p=RP.hist.p; RP.hist.p=''; rpHistLoad(p); return}
+ const rppg=e.target.closest('[data-rpprice]'); if(rppg){bellShow(false); rpPriceGo(+rppg.dataset.rpprice); return}
  const rpnp=e.target.closest('[data-rpnp]'); if(rpnp){rpPrice(+rpnp.dataset.rpnp); return}
  const rpwb=e.target.closest('[data-rpw]'); if(rpwb){rpRead(); const F=RP.form, w=rpwb.dataset.rpw; F.wg=F.wg||[];
   if(!F.works.includes(w)) F.works.push(w); else if(!F.wg.includes(w)) F.wg.push(w); else {F.works=F.works.filter(x=>x!==w); F.wg=F.wg.filter(x=>x!==w)}
@@ -2196,7 +2214,7 @@ document.addEventListener('click',e=>{
  const k=ch.dataset.chip, v=ch.dataset.v;
  if(st.screen==='sale') readSale();
  if(k==='ssz'){SK.size=SK.size===v?'':v; render(); return}
- if(k.startsWith('rp')){rpRead(); const F=RP.form; if(k==='rpcity') RP.city=v==='Все города'?'':v; else if(k==='rpw'){F.works=F.works.includes(v)?F.works.filter(x=>x!==v):[...F.works,v]; rpAutoPrice()} else if(k==='rppaid') F.paid=v==='Платный'?1:0; else if(k==='rpurg'){F.urg=v==='Срочно'?1:0; F.due=rpWorkDays(F.urg?5:10)} else if(k==='rpway') F.rem=v==='Отправит нам почтой'?1:0; else if(k==='rpcityf') F.city=v; const y=window.scrollY; render(); window.scrollTo(0,y); return}
+ if(k.startsWith('rp')){rpRead(); const F=RP.form; if(k==='rpsm') RP.sm=v==='Прошлый месяц'?1:0; else if(k==='rpcity') RP.city=v==='Все города'?'':v; else if(k==='rpw'){F.works=F.works.includes(v)?F.works.filter(x=>x!==v):[...F.works,v]; rpAutoPrice()} else if(k==='rppaid') F.paid=v==='Платный'?1:0; else if(k==='rpurg'){F.urg=v==='Срочно'?1:0; F.due=rpWorkDays(F.urg?5:10)} else if(k==='rpway') F.rem=v==='Отправит нам почтой'?1:0; else if(k==='rpcityf') F.city=v; const y=window.scrollY; render(); window.scrollTo(0,y); return}
  if(k==='city'){st.city=v; st.staff=[]; st.extra=[]; st.adding=false; go('home'); return}
  if(k==='extra'){addExtra(v); return}
  if(k==='staff'){st.staff=st.staff.includes(v)?st.staff.filter(x=>x!==v):[...st.staff,v]}
