@@ -76,6 +76,7 @@ details.dd[open]>summary span::after{content:" ▾"}
 .person.on i{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--acc)}
 .person.on b{color:var(--acc)}
 .person small{color:var(--mut);font-size:11px}
+.people.pl{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));justify-items:center;margin-bottom:16px}.person.plan i{width:84px;height:84px;font-size:26px}.person.plan b{font-size:15px}.people.sm{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px}.people.sm .person i{width:50px;height:50px;font-size:16px}.people.sm .person{font-size:12px}.people.sm .add i{font-size:24px}.whos{font-size:18px;font-weight:700;margin:0 2px 12px}.plcap{font-size:12.5px;color:var(--mut);margin:0 2px 8px}
 .person.add i{background:var(--card);color:var(--acc);font-size:30px;font-weight:400;filter:none}
 .addbox{margin-top:12px}
 .addbox .row input{flex:1;margin:0}
@@ -294,6 +295,7 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
  .nav .plus{margin:0 0 10px;background:linear-gradient(135deg,#43b05c,#2b8a3e);color:#fff;box-shadow:0 10px 20px -12px rgba(43,138,62,.8)}
  .nav .plus.open{background:linear-gradient(135deg,#c98a52,#8a4b24)}
  .nav .plus i{width:auto;height:auto;margin:0;background:none;box-shadow:none}.nav .plus svg{width:21px;height:21px;color:#fff}
+ .nav button.plus.on,.nav button.plus.on svg{color:#fff}.nav button.plus.on{background:linear-gradient(135deg,#43b05c,#2b8a3e)}.nav button.plus.open.on{background:linear-gradient(135deg,#c98a52,#8a4b24)}
  .nav .plus:hover{background:linear-gradient(135deg,#4cbb66,#2f9444)}
  .nav .bd{position:static;margin-left:auto}
  .nav button.red{color:#e03131}.nav button.red svg{color:#e03131}
@@ -414,7 +416,7 @@ h2.hrow{display:flex;align-items:center;gap:8px}
 body{background:color-mix(in srgb,var(--bg) 83%,#6b4a30)}
 .card{background:color-mix(in srgb,var(--bg) 94%,#fff);border:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
 .sec{background:color-mix(in srgb,var(--bg) 94%,#fff);border:1px solid var(--line);border-radius:22px;padding:2px 14px 14px;margin:14px 0;box-shadow:0 12px 28px -20px rgba(60,30,10,.45)}
-.sec>h2{margin:14px 2px 10px}.sec{transition:background .25s,border-color .25s}.sec.done{background:color-mix(in srgb,#d2f0d9 90%,var(--bg));border-color:#86cf98}.sec.done>h2:first-child:after{content:' ✓';color:#2b8a3e}
+.sec>h2{margin:14px 2px 10px}.sec{transition:background .25s,border-color .25s}.sec.done{background:color-mix(in srgb,#d2f0d9 90%,var(--bg));border-color:#86cf98}.sec.done>h2:first-child:after{content:' ✓';color:#2b8a3e}.rq{color:#e03131;font-style:normal;margin-left:3px;font-size:1.15em;line-height:0}.sec .ciok{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#40c057 22%,transparent);font-weight:600;font-size:15px}.pnote{background:#fff3bf;border:1px solid #ffd43b;border-radius:18px;padding:13px 15px;margin:14px 0 0;font-size:14.5px;line-height:1.4;color:#3d2a00}.pnote b{display:block;font-size:16px;margin-bottom:3px}
 .sec .card{background:transparent;border:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 .sec .chip,.sec .field,.sec .addbtn,.sec .qbtn{background:color-mix(in srgb,var(--ink) 8%,var(--bg));-webkit-backdrop-filter:none;backdrop-filter:none}
 .sec .chip.on{background:var(--acc)}
@@ -670,10 +672,10 @@ function actDone(d){const a=d.a; let to=st.screen; if(a==='note_done') BL.items=
  if(a==='sale'){if(st.editId) to='home'; saleReset(); BY.b=null; CT.items=null; RP.items=null; R.data=null}
  if(a==='sale_cancel'){R.data=null; closeSheet()}
  if(a==='ret'){retReset(); R.data=null}
- if(a==='open'||a==='close'){for(const k of ['staff','extra','ld','cl','early','cnote']) delete st[k]; to='home'}
+ if(a==='open'||a==='close'){for(const k of ['staff','extra','ld','cl','early','cnote','onote']) delete st[k]; if(!CI.busy){delete CI.today[d.city]; CI.res=null} to='home'}
  if(a==='sched'){if(st.grE) delete st.grE[st.city+'|'+d.ym]; st.grDirty=0; st.grUndo=null}
  if(PHS[a]) PH[a]=null; if(['open','close'].includes(a)) for(const k in cash) delete cash[k];
- if(to!==st.screen||['sale','ret','mid','exp','note_add'].includes(a)) return go(to);
+ if(to!==st.screen||['sale','ret','mid','exp','note_add'].includes(a)){$('app').innerHTML=''; return go(to)} // поля прошлой записи не переносим
  const y=window.scrollY; render(); window.scrollTo(0,y)}
 function saleReset(){st.rpz=null; for(const k in sale) delete sale[k]; Object.assign(sale,{type:'',items:[],pay:{},payOrder:[],ch:'Оффлайн',get:'Забрал в шоуруме'}); st.editId=st.editN=null; st.dlWarn=''; st.allAddr=0; window._payDirty=null}
 function retReset(){Object.assign(R,{q:'',sel:null,pick:{},manual:false,mi:[{n:'',s:'',o:0}],when:'',reason:'',rx:'',note:'',ref:{},refOrder:[],phone:'',name:'',data:null,err:''})}
@@ -868,7 +870,7 @@ function render(){
  if(S.ro&&st.screen!=='rep') st.screen='rep';
  const fn = {home, rep:repScr, an:anScr, ct:ctScr, more:moreScr, stats:statsScr, sched:schedScr, note:noteScr, ret:retScr, open:openScr, sale:saleScr, mid:midScr, exp:expScr, close:closeScr, stock:stockScr}[st.screen];
  document.body.dataset.scr=st.screen;
- $('app').innerHTML = fn(); drawSheet(); drawNav(); after(); fitTitle(); if(st.screen==='sale'||st.screen==='close') setTimeout(secState,0);
+ $('app').innerHTML = fn(); drawSheet(); drawNav(); after(); fitTitle(); if(FORMS.includes(st.screen)) setTimeout(secState,0);
 }
 function hero(title, sub){return `<div class="hero ${C().o?'on':'off'}"><img class="logo" src="logo.png" alt="neyches"><h1>${title}</h1>${sub?`<div class="hcity">${sub}</div>`:''}</div>`}
 
@@ -876,6 +878,7 @@ function TL(go,ic,col,t,badge){return `<button type="button" class="tl" data-go=
 function home(){
  const c=C(); setMain(null);
  let h = hero(c.o?'Смена открыта':'Смена закрыта', esc(st.city)) + `<h2>Шоурум</h2><div class="car" id="car">${carOrder().map(n=>`<button type="button" class="ctile${n===st.city?' on':''}" data-car="${esc(n)}" style="background-image:url(cities/${CIMG[n]||'karaganda'}.jpg)"><span>${esc(n)}</span></button>`).join('')}</div>${tripNote()}`;
+ if(S.pn&&c.o&&S.u&&S.ck==='me'&&(c.st||[]).includes(S.u)&&c.ob&&c.ob!==S.u&&CI.today[st.city]&&!(CI.today[st.city][S.u]||{}).in) h+=pnHtml(c.ob);
  h += ciBox('Приход и уход');
  const d=new Date(); d.setDate(d.getDate()+1);
  const tmr=(((c.gr||{})[d.toISOString().slice(0,7)]||{})[String(d.getDate())]||[]).map(n=>n.split(' ')[0]).join(', ');
@@ -893,25 +896,33 @@ function home(){
 }
 
 // --- открытие ---
-function openScr(){
- const c=C(), exp=c.last;
- if(!st.staff){const pool=[...D.cities[st.city].managers,...(st.extra||[])]; st.staff = S.u&&pool.includes(S.u)?[S.u]:[]}
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function planToday(){const d=new Date(); return ((C().gr||{})[ymd(d).slice(0,7)]||{})[String(d.getDate())]||[]}
+const ciUse=()=>!!S.ck&&phOn(); // с этого телефона отмечаются: селфи прихода заменяет отдельное фото открытия
+function openState(){const d={}, T=CI.today[st.city]||{}, n=ciName(), t=cashTotal(), exp=C().last;
+ if(ciUse()) d.in=n&&(T[n]||{}).in?'':'Сделайте селфи прихода'; else d.photo=phBad('open');
+ d.staff=(st.staff||[]).length?'':'Отметьте, кто на смене';
+ d.cash=!t&&exp?'Посчитайте кассу':exp!=null&&t!==exp&&val('note').length<3?'Касса не сходится: напишите почему':'';
+ return d}
+function openScr(){ if(ciUse()) ciToday();
+ const c=C(), exp=c.last, plan=planToday(), base=D.cities[st.city].managers;
+ if(!st.staff){const pool=[...base,...(st.extra||[])]; st.staff = S.u&&pool.includes(S.u)?[S.u]:[]}
  const t=cashTotal(), diff = exp==null?0:t-exp;
- setMain('Открыть смену', ()=>{
-  if(!st.staff.length) return toast('Отметьте, кто на смене');
-  if(!cashTotal() && exp) return toast('Посчитайте кассу');
-  const d=exp==null?0:cashTotal()-exp, note=($('note')||{}).value||'';
-  if(d && note.trim().length<3) return toast('Касса не сходится: напишите почему');
-  const ph=phPayload('open'); if(ph===null) return;
-  submit({a:'open', staff:st.staff, cash:cashCounts(), note:note.trim(), ph});
+ setMain('Открыть смену', ()=>{ if(!formOk()) return;
+  const mark=ciUse(), ph=mark?undefined:phPayload('open'); if(ph===null) return;
+  submit({a:'open', staff:st.staff, cash:cashCounts(), note:exp!=null&&cashTotal()!==exp?val('note'):'', ph, mark:mark?1:undefined});
  });
- return hero('Открытие смены', esc(st.city)) +
-  tripNote() + ciBox('Сначала отметьтесь') + `<h2>Кто на смене:${st.staff.length?` <span class="who">${esc(st.staff.map(n=>n.split(' ')[0]).join(', '))}</span>`:''}</h2><div class="people">${[...D.cities[st.city].managers,...(st.extra||[]).filter(n=>!D.cities[st.city].managers.includes(n))].map(n=>{const [a,...b]=n.split(' ');return `<button type="button" class="person${st.staff.includes(n)?' on':''}" data-chip="staff" data-v="${esc(n)}"><i${avStyle(n)}>${esc(initials(n))}</i><span><b>${esc(a)}</b><br><small>${esc(b.join(' '))}</small></span></button>`}).join('')}<button type="button" class="person add" id="addPerson"><i>+</i><span><b>Ещё</b><br><small>сотрудник</small></span></button></div>${st.adding?addBox():''}
-  <h2>Касса на начало</h2><div class="muted" style="margin-bottom:8px">Пересчитайте кассу, чтобы убедиться, что всё на месте.${exp!=null?' По прошлому закрытию должно быть <b>'+f(exp)+'</b>.':''}</div>
+ const all=[...base,...[...plan,...(st.extra||[])].filter((n,i,a)=>!base.includes(n)&&a.indexOf(n)===i)], who=(n,big)=>{const [a,...b]=n.split(' ');return `<button type="button" class="person${big?' plan':''}${st.staff.includes(n)?' on':''}" data-chip="staff" data-v="${esc(n)}"><i${avStyle(n)}>${esc(initials(n))}</i><span><b>${esc(a)}</b><br><small>${esc(b.join(' '))}</small></span></button>`};
+ const on=all.filter(n=>plan.includes(n)), rest=all.filter(n=>!plan.includes(n));
+ return hero('Открытие смены', esc(st.city)) + tripNote() +
+  (ciUse()?blk('in',`<h2>Селфи прихода</h2><div class="card" id="ciBox">${ciInner()}</div>`):phBlk('open')) +
+  blk('staff',`<h2>Кто на смене</h2>${st.staff.length?`<div class="whos">${esc(st.staff.map(n=>first(n)).join(', '))}</div>`:'<div class="muted" style="margin:0 2px 10px">Нажмите на тех, кто сегодня работает</div>'}${on.length?`<div class="plcap">Сегодня по графику</div><div class="people pl">${on.map(n=>who(n,1)).join('')}</div>`:''}
+  <div class="people sm">${rest.map(n=>who(n)).join('')}<button type="button" class="person add" id="addPerson"><i>+</i><span><b>Ещё</b><br><small>сотрудник</small></span></button></div>${st.adding?addBox():''}`) +
+  blk('cash',`<h2>Касса на начало</h2><div class="muted" style="margin-bottom:8px">Пересчитайте кассу, чтобы убедиться, что всё на месте.${exp!=null?' По прошлому закрытию должно быть <b>'+f(exp)+'</b>.':''}</div>
   <div class="card stick"><div class="big" id="ctot">${f(t)}</div><div id="cdiff" class="${diff?'bad':'ok'}">${exp!=null&&t?(diff?'Разница '+(diff>0?'+':'')+f(diff):'Сходится ✓'):''}</div></div>
   <div style="margin-top:10px">${cashHtml()}</div>
-  <div id="noteBox" ${exp!=null&&t&&diff?'':'hidden'}><h2>Почему не сходится?</h2><textarea class="field" id="note" placeholder="Объясните разницу"></textarea></div>
-  ${phOn()?phHtml('open'):`<div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото</b><div class="muted" style="margin-top:4px">🤳 Селфи на рабочем месте, чтобы были видны часы.</div></div>`}`;
+  <div id="noteBox" ${exp!=null&&t&&diff?'':'hidden'}><h2>Почему не сходится?</h2><textarea class="field" id="note" placeholder="Объясните разницу">${esc(st.onote||'')}</textarea></div>`) +
+  (phOn()?'':`<div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото</b><div class="muted" style="margin-top:4px">🤳 Селфи на рабочем месте, чтобы были видны часы.</div></div>`);
 }
 
 function addBox(){const here=D.cities[st.city].managers, shown=st.extra||[];
@@ -971,7 +982,7 @@ function receipt(){
 function saleScr(){
  if(!sale._init){sale._init=1; if(st.city==='Караганда'&&!st.editId){sale.ch=''; sale.get=''}}
  const cert=sale.type==='Сертификат'&&sale.ptab!=='post'; syncFees();
- setMain(st.editId?'Сохранить изменения':'Провести продажу', saleSubmit); loadClients(); loadBuyers(); if(sale.ptab==='post') loadRS();
+ setMain(st.editId?'Сохранить изменения':'Провести продажу', ()=>{saleSubmit(); if(!ACT.busy) setTimeout(()=>{const el=['op','items','pay','seller','buyer','get'].map(k=>document.querySelector('#app .sec-'+k)).find(x=>x&&!x.classList.contains('done')); if(el&&st.screen==='sale') el.scrollIntoView({behavior:'smooth',block:el.offsetHeight>innerHeight*.7?'start':'center'})},60)}); loadClients(); loadBuyers(); if(sale.ptab==='post') loadRS();
  if(!cert&&!SK.data&&!SK.loading&&!SK.err) loadStock();
  let h = hero(st.editId?'Исправление №'+st.editN:'Новая продажа', esc(st.city)) + `<h2>Операция</h2>${sale.ptab==='post'?'<div class="muted" style="margin:0 2px">Доплата по ранее оформленному заказу</div>':chips('type',['Продажа','Заказ (пошив)','Сертификат'],sale.type)}${sale.type==='Продажа'&&sale.ptab!=='post'&&(sale.items||[]).some(i=>i.rp)?`<div class="xfer">🛠 В отчёте будет: ${(sale.items||[]).every(i=>i.k==='repair'||i.k==='delivery')?'Оплата ремонта':'Продажа + оплата ремонта'}</div>`:''}${(()=>{const ws=[...new Set(sale.items.map(i=>i.w).filter(Boolean))]; return ws.length&&sale.ptab!=='post'?`<div class="xfer">🚚 Продажа с перемещением со склада ${ws.map(w=>esc(WH_GEN[w]||w)).join(', ')}</div>`:''})()}`;
  if(!sale.type&&sale.ptab!=='post'){setMain(null); const top=hero('Новая продажа', esc(st.city)); // сначала операция, остальное после выбора
@@ -1013,7 +1024,8 @@ function saleScr(){
  const top=hero(st.editId?'Исправление №'+st.editN:'Новая продажа', esc(st.city)); const body=secWrap(h.slice(top.length));
  return top+`<div class="sgrid"><div>${body}</div><div class="rcpt-side">${cert?'':receipt()}</div></div>`;
 }
-function secState(){ if(st.screen==='close') return closeMarks(); if(st.screen!=='sale') return; try{readSale()}catch(_){}
+const FORMS=['sale','close','open','mid','exp','note','ret'];
+function secState(){ if(st.screen!=='sale') return formMarks(); try{readSale()}catch(_){}
  const cert=sale.type==='Сертификат'&&sale.ptab!=='post', post=sale.ptab==='post', d={};
  d.op = post ? !!postRow() : !!sale.type;
  d.items = cert ? num(sale.certv)>0 : post ? !!postRow() : (sale.items||[]).length>0;
@@ -1028,17 +1040,29 @@ function secState(){ if(st.screen==='close') return closeMarks(); if(st.screen!=
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.ctshow!==undefined){CT.show[t.dataset.ctshow]=t.checked; const y=window.scrollY; render(); window.scrollTo(0,y)}
  else if(t.dataset.gbsel!==undefined){const n=t.dataset.gbsel, P=st.gb.ppl; if(t.checked&&!P.includes(n)) P.push(n); if(!t.checked) st.gb.ppl=P.filter(x=>x!==n)}});
-document.addEventListener('input',e=>{if(st.screen==='close'){if(e.target.id==='early') st.early=e.target.value; if(e.target.id==='note') st.cnote=e.target.value} if(st.screen==='sale'||st.screen==='close') requestAnimationFrame(secState); if(e.target.dataset&&e.target.dataset.gaq!==undefined) st.ga.q[e.target.dataset.gaq]=e.target.value;
+document.addEventListener('input',e=>{if(st.screen==='close'){if(e.target.id==='early') st.early=e.target.value; if(e.target.id==='note') st.cnote=e.target.value} if(st.screen==='open'&&e.target.id==='note') st.onote=e.target.value; if(FORMS.includes(st.screen)) requestAnimationFrame(secState); if(e.target.dataset&&e.target.dataset.gaq!==undefined) st.ga.q[e.target.dataset.gaq]=e.target.value;
  if(e.target.id==='certq'){sale.certq=e.target.value; const el=$('certList'); if(el) el.innerHTML=certList()}
  if(e.target.id==='ctq'){CT.q=e.target.value; const y=window.scrollY, pos=e.target.selectionStart; render(); window.scrollTo(0,y); const n=$('ctq'); if(n){n.focus(); try{n.setSelectionRange(pos,pos)}catch(_){}}}});
-document.addEventListener('click',()=>{if(st.screen==='sale'||st.screen==='close') setTimeout(secState,0)});
+document.addEventListener('click',()=>{if(FORMS.includes(st.screen)) setTimeout(secState,0)});
 const SEC_START={'Операция':'op','Товары':'items','Сертификат':'items','Заказ для доплаты':'items','Оплата':'pay','Кто продал':'seller','Покупатель':'buyer','Как забирает':'get','Комментарий':'note'};
 function secWrap(html){let out='', open=false, tail='';
  for(const part of html.split(/(?=<h2[ >])/)){const m=part.match(/^<h2[^>]*>([^<]*)/); const t=m?m[1].trim():'';
   if(!open||SEC_START[t]){if(open) out+='</section>'+tail; tail=''; out+=`<section class="sec sec-${SEC_START[t]||'x'}">`; open=true}
-  let p=part; const ri=p.indexOf('<div class="rcpt-inline">'); if(ri>=0){tail+=p.slice(ri); p=p.slice(0,ri)}
+  let p=star(part); const ri=p.indexOf('<div class="rcpt-inline">'); if(ri>=0){tail+=p.slice(ri); p=p.slice(0,ri)}
   out+=p}
  return out+(open?'</section>':'')+tail}
+// --- блоки форм: обязательные отмечены «*», заполненные зеленеют, без обязательных действие не выполняется ---
+const REQ=new Set(['Операция','Товары','Сертификат','Заказ для доплаты','Оплата','ИП','Кто продал','Покупатель','Откуда клиент','Как узнал о нас','Как забирает']);
+const star=h=>h.replace(/<h2([^>]*)>([^<]*)/g,(m,a,t)=>REQ.has(t.trim())?`<h2${a}>${t.trim()}<i class="rq">*</i>`:m);
+const blk=(k,html,req=1)=>`<section class="sec" data-cs="${k}"${req?' data-rq="1"':''}>${req?html.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/,'<h2$1>$2<i class="rq">*</i></h2>'):html}</section>`;
+const phBlk=(k,req=1)=>phOn()?blk('photo',phHtml(k),req):'';
+const phBad=k=>{if(!phOn()) return ''; const r=phRows(k), i=PHS[k].findIndex((_,n)=>!r[n].some(x=>x.id)); return i<0?'':'Добавьте фото: '+PHS[k][i][0].replace(/^\S+\s/,'')};
+const val=id=>(($(id)||{}).value||'').trim();
+// что ещё не заполнено на экране: {блок: подсказка}; необязательные блоки зеленеют, но не держат
+function formState(){switch(st.screen){case 'close': return closeState(); case 'open': return openState(); case 'mid': return {photo:phBad('mid')}; case 'exp': return expState(); case 'note': return noteState(); case 'ret': return retState()} return null}
+function formMarks(){const d=formState(); if(d) document.querySelectorAll('#app .sec[data-cs]').forEach(x=>{const k=x.dataset.cs; x.classList.toggle('done',k in d&&!d[k]||k!=='opt'&&x.dataset.rq==='1'&&!d[k])})}
+function formShow(k){const el=document.querySelector(`#app .sec[data-cs="${k}"]`); if(el) el.scrollIntoView({behavior:'smooth',block:el.offsetHeight>innerHeight*.7?'start':'center'})}
+function formOk(skip=[]){const d=formState()||{}; for(const el of document.querySelectorAll('#app .sec[data-rq]')){const k=el.dataset.cs; if(d[k]&&!skip.includes(k)){toast(d[k]); formShow(k); return false}} return true}
 const WH_GEN={'Астана':'Астаны','Караганда':'Караганды','Алматы':'Алматы'};
 // ---------- сертификаты ----------
 const CT={items:null,loading:false,err:'',q:'',edit:0,form:null,adj:null,show:{act:1}};
@@ -1314,7 +1338,7 @@ function retScr(){ loadRS(); loadClients(); readRet();
   h+=`<h2>Какую продажу возвращают</h2><input class="field" id="rq" placeholder="Телефон, имя или № продажи" value="${esc(R.q)}" autocomplete="off"><div id="rlist"></div>
   <button type="button" class="btn ghost" id="rman" style="margin-top:12px">Продажи нет в списке: оформить вручную</button>
   <p class="muted">В списке продажи за последние 14 дней, проведённые через бота.</p>`;
-  setTimeout(drawRList,0); return h }
+  setTimeout(drawRList,0); const t0=hero('Возврат', esc(st.city)); return t0+retWrap(h.slice(t0.length)) }
  const x=rSale();
  if(x){const days=rDays(x[3]);
   h+=`<h2>Продажа</h2><div class="card"><div class="stat"><span>№${x[2]} от ${rDate(x[3])}${x[1]!==st.city?' · '+esc(x[1]):''}</span><b>${esc(x[4]||'')}</b></div>
@@ -1338,9 +1362,17 @@ function retScr(){ loadRS(); loadClients(); readRet();
  <h2>Покупатель</h2><input class="field" id="rphone" type="tel" inputmode="tel" placeholder="Телефон, 8707…" value="${esc(R.phone)}">
  <input class="field" id="rname" placeholder="Имя и фамилия" value="${esc(R.name)}">
  <h2>Комментарий</h2><textarea class="field" id="rnote" placeholder="Необязательно: состояние товара, детали">${esc(R.note)}</textarea>${phHtml('ret')}`;
- const top=hero('Возврат', esc(st.city)), body=h.slice(top.length);
+ const top=hero('Возврат', esc(st.city)), body=retWrap(h.slice(top.length));
  return top+`<div class="sgrid"><div>${body}</div><div class="rcpt-side">${retReceipt()}</div></div>`}
-function retSubmit(){readRet(); const {its,a}=rAmount();
+const RSEC={'Какую продажу возвращают':'find','Продажа':'items','Что возвращают':'items','Как возвращаем деньги':'pay','Причина':'why','Покупатель':'who','Комментарий':'opt','Фото':'photo'};
+function retWrap(html){return html.split(/(?=<h2[ >]|<div class="rcpt-inline">)/).map(x=>{const m=x.match(/^<h2[^>]*>([^<]*)/), k=m&&RSEC[m[1].trim()]; return k?blk(k,x,k!=='opt'):x}).join('')}
+function retState(){readRet(); const {its,a}=rAmount(), d={}; if(!R.sel&&!R.manual) return {find:'Выберите продажу'};
+ d.items=!its.length?(R.manual?'Укажите товар и цену':'Отметьте, что возвращают'):R.manual&&!date3Read('rw',R.w3)?'Проверьте дату покупки':R.manual&&!R.seller?'Кто продавал эту пару?':'';
+ const rt=R.refOrder.reduce((t,m)=>t+(R.ref[m]||0),0); d.pay=!its.length?'Как возвращаем деньги?':a>0&&!rt?'Как возвращаем деньги?':rt!==a?(rt<a?'Не распределено: '+f(a-rt):'Больше суммы возврата на '+f(rt-a)):'';
+ d.why=!R.reason?'Укажите причину':R.reason==='Другое'&&!(R.rx||'').trim()?'Какая причина?':'';
+ d.who=String(R.phone||'').replace(/\D/g,'').length<10?'Проверьте телефон':!(R.name||'').trim()?'Укажите имя покупателя':'';
+ d.photo=phBad('ret'); d.opt=(R.note||'').trim()?'':'-'; return d}
+function retSubmit(){if(!formOk()) return; readRet(); const {its,a}=rAmount();
  if(!its.length) return toast(R.manual?'Укажите товар и цену':'Отметьте, что возвращают');
  const refund=R.refOrder.filter(m=>R.ref[m]>0).map(m=>({m,s:R.ref[m]}));
  if(a>0&&!refund.length) return toast('Как возвращаем деньги?');
@@ -1397,15 +1429,14 @@ function noteHtml(n,many){const [id,t,x,city]=n, c=S.cities[city]||{}, who=x.nam
  else if(x.kind==='clean') b=`<div class="muted" style="font-size:13px">Видно только управляющему. Уточните у сотрудников и поправьте надбавку.</div><div class="nta">${done('Разобрался')}</div>`;
  else b=(c.o?`<button type="button" class="act green blgo" data-ntret="${esc(x.phone||x.name||'')}" data-ntcity="${esc(city)}">↩️ Начать возврат</button>`:'')+`<div class="nta">${done('Выполнено')}</div>`;
  return `<div class="bln${n.nw?' nw':''}"><small>${many?esc(city)+' · ':''}${esc(t)}${x.kind?'':' · принял '+esc(first(x.by))}</small><b>${esc(bellT(x))}</b><div>${esc(String(x.what||'').replace(/(\d) (?=\d|₸)/g,'$1\u00a0'))}</div>${who}${x.note?`<div class="muted">${esc(x.note)}</div>`:''}${b}</div>`}
-function noteScr(){ loadClients(); st.nto=st.nto||st.city;
- setMain('Отправить уведомление', ()=>{const g=id=>(($(id)||{}).value||'').trim(); const what=g('nwhat'), phone=g('nphone'), name=g('nname');
-  if(!what) return toast('Что пришло на возврат?'); if(!phone&&!name) return toast('Укажите покупателя');
-  submit({a:'note_add', to:st.nto, what, phone, name, note:g('nnote')})});
- return hero('Принять возврат', esc(st.city))+`<div class="muted" style="margin:0 4px 10px">Покупатель отправил товар на возврат, и он пришёл к вам? Отметьте здесь: менеджеры шоурума увидят уведомление при открытии смены и начнут процедуру возврата.</div>
-  <h2>Чей возврат (какой шоурум продавал)</h2>${chips('nto',Object.keys(D.cities),st.nto)}
-  <h2>Что пришло</h2><input class="field" id="nwhat" placeholder="Например: Челси кор краст 43, коробка">
-  <h2>Покупатель</h2><input class="field" id="nphone" type="tel" inputmode="tel" placeholder="Телефон"><input class="field" id="nname" placeholder="Имя">
-  <h2>Комментарий</h2><textarea class="field" id="nnote" placeholder="Трек-номер, состояние товара (необязательно)"></textarea>`}
+function noteState(){return {to:'', what:val('nwhat')?'':'Что пришло на возврат?', who:val('nphone')||val('nname')?'':'Укажите покупателя: телефон или имя', opt:val('nnote')?'':'-'}}
+function noteScr(){ loadClients(); st.nto=st.nto||st.city; const keep=id=>esc(val(id));
+ setMain('Отправить уведомление', ()=>{if(formOk()) submit({a:'note_add', to:st.nto, what:val('nwhat'), phone:val('nphone'), name:val('nname'), note:val('nnote')})});
+ return hero('Принять возврат', esc(st.city))+`<div class="muted" style="margin:0 4px 10px">Покупатель отправил товар на возврат, и он пришёл к вам? Отметьте здесь: менеджеры шоурума увидят уведомление при открытии смены и начнут процедуру возврата.</div>`
+  + blk('to',`<h2>Чей возврат (какой шоурум продавал)</h2>${chips('nto',Object.keys(D.cities),st.nto)}`)
+  + blk('what',`<h2>Что пришло</h2><input class="field" id="nwhat" placeholder="Например: Челси кор краст 43, коробка" value="${keep('nwhat')}">`)
+  + blk('who',`<h2>Покупатель</h2><input class="field" id="nphone" type="tel" inputmode="tel" placeholder="Телефон" value="${keep('nphone')}"><input class="field" id="nname" placeholder="Имя" value="${keep('nname')}">`)
+  + blk('opt',`<h2>Комментарий</h2><textarea class="field" id="nnote" placeholder="Трек-номер, состояние товара (необязательно)">${keep('nnote')}</textarea>`,0)}
 function ymTitle(ym){const [y,m]=ym.split('-').map(Number); return ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'][m-1]+' '+y}
 
 const MONF=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
@@ -1658,16 +1689,19 @@ function ciInner(){const T=CI.today[st.city]; if(!T) return CI.err[st.city]?`<di
  const n=ciName(), m=T[n]||{}, pool=[...mgrs(),...(st.extra||[])], stf=C().st||[], r=CI.res&&CI.res.city===st.city?CI.res:null; let h='';
  if(S.ck==='any') h+=`<div class="muted" style="margin-bottom:6px">Кто отмечается? Выберите себя.</div><div class="chips">${pool.map(x=>`<button type="button" class="chip${x===n?' on':''}" data-ciwho="${esc(x)}">${esc(first(x))}</button>`).join('')}</div>`;
  if(CI.busy) h+=`<div class="cibtn wait"><i class="spin"></i>${esc(CI.busy)}</div>`;
- else if(n){const kind=!m.in&&!m.out&&!(stf.includes(n)&&CI.late)?'in':!m.out?'out':'';
+ else if(n&&st.screen==='open'&&m.in) h+=`<div class="ciok">✓ Уже отмечено сегодня, ${m.in[0]}</div>`;
+ else if(n){const kind=st.screen==='open'?'in':!m.in&&!m.out&&!(stf.includes(n)&&CI.late)?'in':!m.out?'out':'';
   h+=kind?`<label class="cibtn ${kind}">${kind==='in'?'📍 Я на месте':'👋 Ухожу'}<small>${kind==='in'?'Селфи в шоуруме':'Селфи перед уходом'}</small><input type="file" accept="image/*" capture="user" data-ci="${kind}" hidden></label>`:'<div class="muted" style="margin-top:8px">На сегодня отметились и на приход, и на уход ✓</div>';
-  if(kind==='in'&&stf.includes(n)) h+='<button type="button" class="aline" data-cilate="1">Приход не отметили, а уже уходите? Отметить уход</button>'}
+  if(kind==='in'&&stf.includes(n)&&st.screen!=='open') h+='<button type="button" class="aline" data-cilate="1">Приход не отметили, а уже уходите? Отметить уход</button>'}
  if(r) h+=(r.geo==='far'||r.geo==='none'?'<div class="cigray">Фото принято. Геолокация, возможно, сработала неточно, отметку дополнительно проверим по внутренней системе видеонаблюдения.</div>':'')+`<div class="cires ${r.state}">${r.kind==='in'?{ok:'Вы вовремя, спасибо! Хорошей смены.',warn:'Отметка принята. Это жёлтая карточка: пока просто предупреждение, на премию не влияет.',bad:'Отметка принята. Смена уже началась, поэтому за приход сегодня минус 1 500 ₸ от премии. Если вы отпрашивались, управляющий отметит день как согласованный.'}[r.state]:{ok:'Спасибо за смену, хорошего вечера!',warn:'Отметка принята. Это жёлтая карточка: пока просто предупреждение, на премию не влияет.',bad:'Отметка принята. До закрытия ещё далеко, поэтому за уход сегодня минус 1 500 ₸ от премии. Если вы отпрашивались, управляющий отметит день как согласованный.'}[r.state]}</div>`;
  h+=ciTrial(cym(),CI.from);
- const all=[...new Set([...stf,...Object.keys(T)])]; if(all.length) h+=`<div class="cilist">${all.map(x=>`<div><span>${esc(first(x))}</span><small>пришёл(а)</small>${ciSt(T[x],'in')}<small>ушёл(а)</small>${ciSt(T[x],'out')}</div>`).join('')}</div>`;
+ const all=[...new Set([...stf,...Object.keys(T)])]; if(all.length&&(st.screen!=='open'||S.ck==='any')) h+=`<div class="cilist">${all.map(x=>`<div><span>${esc(first(x))}</span><small>пришёл(а)</small>${ciSt(T[x],'in')}<small>ушёл(а)</small>${ciSt(T[x],'out')}</div>`).join('')}</div>`;
  return h}
 const ciTrial=(ym,from)=>from&&ym<from?`<div class="cigray">Пробный период: до ${from.split('-').reverse().map((x,i)=>i?x:'1.'+x).join('.')} отметки на зарплату не влияют.</div>`:'';
 function ciBox(title){if(!S.ck||!phOn()) return ''; ciToday(); return `<h2>${title}</h2><div class="card" id="ciBox">${ciInner()}</div>`}
-function ciDraw(){const e=$('ciBox'); if(e) e.innerHTML=ciInner(); if(st.screen==='close') closeMarks()}
+// напарнику: смену открыл коллега и отметил его (включается в config.json: partner_note, нужно «да» Никиты на текст)
+const pnHtml=who=>`<div class="pnote"><b>Сегодня у вас смена</b>${esc(first(who))} открывает шоурум и отметил(а) вас на смене. Когда придёте, сделайте селфи прихода: снимать нужно именно из шоурума.</div>`;
+function ciDraw(){if(S.pn&&CI.today[st.city]&&st.screen==='home'&&!document.activeElement?.matches('input,textarea')) return render(); const e=$('ciBox'); if(e) e.innerHTML=ciInner(); formMarks()}
 async function ciMark(kind,file){const city=st.city, name=ciName(); if(CI.busy) return; if(!name) return toast('Выберите себя'); CI.res=null; CI.busy='Проверяю место…'; ciDraw();
  try{const g=ciGeo(), z=await phShrink(file); URL.revokeObjectURL(z.url); const p=await g; CI.busy='Отправляю отметку…'; ciDraw();
   const j=await ciCall(Object.assign({op:'mark',city,kind,name,img:z.data},p||{}),60000); if(j.today) CI.today[city]=j.today;
@@ -1935,8 +1969,8 @@ function schedScr(){ const c=C(), now=new Date(), cur=now.toISOString().slice(0,
   <div class="legend">${[...new Set([...mgrs(),...Object.keys(cnt)])].map(n=>`<span><i style="background:${colorOf(n)}"></i>${esc(first(n))} · ${cnt[n]||0}</span>`).join('')}</div></div>${ed&&st.grDirty&&!st.gb?`<button type="button" class="act grsave" id="grSave">💾 Сохранить график</button><div class="muted" style="font-size:12.5px;margin:6px 4px">Пока не сохраните, изменения видите только вы.</div>`:''}`}
 
 // --- промежуточный ---
-function midScr(){const c=C(); setMain('Отправить отчёт', ()=>{const ph=phPayload('mid'); if(ph===null) return; submit({a:'mid', ph})});
- return hero('Промежуточный отчёт', esc(st.city)) + daySummary(c) + (phOn()?phHtml('mid'):`<div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото</b><div class="muted" style="margin-top:4px">🏬 Все стеллажи и витрины по очереди, чтобы был виден весь зал.</div></div>`)}
+function midScr(){const c=C(); setMain('Отправить отчёт', ()=>{if(!formOk()) return; const ph=phPayload('mid'); if(ph===null) return; submit({a:'mid', ph})});
+ return hero('Промежуточный отчёт', esc(st.city)) + daySummary(c) + (phOn()?phBlk('mid'):`<div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото</b><div class="muted" style="margin-top:4px">🏬 Все стеллажи и витрины по очереди, чтобы был виден весь зал.</div></div>`)}
 function salesDD(c){const k=c.k||{}; const rows=Object.keys(KL).filter(x=>k[x]).map(x=>`<div class="stat"><span>${KL[x]}</span><b>${k[x]} шт</b></div>`).join('');
  return `<details class="dd"><summary><span>Продажи</span><b>${c.n||0}</b></summary><div class="sub">${rows||'<div class="muted">Пока продаж нет</div>'}</div></details>`}
 function revDD(c){const t=c.t||{}, G=D.payment_groups||{}, NM=G['Без денег']||[], sum=Object.entries(t).filter(([m])=>!NM.includes(m)).reduce((a,[,b])=>a+b,0);
@@ -1958,16 +1992,14 @@ function moneyInfo(c){const m=c.mt; if(!m||!m.full) return '';
 function daySummary(c){return `<h2>За смену</h2><div class="card">${salesDD(c)}${revDD(c)}</div>`}
 
 // --- расход ---
-function expScr(){st.ek=st.ek||'Расход из кассы';
- setMain('Записать', ()=>{const v=num(($('ev')||{}).value); if(!v) return toast('Укажите сумму');
-  let w; if(st.ek==='Расход из кассы'){w=($('ew')||{}).value.trim(); if(!w) return toast('На что потратили?')}
-  else {w=st.eto==='Другое'?($('eo')||{}).value.trim():st.eto; if(!w) return toast('Кому или куда?')}
-  const ph=st.ek==='Расход из кассы'?phPayload('exp'):undefined; if(ph===null) return;
-  submit({a:'exp', kind:st.ek==='Расход из кассы'?'expense':'cash_out', amount:v, what:w, ph})});
- return hero('Расход / инкассация', esc(st.city)) + `<h2>Что записать</h2>${chips('ek',['Расход из кассы','Инкассация / перевод'],st.ek)}
-  <h2>Сумма</h2><input id="ev" class="field money" inputmode="numeric" placeholder="Сумма, ₸">
-  ${st.ek==='Расход из кассы'?`<h2>На что:</h2><input class="field" id="ew" placeholder="Например: влажные салфетки">${phOn()?phHtml('exp'):'<p class="muted">После записи бот попросит фото чека.</p>'}`
-  :`<h2>Кому или куда</h2>${chips('eto',[...D.cash_out_to,'Другое'],st.eto)}${st.eto==='Другое'?'<input class="field" id="eo" placeholder="Кому">':''}`}`}
+function expState(){const c=st.ek==='Расход из кассы'; return {kind:'', sum:num(val('ev'))?'':'Укажите сумму', what:c?(val('ew')?'':'На что потратили?'):(st.eto==='Другое'?val('eo'):st.eto)?'':'Кому или куда?', photo:c?phBad('exp'):''}}
+function expScr(){st.ek=st.ek||'Расход из кассы'; const c=st.ek==='Расход из кассы', keep=id=>esc(val(id));
+ setMain('Записать', ()=>{if(!formOk()) return; const w=c?val('ew'):st.eto==='Другое'?val('eo'):st.eto, ph=c?phPayload('exp'):undefined; if(ph===null) return;
+  submit({a:'exp', kind:c?'expense':'cash_out', amount:num(val('ev')), what:w, ph})});
+ return hero('Расход / инкассация', esc(st.city)) + blk('kind',`<h2>Что записать</h2>${chips('ek',['Расход из кассы','Инкассация / перевод'],st.ek)}`)
+  + blk('sum',`<h2>Сумма</h2><input id="ev" class="field money" inputmode="numeric" placeholder="Сумма, ₸" value="${keep('ev')}">`)
+  + blk('what',c?`<h2>На что</h2><input class="field" id="ew" placeholder="Например: влажные салфетки" value="${keep('ew')}">`:`<h2>Кому или куда</h2>${chips('eto',[...D.cash_out_to,'Другое'],st.eto)}${st.eto==='Другое'?`<input class="field" id="eo" placeholder="Кому" value="${keep('eo')}">`:''}`)
+  + (c?phOn()?phBlk('exp'):'<p class="muted">После записи бот попросит фото чека.</p>':'')}
 
 // --- закрытие ---
 function earlyMin(){const ct=(S.ct||{})[st.city]; if(!ct) return 0; const [h,m]=ct.split(':').map(Number), n=new Date(); return Math.max(0,h*60+m-(n.getHours()*60+n.getMinutes()))}
@@ -1976,36 +2008,37 @@ function closeState(){const c=C(), stf=c.st||[], ld=st.ld||{}, cl=st.cl||{}, t=c
  const L=stf.find(n=>!has((ld[n]||{}).on)||!has((ld[n]||{}).off)), U=stf.find(n=>!cl[n]);
  if(earlyMin()>5&&(st.early||'').trim().length<5) d.early='Смена закрывается раньше времени: напишите причину';
  if(L) d.leads='Укажите лиды: '+first(L)+'. Если не было, впишите 0';
- if(U) d.clean='Отметьте уборку: '+first(U);
+ if(U&&hasClean()) d.clean='Отметьте уборку: '+first(U);
  if(!t&&exp) d.cash='Посчитайте кассу'; else if(t!==exp&&(st.cnote||'').trim().length<5) d.cash='Касса не сходится: без объяснения закрыть нельзя';
  const T=CI.today[st.city]||{}; if(stf.some(n=>!(T[n]||{}).out)) d.marks='Отметьте уход'; // подсказка: смену закрыть можно и без неё
- if(phOn()&&PHS.close.some((_,r)=>!phRows('close')[r].some(x=>x.id))) d.photo='Добавьте все фото';
+ if(phOn()&&PHS.close.some((_,r)=>!phRows('close')[r].some(x=>x.id))) d.photo=phBad('close');
  return d}
-function closeMarks(){const d=closeState(); document.querySelectorAll('#app .sec[data-cs]').forEach(x=>x.classList.toggle('done',!d[x.dataset.cs]))}
 function closeScr(){const c=C(), exp=c.e||0, t=cashTotal(), diff=t-exp, em=earlyMin(), stf=c.st||[];
  setMain('Закрыть смену', ()=>{const bad=closeState(), k=['early','leads','clean','cash'].find(k=>bad[k]);
   const show=k=>{const el=document.querySelector(`#app .sec[data-cs="${k}"]`); if(el) el.scrollIntoView({behavior:'smooth',block:k==='cash'?'end':'center'})};
   if(k){toast(bad[k]); show(k); return}
+  if(bad.photo){toast(bad.photo); show('photo'); return}
   const ph=phPayload('close'); if(ph===null){show('photo'); return}
-  const ld={}, cl={}; for(const n of stf){ld[n]=[+st.ld[n].on,+st.ld[n].off]; cl[n]=st.cl[n]}
+  const ld={}, cl={}; for(const n of stf){ld[n]=[+st.ld[n].on,+st.ld[n].off]; if(hasClean()) cl[n]=st.cl[n]}
   submit({a:'close', cash:cashCounts(), note:cashTotal()===exp?'':(st.cnote||'').trim(), leads:ld, early:(st.early||'').trim(), clean:cl, ph})});
  const inf=(a,b)=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`;
- return hero('Закрытие смены', esc(st.city)) + (em>5?`<section class="sec sec-early" data-cs="early"><h2>⏰ Рано: до закрытия ещё ${Math.floor(em/60)?Math.floor(em/60)+' ч ':''}${em%60} мин</h2><div class="muted" style="font-size:13px">Шоурум работает до ${esc((S.ct||{})[st.city])}. Напишите, почему закрываетесь раньше: отключили свет, праздник, другое.</div><textarea class="field" id="early" style="margin-top:8px" placeholder="Причина раннего закрытия">${esc(st.early||'')}</textarea></section>`:'') +
+ return hero('Закрытие смены', esc(st.city)) + (em>5?`<section class="sec sec-early" data-cs="early" data-rq="1"><h2>⏰ Рано: до закрытия ещё ${Math.floor(em/60)?Math.floor(em/60)+' ч ':''}${em%60} мин<i class="rq">*</i></h2><div class="muted" style="font-size:13px">Шоурум работает до ${esc((S.ct||{})[st.city])}. Напишите, почему закрываетесь раньше: отключили свет, праздник, другое.</div><textarea class="field" id="early" style="margin-top:8px" placeholder="Причина раннего закрытия">${esc(st.early||'')}</textarea></section>`:'') +
   `<div class="inf"><h2>За смену</h2>${salesDD(c)}${revDD(c)}</div>` + leadsHtml(c) + cleanHtml(c) +
-  `<section class="sec" data-cs="cash"><h2>Касса</h2><div class="inf">${inf('Начало',f(c.start))}${inf('+ наличные',f((c.t||{})['Наличные']))}${inf('− расходы',f(c.ex))}${c.rcash?inf('− возвраты наличными',f(c.rcash)):''}${inf('− инкассация',f(c.out))}${inf('Должно быть в кассе',f(exp)).replace('class="stat"','class="stat hi"')}</div>
+  `<section class="sec" data-cs="cash" data-rq="1"><h2>Касса<i class="rq">*</i></h2><div class="inf">${inf('Начало',f(c.start))}${inf('+ наличные',f((c.t||{})['Наличные']))}${inf('− расходы',f(c.ex))}${c.rcash?inf('− возвраты наличными',f(c.rcash)):''}${inf('− инкассация',f(c.out))}${inf('Должно быть в кассе',f(exp)).replace('class="stat"','class="stat hi"')}</div>
   <h2>Пересчёт по купюрам</h2><div class="card stick"><div class="big" id="ctot">${f(t)}</div><div id="cdiff" class="${diff?'bad':'ok'}">${(t||!exp)?(diff?'Разница '+(diff>0?'+':'')+f(diff):'Сходится ✓'):''}</div></div>
   <div style="margin-top:10px">${cashHtml()}</div>
   <div id="noteBox" ${t&&diff?'':'hidden'}><h2>Почему не сходится?</h2><textarea class="field" id="note" placeholder="Без объяснения закрыть смену нельзя">${esc(st.cnote||'')}</textarea></div></section>
-  ${S.ck&&phOn()?`<section class="sec" data-cs="marks">${ciBox('Уход: отметьтесь каждый')}</section>`:''}${phOn()?`<section class="sec" data-cs="photo">${phHtml('close')}</section>`:`<div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото по шагам</b><div class="muted" style="margin-top:4px">1. 🖥 Отчёты всех терминалов: Halyk, Kaspi, Freedom<br>2. 🧾 X/Z-отчёт кассы на экране<br>3. 📋 Таблицу продаж за сегодня<br>4. 🏬 Весь магазин: все стеллажи и витрины</div></div>`}`}
+  ${S.ck&&phOn()?`<section class="sec" data-cs="marks">${ciBox('Уход: отметьтесь каждый')}</section>`:''}${phOn()?phBlk('close'):`<div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото по шагам</b><div class="muted" style="margin-top:4px">1. 🖥 Отчёты всех терминалов: Halyk, Kaspi, Freedom<br>2. 🧾 X/Z-отчёт кассы на экране<br>3. 📋 Таблицу продаж за сегодня<br>4. 🏬 Весь магазин: все стеллажи и витрины</div></div>`}`}
 
 const CLO=[['none','Не убирал(а)'],['solo','Убирал(а) один'],['team','Убирали вместе']];
 const CL_LIST=['Пыль на полках и стеллажах','За шкафами','Под столом','Склад','Под стульями','Листья растений','Зеркало: всегда чистое'];
 function clDays(c){if(!c.lcl) return 99; return Math.floor((Date.now()-new Date(c.lcl+'T12:00'))/864e5)}
-function clRemind(c,short){const d=clDays(c); if(d<7) return ''; return `<div class="trip clrem"><b>🧹</b><div><b style="font-size:14.5px">${c.lcl?`Генеральной уборки не было ${d} дн.`:'Генеральную уборку ещё не отмечали'}</b>${short?'<small>Проверьте список при закрытии смены</small>':`<small>Пройдитесь по списку:</small><ul class="clul">${CL_LIST.map(x=>`<li>${x}</li>`).join('')}</ul>`}</div></div>`}
-function cleanHtml(c){st.cl=st.cl||{}; const stf=c.st||[]; if(!stf.length) return '';
- return `<section class="sec" data-cs="clean"><h2>🧹 Уборка</h2>${clRemind(c)}<div class="muted" style="margin-bottom:6px;font-size:13px">Отметьте честно за каждого: от этого зависит надбавка за уборку. «Убирали вместе»: когда убирали двое или больше.</div>${stf.map(n=>`<div class="clrow"><b>${esc(first(n))}</b><div class="cltiles">${CLO.map(([k,t])=>`<button type="button" class="cltile${st.cl[n]===k?' on':''}" data-clean="${esc(n)}|${k}" style="background-image:url(cl_${k}.jpg)"><span>${t}</span></button>`).join('')}</div></div>`).join('')}</section>`}
+const hasClean=()=>st.city!=='Караганда'; // в Караганде отдельная уборщица, менеджеры не убирают
+function clRemind(c,short){if(!hasClean()) return ''; const d=clDays(c); if(d<7) return ''; return `<div class="trip clrem"><b>🧹</b><div><b style="font-size:14.5px">${c.lcl?`Генеральной уборки не было ${d} дн.`:'Генеральную уборку ещё не отмечали'}</b>${short?'<small>Проверьте список при закрытии смены</small>':`<small>Пройдитесь по списку:</small><ul class="clul">${CL_LIST.map(x=>`<li>${x}</li>`).join('')}</ul>`}</div></div>`}
+function cleanHtml(c){if(!hasClean()) return ''; st.cl=st.cl||{}; const stf=c.st||[]; if(!stf.length) return '';
+ return `<section class="sec" data-cs="clean" data-rq="1"><h2>🧹 Уборка<i class="rq">*</i></h2>${clRemind(c)}<div class="muted" style="margin-bottom:6px;font-size:13px">Отметьте честно за каждого: от этого зависит надбавка за уборку. «Убирали вместе»: когда убирали двое или больше.</div>${stf.map(n=>`<div class="clrow"><b>${esc(first(n))}</b><div class="cltiles">${CLO.map(([k,t])=>`<button type="button" class="cltile${st.cl[n]===k?' on':''}" data-clean="${esc(n)}|${k}" style="background-image:url(cl_${k}.jpg)"><span>${t}</span></button>`).join('')}</div></div>`).join('')}</section>`}
 function leadsHtml(c){st.ld=st.ld||{}; const stf=c.st||[]; if(!stf.length) return '';
- return `<section class="sec" data-cs="leads"><h2>Лиды за смену</h2>
+ return `<section class="sec" data-cs="leads" data-rq="1"><h2>Лиды за смену<i class="rq">*</i></h2>
  ${stf.map(n=>{const v=st.ld[n]||{};return `<div class="ldrow"><b>${esc(first(n))}</b><label>онлайн<input class="field" type="number" inputmode="numeric" min="0" data-ld="${esc(n)}|on" value="${v.on??''}"></label><label>офлайн<input class="field" type="number" inputmode="numeric" min="0" data-ld="${esc(n)}|off" value="${v.off??''}"></label></div>`}).join('')}<details class="ldh"><summary><span class="tri">▸</span> <span data-ht="leads_t">${H('leads_t')}</span></summary><div class="ldhb">${hlBar()}<div data-hb="leads">${H('leads')}</div><button type="button" class="act" data-memo="1" style="margin-top:10px;width:100%;background:#8a4b24;color:#fff" data-ht="memo_btn">${H('memo_btn')}</button></div></details></section>`}
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.ld; if(!k) return; const [n,t]=k.split('|'); st.ld=st.ld||{}; st.ld[n]={...(st.ld[n]||{}),[t]:e.target.value.replace(/\D/g,'')}});
 function cashUpdate(){const t=cashTotal(), c=C(); const exp=st.screen==='close'?(c.e||0):c.last;
