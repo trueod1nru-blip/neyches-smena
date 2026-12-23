@@ -754,10 +754,15 @@ function hlSet(v){HL=v; try{localStorage.setItem('hl',v)}catch(_){}
  document.querySelectorAll('.hlang button').forEach(b=>b.classList.toggle('on',b.dataset.hl===v))}
 function memoOpen(){const d=document.createElement('div'); d.id='memo'; d.innerHTML=`<div class="mcard"><button type="button" class="mx" data-memox="1">✕</button>${hlBar()}<div data-hb="memo">${H('memo')}</div><button type="button" class="act" data-memox="1" style="width:100%;margin-top:14px" data-ht="memo_close">${H('memo_close')}</button></div>`; document.body.appendChild(d); document.body.classList.add('memo')}
 let UPF=null; setTimeout(()=>upFresh().then(ch=>{if(ch&&typeof render==='function') render()}),800);
+// Адрес бота меняется при каждом его перезапуске. Берём самый свежий из двух мест: GitHub API (сразу, но с лимитом запросов) и сам сайт приложения (с задержкой около минуты)
 async function upFresh(){ if(UPF) return UPF; if(!S.ak||!crypto.subtle) return false;
- UPF=(async()=>{try{const r=await fetch('https://api.github.com/repos/trueod1nru-blip/neyches-smena/contents/s/up.bin?t='+Date.now(),{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'}); if(!r.ok) return false;
-  const j=await decEnc(new Uint8Array(await r.arrayBuffer())); if(j.u&&j.u!==S.up){S.up=j.u; return true}}catch(_){} return false})();
+ UPF=(async()=>{const get=async(u,o)=>{const ac=new AbortController(), t=setTimeout(()=>ac.abort(),7000); try{const r=await fetch(u+'?t='+Date.now(),{...o,signal:ac.signal,cache:'no-store'}); return r.ok?await decEnc(new Uint8Array(await r.arrayBuffer())):null}catch(_){return null}finally{clearTimeout(t)}};
+  const api=await get('https://api.github.com/repos/trueod1nru-blip/neyches-smena/contents/s/up.bin',{headers:{Accept:'application/vnd.github.raw'}}), j=api&&api.u?api:await get('s/up.bin',{});
+  if(j&&j.u&&j.u!==S.up&&(!S.up||(j.t||0)>=UPT)){UPT=j.t||0; S.up=j.u; CI.err={}; return true} return false})();
  const v=await UPF; UPF=null; return v}
+let UPT=+new URLSearchParams(location.search).get('v')||0; // когда собрана кнопка: адрес старше неё не берём
+// Запрос к боту: если не прошёл, а адрес сменился (в том числе пока ждали ответа), повторяем по новому
+async function upTry(go){const u=S.up; try{return await go()}catch(e){if(S.up!==u||await upFresh()||S.up!==u) return await go(); throw e}}
 async function decEnc(b){const key=await crypto.subtle.importKey('raw',b64u(S.ak),'AES-GCM',false,['decrypt']);
  const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
  if(!window.DecompressionStream) throw new Error('Обновите Telegram');
@@ -889,7 +894,7 @@ function stockList(){
 }
 // --- фото товара крупно: щипок, колесо, двойное нажатие, перетаскивание ---
 const PV={};
-async function pvFull(p,img,note){if(!p.b) return; try{let src=PV[p.b]; if(!src){const ask=async()=>(await fetch(S.up+'/pic',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',id:p.b})})).json(); let j; try{j=await ask()}catch(e){if(await upFresh()) j=await ask(); else throw e} if(!j.ok) return; src=PV[p.b]=j.img} const t=new Image(); t.src=src; await t.decode(); img.src=src}catch(_){} finally{note.textContent='Двойное нажатие или два пальца: приблизить'}}
+async function pvFull(p,img,note){if(!p.b) return; try{let src=PV[p.b]; if(!src){const ask=async()=>(await fetch(S.up+'/pic',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',id:p.b})})).json(); const j=await upTry(ask); if(!j.ok) return; src=PV[p.b]=j.img} const t=new Image(); t.src=src; await t.decode(); img.src=src}catch(_){} finally{note.textContent='Двойное нажатие или два пальца: приблизить'}}
 function pvOpen(ix){const p=SK.data&&SK.data.p[ix]; if(!p||!p.i||$('pv')) return; const e=document.createElement('div'); e.id='pv'; e.innerHTML=`<img src="${esc(p.i)}" alt="" draggable="false"><button type="button" aria-label="Закрыть">✕</button><div>${esc(p.n)}<small>${p.b?'Загружаю крупное фото…':'Двойное нажатие или два пальца: приблизить'}</small></div>`; document.body.appendChild(e);
  const img=e.querySelector('img'), pts=new Map(); let z=1,x=0,y=0,d0=0,z0=1,moved=0,tap=0,tx=0,ty=0; const cx=()=>innerWidth/2, cy=()=>innerHeight/2;
  const put=()=>{const m=img.offsetWidth*z, mx=Math.max(0,(m-innerWidth)/2+40), my=Math.max(0,(m-innerHeight)/2+40); if(z<=1){x=y=0} x=Math.max(-mx,Math.min(mx,x)); y=Math.max(-my,Math.min(my,y)); img.style.transform=`translate(${x}px,${y}px) scale(${z})`};
@@ -906,7 +911,7 @@ document.addEventListener('click',e=>{const v=e.target.closest('[data-pv]'); if(
 const CITY_IN={'Караганда':'Караганде','Астана':'Астане','Алматы':'Алматы'};
 function drawStock(){const e=$('slist'); if(e) e.innerHTML=stockList()}
 async function skRefresh(){if(SK.rf) return; SK.rf=1; const t0=SK.data?SK.data.t:0; skRe();
- try{let ok=false; for(let k=0;k<2&&!ok;k++){try{const r=await fetch(S.up+'/sk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||''})}); const j=await r.json(); if(!j.ok) throw new Error(j.err||'Ошибка'); ok=true}catch(e){if(k||!(await upFresh())) throw e}}
+ try{const up0=S.up; let ok=false; for(let k=0;k<2&&!ok;k++){try{const r=await fetch(S.up+'/sk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||''})}); const j=await r.json(); if(!j.ok) throw new Error(j.err||'Ошибка'); ok=true}catch(e){if(k||!(S.up!==up0||await upFresh())) throw e}}
   for(let i=0;i<16;i++){await new Promise(r=>setTimeout(r,15000)); SK.data=null; await loadStock(); if(SK.data&&SK.data.t>t0){toast('Остатки и фото обновлены'); break}}
   if(!SK.data||SK.data.t<=t0) toast('Пока без новых данных, попробуйте через пару минут')}
  catch(e){toast('Бот сейчас недоступен, попробуйте через минуту')}
@@ -1118,7 +1123,7 @@ const WH_GEN={'Астана':'Астаны','Караганда':'Караган
 // ---------- сертификаты ----------
 const CT={items:null,loading:false,err:'',q:'',edit:0,form:null,adj:null,show:{act:1}};
 async function ctCall(body){const go=async()=>{const ac=new AbortController(), t=setTimeout(()=>ac.abort(),12000); try{const r=await fetch(S.up+'/ct',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({init:(tg&&tg.initData)||'',tk:S.tk||''},body))}); return await r.json()} finally{clearTimeout(t)}};
- try{return await go()}catch(e){if(await upFresh()) return await go(); throw e}}
+ return upTry(go)}
 async function ctLoad(force){if(CT.loading||(CT.items&&!force)) return; CT.loading=true; CT.err='';
  try{const j=await ctCall({op:'list'}); if(j.ok){CT.items=j.items; CT.edit=j.edit} else CT.err=j.err||'Ошибка'}catch(_){CT.err='Бот сейчас недоступен. Подождите минуту и откройте заново.'}
  CT.loading=false; if(st.screen==='ct') render(); if(st.screen==='sale'){const el=$('certList'); if(el) el.innerHTML=certList()}}
@@ -1739,13 +1744,13 @@ function salaryOf(name, d, rev, shifts){const city=cityOf(name), R=((DEMO||{})._
 // ---------- отметки «Я на месте» / «Ухожу» и календарик ----------
 const CI={cal:{},today:{},busy:'',res:null,who:{},day:0,err:{}};
 async function ciCall(body,ms){const go=async()=>{const ac=new AbortController(), t=setTimeout(()=>ac.abort(),ms||12000); try{const r=await fetch(S.up+'/ci',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({init:(tg&&tg.initData)||'',tk:S.tk||''},body))}); return await r.json()} finally{clearTimeout(t)}};
- try{return await go()}catch(e){if(await upFresh()) return await go(); throw e}}
+ return upTry(go)}
 // координаты телефона: сначала через Telegram, если он не умеет, то через браузер; null, если не определились за 12 секунд
 function ciGeo(){return new Promise(res=>{let done=0; const fin=v=>{if(!done){done=1; res(v)}}; setTimeout(()=>fin(null),12000);
  const nav=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>fin({lat:p.coords.latitude,lon:p.coords.longitude}),()=>fin(null),{enableHighAccuracy:true,timeout:11000,maximumAge:30000}):fin(null);
  try{const L=tg&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')&&tg.LocationManager; if(!L) return nav();
   const get=()=>L.isLocationAvailable?L.getLocation(p=>p?fin({lat:p.latitude,lon:p.longitude}):nav()):nav(); L.isInited?get():L.init(get)}catch(_){nav()}})}
-async function ciToday(){const city=st.city; if(CI.today[city]||CI.tl===city) return; CI.tl=city; try{const j=await ciCall({op:'today',city}); if(j.ok){CI.today[city]=j.today; CI.from=j.from||''} else CI.err[city]=j.err}catch(_){CI.err[city]='Бот сейчас недоступен, отметиться пока нельзя'} CI.tl=''; ciDraw()}
+async function ciToday(){const city=st.city; if(CI.today[city]||CI.tl===city) return; CI.tl=city; try{const j=await ciRead({op:'today',city}); if(j.ok){CI.today[city]=j.today; CI.from=j.from||''} else CI.err[city]=j.err}catch(_){CI.err[city]='Бот сейчас недоступен, отметиться пока нельзя'} CI.tl=''; ciDraw()}
 const ciName=()=>S.ck==='me'?S.u:(CI.who[st.city]||'');
 const ciSt=(m,k)=>m&&m[k]?`<b class="cis ${m[k][1]}">${m[k][0]}</b>`:'<b class="cis">—</b>';
 function ciInner(){const T=CI.today[st.city]; if(!T) return CI.err[st.city]?`<div class="muted">${esc(CI.err[st.city])}</div>`:'<div class="muted"><i class="spin"></i>Проверяю отметки…</div>';
@@ -1774,7 +1779,8 @@ async function ciMark(kind,file){const city=st.city, name=ciName(); if(CI.busy) 
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.ci; if(!k) return; const file=e.target.files[0]; e.target.value=''; if(file) ciMark(k,file)});
 
 const calKey=ym=>st.city+'|'+ym, calGet=(city,ym)=>CI.cal[city+'|'+ym];
-async function calLoad(ym){const k=calKey(ym); if(CI.cal[k]||CI.cl===k||CI.err[k]) return; CI.cl=k; try{const j=await ciCall({op:'cal',city:st.city,ym}); if(j.ok){CI.cal[k]=j; if(j.fact) FACT[k]=j.fact} else CI.err[k]=j.err}catch(_){CI.err[k]='Бот сейчас недоступен, календарик не загрузился'} CI.cl=''; if(st.screen==='stats') retRe()}
+const ciRead=async b=>{try{return await ciCall(b)}catch(_){await new Promise(r=>setTimeout(r,2000)); return ciCall(b)}};
+async function calLoad(ym){const k=calKey(ym); if(CI.cal[k]||CI.cl===k||CI.err[k]) return; CI.cl=k; try{const j=await ciRead({op:'cal',city:st.city,ym}); if(j.ok){CI.cal[k]=j; if(j.fact) FACT[k]=j.fact} else CI.err[k]=j.err}catch(_){CI.err[k]='Бот сейчас недоступен, календарик не загрузился'} CI.cl=''; if(st.screen==='stats') retRe()}
 const CALC={ok:'#8ce99a',warn:'#ffd43b',bad:'#ff8787',no:'#ced4da'}, calHalf=x=>CALC[x?x[1]:'no'];
 function calHtml(name,ym){if(!phOn()) return ''; const A=CI.cal[calKey(ym)]; if(!A){if(CI.err[calKey(ym)]) return `<h2>Календарик</h2><div class="card">${esc(CI.err[calKey(ym)])}<br><button type="button" class="aline" data-calre="1">Повторить</button></div>`; calLoad(ym); return `<h2>Календарик</h2><div class="card muted"><i class="spin"></i>Загружаю…</div>`}
  const P=A.p[name]; if(!P) return ''; const S1=P.s, my=S.u===name, sel=CI.day, x=P.d[sel], full=2*A.half, T=isoToday(), iso=k=>ym+'-'+String(k).padStart(2,'0'), gr=(C().gr||{})[ym]||{}, pl=k=>(gr[k]||[]).includes(name);
@@ -1805,7 +1811,7 @@ const RP_COL={'Отправлена нам':'#7048e8','Принят · в шоу
 function rpWorkDays(n){const d=new Date(); while(n>0){d.setDate(d.getDate()+1); if(d.getDay()%6) n--} return d.toISOString().slice(0,10)}
 function rpNewForm(){return {cw:[],wg:[],works:[],paid:1,urg:0,rem:0,due:rpWorkDays(10),city:st.city}}
 function rpAge2(x){if(x.st!=='Отправлена нам') return 0; const h=(x.hist||[]).filter(z=>z[1]==='Отправлена нам').pop(), t=h?h[0]:x.cr; return t?Math.floor((Date.now()-new Date(t.replace(' ','T')))/864e5):0}
-async function rpCall(op,extra,ms){try{return await rpCall1(op,extra,ms)}catch(e){if(await upFresh()) return await rpCall1(op,extra,ms); throw e}}
+async function rpCall(op,extra,ms){return upTry(()=>rpCall1(op,extra,ms))}
 async function rpCall1(op,extra,ms){const ac=new AbortController(), t=setTimeout(()=>ac.abort(),ms||(op==='hist'?20000:10000)); try{const r=await fetch(S.up+'/rp',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',op,...(extra||{})})}); return await r.json()} finally{clearTimeout(t)}}
 function rpBusy(on){RP.busy=on; document.body.classList.toggle('busy',on)}
 async function rpLoad(force){ if(RP.loading||(RP.items&&!force)) return; RP.loading=true; RP.err='';
@@ -1944,10 +1950,10 @@ const anYm=()=>AN.from&&AN.from.slice(0,7)===AN.to.slice(0,7)&&AN.from===anMonth
 async function anLoad(){if(!AN.from) [AN.from,AN.to]=anMonth(cym()); AN.city=AN.city||((S.an||[]).includes(st.city)?st.city:(S.an||[])[0]); const key=AN.city+'|'+AN.from+'|'+AN.to;
  if(AN.loading){AN.again=AN.key!==key; return} if(AN.key===key&&(AN.data||AN.err)) return;
  AN.loading=true; AN.err=''; AN.key=key; if(st.screen==='an') render();
- const ac=new AbortController(), t=setTimeout(()=>ac.abort(),25000); let D0=null, err='';
+ const ac=new AbortController(), t=setTimeout(()=>ac.abort(),25000), up0=S.up; let D0=null, err='';
  try{const r=await fetch(S.up+'/an',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',city:AN.city,from:AN.from,to:AN.to})}); const j=await r.json();
   if(j.ok){D0=j; for(const P0 of (j.points||[j])) if(!P0.sub) for(const [d,v] of Object.entries(P0.days||{})) if((v.s||[]).length){const q=(P0.c||j.city)+'|'+d.slice(0,7); if(!CI.cal[q]) (FACT[q]=FACT[q]||{})[+d.slice(8)]=v.s}} else err=j.err||'Ошибка'}
- catch(e){if(!AN.retry&&await upFresh()){clearTimeout(t); AN.retry=1; AN.loading=false; AN.key=''; return anLoad()} err='Бот сейчас недоступен: возможно, он перезапускается или на офисном компьютере пропал интернет. Подождите минуту и нажмите «Повторить».'}
+ catch(e){if(!AN.retry&&(S.up!==up0||await upFresh())){clearTimeout(t); AN.retry=1; AN.loading=false; AN.key=''; return anLoad()} err='Бот сейчас недоступен: возможно, он перезапускается или на офисном компьютере пропал интернет. Подождите минуту и нажмите «Повторить».'}
  AN.retry=0; clearTimeout(t); AN.loading=false; if(AN.again){AN.again=0; return anLoad()} // пока считали, выбрали другое
  AN.data=D0; AN.err=err; if(D0){AN.months=D0.months; AN.sums=D0.sums} if(st.screen==='an') render()}
 const PAYCLR={'Kaspi рассрочка':'#e03131','Kaspi Pay / QR':'#dba10c','Kaspi Red':'#f783ac','Halyk':'#0b6b3a','Freedom':'#82d173','Halyk / Freedom':'#3f9d5f','Наличные':'#8d949e','Перевод на карту':'#15aabf','Kaspi Жұма':'#f76707','Сертификат':'#7950f2','Перевод в валюте':'#4c6ef5','Золотая Корона':'#a9713b'};
@@ -2054,7 +2060,7 @@ async function phAdd(key,r,files){const rows=phRows(key);
   await phUp(key,x)}}
 async function phUp(key,x){x.err=''; phRedraw(key);
  const once=async()=>{const res=await fetch(S.up+'/up',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',img:x.data})}); return await res.json()};
- try{let j; try{j=await once()}catch(e){if(await upFresh()) j=await once(); else throw e} if(j.ok){x.id=j.id; x.data=''} else x.err=j.err||'ошибка'}
+ try{const j=await upTry(once); if(j.ok){x.id=j.id; x.data=''} else x.err=j.err||'ошибка'}
  catch(e){x.err='нет связи'}
  phRedraw(key); if(x.err) toast('Фото не загрузилось: '+x.err+'. Нажмите на фото, чтобы повторить')}
 function phPayload(key,opt){if(!phOn()) return undefined; const rows=phRows(key);
@@ -2372,7 +2378,7 @@ bellInit();
 // открыли давней кнопкой (или кнопкой из сообщения): берём свежие данные у бота
 (async()=>{const q=new URLSearchParams(location.search), pay=+q.get('pay'), old=Date.now()/1000-(+q.get('v')||0)>60; if(S.edit||!(pay||old)) return; if(pay) document.body.classList.add('busy');
  try{if(!phOn()) await upFresh(); const ask=async()=>{const ac=new AbortController(), t=setTimeout(()=>ac.abort(),12000); try{return await (await fetch(S.up+'/state',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||''})})).json()} finally{clearTimeout(t)}};
-  let j; try{j=await ask()}catch(e){await upFresh(); j=await ask()} if(j.ok&&!ACT.busy){actState(j.state); if(st.screen==='home'&&!st.sheet) render(); else drawNav()}}catch(_){}
+  const j=await upTry(ask); if(j.ok&&!ACT.busy){actState(j.state); if(st.screen==='home'&&!st.sheet) render(); else drawNav()}}catch(_){}
  document.body.classList.remove('busy'); if(pay) rpPayGo(pay)})();
 loadAvatars();
 document.addEventListener('focusin',e=>{const t=e.target; if(t&&t.dataset&&(t.dataset.pay!==undefined||t.id==='given'||t.id==='postAmt')&&t.value) setTimeout(()=>{try{t.select()}catch(_){}},0)});
