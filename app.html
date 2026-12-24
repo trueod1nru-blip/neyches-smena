@@ -131,7 +131,7 @@ textarea.field{height:76px;padding:12px 14px;resize:none}
 .payv{grid-column:1/-1;margin:-6px 0 2px;justify-self:start;max-width:100%}.payv .pvb{border:0;background:none;padding:6px 0;min-height:32px;color:var(--mut);font:inherit;font-size:13.5px;text-align:left}.payv .pvb::after{content:" ▾";opacity:.6}.payv.op .pvb::after{content:" ▴"}.payv .pvb.bad{color:#e03131}.payv i{font-style:normal;white-space:nowrap}.payv .pvb i{margin-left:7px;opacity:.75}
 .pvc{position:relative;margin:8px 0 10px 2px;padding:4px;border-radius:16px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 22%,var(--card));box-shadow:0 8px 22px rgba(0,0,0,.12);width:max-content;min-width:210px;max-width:100%;box-sizing:border-box;transform-origin:26px -8px}.pvc::before{content:"";position:absolute;left:20px;top:-8.5px;width:13px;height:13px;background:var(--card);border:1.5px solid #c9c7c4;border-color:color-mix(in srgb,var(--ink) 22%,var(--card));border-right:0;border-bottom:0;border-radius:4px 0 0 0;transform:rotate(45deg)}
 .pvc.an{animation:pvin .28s var(--ease)}.pvc.out{animation:pvout .17s ease-in forwards}@keyframes pvin{from{opacity:0;transform:scale(.6) translateY(-8px)}}@keyframes pvout{to{opacity:0;transform:scale(.6) translateY(-8px)}}@media(prefers-reduced-motion:reduce){.pvc.an,.pvc.out{animation:none}}
-.pvc button{position:relative;display:flex;justify-content:space-between;align-items:center;gap:18px;width:100%;min-height:42px;padding:6px 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:14.5px;text-align:left}.pvc button i{font-size:13px;color:var(--mut)}.pvc button.on{background:color-mix(in srgb,var(--ink) 7%,var(--card));font-weight:600}.pvc button:active{background:color-mix(in srgb,var(--ink) 10%,var(--card))}
+.pvc button{position:relative;display:flex;justify-content:space-between;align-items:center;gap:18px;width:100%;min-height:42px;padding:6px 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:14.5px;text-align:left}.pvc button i{flex:none;font-size:13px;color:var(--mut)}.pvc button.on{background:color-mix(in srgb,var(--ink) 7%,var(--card));font-weight:600}.pvc button:active{background:color-mix(in srgb,var(--ink) 10%,var(--card))}
 .binfo{grid-column:1/-1;margin:-2px 0 4px;padding:6px 12px;border-radius:12px;background:color-mix(in srgb,var(--bg) 60%,transparent);font-size:13.5px}
 .binfo>summary{cursor:pointer;color:var(--mut);font-size:12.5px;list-style:none}.binfo>summary::-webkit-details-marker{display:none}
 .binfo>summary::after{content:" ▸"}.binfo[open]>summary::after{content:" ▾"}.binfo[open]{animation:drop .35s var(--ease)}
@@ -1029,10 +1029,10 @@ const BANKINFO={
  'Freedom':[['Дистанционно: счёт с терминала в приложение клиента',0],['QR из приложения Freedom',0.5],['Карта Freedom на терминале Freedom',0.5],['Единый QR: приложение другого банка',1.3],['Карта другого банка на терминале Freedom',1.8]]};
 // Чем платят внутри банка: от этого зависит комиссия. Коды те же, что в fee_var у бота
 const PAYV={
- 'Kaspi Pay / QR':[['kq','Kaspi',0.95],['ko','Другой банк',1.35]],
+ 'Kaspi Pay / QR':[['kq','Kaspi',0.95],['ko','Карта другого банка, единый QR',1.35]],
  'Kaspi рассрочка':[['r12','0-0-12',15.51],['r24','0-0-24',16.09]],
- 'Halyk':[['hq','QR или удалённо',0.5],['hc','Карта Halyk, Apple Pay',1],['ho','Другой банк: карта или QR',1.25],['hf','Зарубежная карта',4]],
- 'Freedom':[['fr','Удалённо',0],['fq','QR или карта Freedom',0.5],['uq','QR другого банка',1.3],['fo','Карта другого банка',1.8]]};
+ 'Halyk':[['hq','QR или удалённо',0.5],['hc','Карта Halyk, Apple Pay',1],['ho','Карта другого банка, единый QR',1.25],['hf','Зарубежная карта',4]],
+ 'Freedom':[['fr','Удалённо',0],['fq','QR или карта Freedom',0.5],['uq','Единый QR',1.3],['fo','Карта другого банка',1.8]]};
 const pvPct=v=>String(v).replace('.',',')+'%', pvKey=k=>k==='fc'?'fq':k; // fc: прежняя отдельная кнопка «Карта Freedom»
 // Строка «чем платили» под банком. По нажатию выезжает облачко с вариантами, после выбора прячется
 function payVar(m){const r=PAYV[m]; if(!r) return ''; const cur=r.find(x=>x[0]===pvKey((sale.payv||{})[m])), op=sale.pvOpen===m, an=op&&sale.pvAnim; if(an) sale.pvAnim=0;
