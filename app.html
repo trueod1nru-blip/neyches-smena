@@ -329,6 +329,8 @@ body:not(.sh) #sheet{visibility:hidden;transition:transform .55s var(--ease),vis
 .phi.bad{outline:2px solid #e03131}
 .phx{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#1d1a17;color:#fff;font-size:11px;cursor:pointer;z-index:2}
 .pha{display:grid;place-items:center;border:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);color:var(--mut);font-size:28px;cursor:pointer}
+.phk{position:absolute;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}.phk{top:-9px;right:-9px;width:40px;height:40px}
+.phk i{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;border:2px solid #2b8a3e;background:var(--card,#fff);color:#2b8a3e;font:700 15px/1 system-ui;font-style:normal}.pha{position:relative}
 .rs-demo{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#7048e8;background:color-mix(in srgb,#7048e8 12%,transparent);border-radius:999px;padding:4px 10px;margin:0 2px 10px}
 .rs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .rs-c{background:var(--card);border-radius:22px;padding:14px 15px 13px;box-shadow:0 12px 30px -22px rgba(0,0,0,.45);overflow:hidden;position:relative}
@@ -1026,7 +1028,7 @@ function home(){
 // --- открытие ---
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function planToday(){const d=new Date(); return ((C().gr||{})[ymd(d).slice(0,7)]||{})[String(d.getDate())]||[]}
-const ciUse=()=>!!S.ck&&phOn(); // с этого телефона отмечаются: селфи прихода заменяет отдельное фото открытия
+const ciUse=()=>!!S.ck&&phOn()&&!(S.tp&&S.as); // с этого телефона отмечаются: селфи прихода заменяет отдельное фото открытия; глазами сотрудника отметку ставить нельзя, поэтому на тесте там обычное фото
 function openState(){const d={}, T=CI.today[st.city]||{}, n=ciName(), t=cashTotal(), exp=C().last;
  if(ciUse()) d.in=n&&(T[n]||{}).in?'':'Сделайте селфи прихода'; else d.photo=phBad('open');
  d.staff=(st.staff||[]).length?'':'Отметьте, кто на смене';
@@ -2289,7 +2291,7 @@ const PH={};
 const phOn=()=>!!(S.up&&(S.tk||(tg&&tg.initData)));
 function phRows(key){return PH[key]=PH[key]||PHS[key].map(()=>[])}
 function phHtml(key){if(!phOn()) return ''; const rows=phRows(key);
- return `<h2>Фото</h2><div class="card phc">${PHS[key].map(([t,h],r)=>`<div class="phr"><div class="pht"><b>${t}</b><small>${h}</small></div><div class="phs">${rows[r].map((x,i)=>`<div class="phi${x.id?'':' up'}${x.err?' bad':''}" style="background-image:url(${x.url})"><button type="button" class="phx" data-phx="${key}|${r}|${i}">✕</button>${x.id||x.err?'':'<i></i>'}</div>`).join('')}<label class="pha">＋<input type="file" accept="image/*" multiple data-pha="${key}|${r}" hidden></label></div></div>`).join('')}</div>`}
+ return `<h2>Фото</h2><div class="card phc">${PHS[key].map(([t,h],r)=>`<div class="phr"><div class="pht"><b>${t}</b><small>${h}</small></div><div class="phs">${rows[r].map((x,i)=>`<div class="phi${x.id?'':' up'}${x.err?' bad':''}" style="background-image:url(${x.url})"><button type="button" class="phx" data-phx="${key}|${r}|${i}">✕</button>${x.id||x.err?'':'<i></i>'}</div>`).join('')}<label class="pha">＋<input type="file" accept="image/*" multiple data-pha="${key}|${r}" hidden>${S.tp&&!rows[r].length?`<button type="button" class="phk" data-phk="${key}|${r}" aria-label="Поставить без фото, тест"><i>✓</i></button>`:''}</label></div></div>`).join('')}</div>`}
 function phRedraw(key){setTimeout(secState,0); const el=document.querySelector('.phc'); if(!el) return; const tmp=document.createElement('div'); tmp.innerHTML=phHtml(key); el.replaceWith(tmp.querySelector('.phc'))}
 async function phShrink(file){const url=URL.createObjectURL(file); const img=new Image(); img.src=url; await img.decode();
  const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
@@ -2298,6 +2300,11 @@ async function phAdd(key,r,files){const rows=phRows(key);
  for(const file of files){const x={url:'',id:'',err:''}; rows[r].push(x);
   try{const z=await phShrink(file); x.url=z.url; x.data=z.data; phRedraw(key)}catch(e){x.err='не удалось прочитать фото'; phRedraw(key); continue}
   await phUp(key,x)}}
+// галочка «поставил» вместо фото: S.tp бот даёт только тем, кто в photo_skip, и только в тестовом режиме
+function phStub(t){const c=document.createElement('canvas'), g=c.getContext('2d'); c.width=c.height=800; g.fillStyle='#fff3bf'; g.fillRect(0,0,800,800); g.strokeStyle='#f08c00'; g.lineWidth=24; g.setLineDash([60,30]); g.strokeRect(36,36,728,728);
+ g.textAlign='center'; g.fillStyle='#d9480f'; g.font='800 210px system-ui,sans-serif'; g.fillText('ТЕСТ',400,400); g.fillStyle='#1d1a17'; g.font='600 58px system-ui,sans-serif'; g.fillText('фото не приложено',400,510); g.font='400 44px system-ui,sans-serif'; g.fillText(t,400,600,660);
+ return new Promise(r=>c.toBlob(r,'image/jpeg',0.85))}
+async function phSkip(k,v){if(!S.tp) return; if(phRows(k)[+v].length) return; return phAdd(k,+v,[await phStub(PHS[k][+v][0].replace(/^\S+\s/,''))])}
 async function phUp(key,x){x.err=''; phRedraw(key);
  const once=async()=>{const res=await fetch(S.up+'/up',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',as:S.as||undefined,img:x.data})}); return await res.json()};
  try{const j=await upTry(once); if(j.ok){x.id=j.id; x.data=''} else x.err=j.err||'ошибка'}
@@ -2431,6 +2438,7 @@ document.addEventListener('click',e=>{
  const ntr=e.target.closest('[data-ntret]'); if(ntr){bellShow(false); if(ntr.dataset.ntcity) st.city=ntr.dataset.ntcity; Object.assign(R,{q:ntr.dataset.ntret||'',sel:null,pick:{},manual:false,mi:[{n:'',s:'',o:0}],when:'',reason:'',rx:'',note:'',ref:{},refOrder:[],phone:'',name:'',data:null,err:''}); go('ret'); return}
  const ntd=e.target.closest('[data-ntdone]'); if(ntd){const id=+ntd.dataset.ntdone, go3=()=>submit({a:'note_done',id}); if(tg&&tg.showConfirm) tg.showConfirm(ntd.dataset.pay?'Отметить оплату принятой? Продажа в боте при этом не запишется.':'Отметить уведомление выполненным?',ok=>{if(ok) go3()}); else go3(); return}
  const sp=e.target.closest('[data-sp]'); if(sp){st.sp=sp.dataset.sp; render(); return}
+ const phk=e.target.closest('[data-phk]'); if(phk){e.preventDefault(); phk.disabled=true; phSkip(...phk.dataset.phk.split('|')); return}
  const phx=e.target.closest('[data-phx]'); if(phx){const [key,r,i]=phx.dataset.phx.split('|'); phRows(key)[+r].splice(+i,1); phRedraw(key); return}
  const cts0=e.target.closest('.ctsum'); if(cts0){const d=cts0.parentNode; setTimeout(()=>{CT.open=d.open?+d.dataset.ctid:(CT.open===+d.dataset.ctid?null:CT.open)},0)}
  const ctp=e.target.closest('[data-ctpick]'); if(ctp){readSale(); const x=(CT.items||[]).find(y=>y.id===+ctp.dataset.ctpick); if(x){sale.cpay=x; sale.cx=null; const p0=sale.pay['Сертификат']||0; sale.pay['Сертификат']=Math.min(x.bal,p0||Math.max(0,saleTot()-payTotal())); rebal('Сертификат'); if(p0>x.bal) toast('На сертификате '+f(x.bal)+'. Остальное добавьте другим способом')} refreshSale(); return}
