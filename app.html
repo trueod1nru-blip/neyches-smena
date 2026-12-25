@@ -517,6 +517,11 @@ body.lg #bell{display:none}body.lg .logo{left:20px}#asb{position:fixed;top:calc(
 .rpc.late{box-shadow:inset 3px 0 0 #e03131,0 0 0 1px #e03131 inset}
 body.hasnav[data-scr=rep] #app{max-width:1400px}
 .kan{gap:8px}.kcol{padding:8px;gap:6px}.kh{font-size:13px}
+.mks{margin-top:12px}.mkh{display:flex;align-items:center;gap:9px;font-size:17px}.mkz+.mkh,.mkz+.mkm{margin-top:14px}.mkh b{flex:1}.mkh span{font-size:20px;font-weight:700}.mkh i{width:16px;height:16px;border-radius:5px;background:#8a4b24}.mkh i.b{background:#1b1b1b;box-shadow:0 0 0 1px #8885}.mkh i.o{background:linear-gradient(135deg,#7b2036 50%,#5c6b3a 50%)}.mkm{font-size:13px;margin-top:8px}
+.mkz{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mkz span{min-width:46px;text-align:center;border-radius:10px;padding:5px 8px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.mkz small{display:block;font-size:12px;color:var(--mut)}.mkz b{font-size:19px}
+.mkr{display:flex;align-items:center;justify-content:space-between}.mkl{padding:4px 12px}.mkd{display:flex;align-items:center;gap:10px;min-height:56px}.mkl>.mkd:not(:first-child){border-top:1px solid var(--line)}.mkd button,.mki button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.mkd .mkc,.mki i{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);font-weight:800;font-size:15px;font-style:normal;display:flex;align-items:center;justify-content:center;padding:0;color:#fff}.mkd .mkc{position:relative}.mkd .mkc:after{content:"";position:absolute;inset:-12px -8px}.mkd.on .mkc,.mki .on i{background:#2f9e44;border-color:#2f9e44}
+.mkd .mkt{flex:1;text-align:left;padding:8px 0;min-width:0}.mkt small{display:block;font-size:13px;color:var(--mut)}.mkn{font-size:18px;font-weight:700}.mkd .chev{transition:transform .2s}.mkd .chev.dn{transform:rotate(90deg)}.mki{padding:0 0 10px 36px}.mki button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:7px 0;font-size:14px}.mki i{width:20px;height:20px;border-radius:6px;font-size:12px}.mki span{flex:1}
 .kan.shp{display:flex;align-items:flex-start}.kan.shp .kcol{flex:0 0 310px}.shp .lgs{margin-top:0}.shh{gap:9px}.shh b{font-weight:700}.shl{display:inline-flex;align-items:center;justify-content:center;flex:none;width:58px;height:28px;border-radius:8px;padding:4px 5px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);font-style:normal}.kh .shl{width:58px;height:28px;border-radius:8px}.shl svg{width:100%;height:100%;display:block}.shl.em{font-size:17px;padding:0;background:color-mix(in srgb,var(--ink) 7%,transparent)}.shb{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14.5px}.shy{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.4;background:#fff3bf;color:#5c3d00}.lgs.wt{background:color-mix(in srgb,#ffe8a3 55%,var(--bg))}.lgs.pick{outline:3px solid #2b8a3e;outline-offset:-3px}.lgs[data-lgpick]{cursor:pointer}.lgmis{margin-top:8px;font-weight:600;font-size:13.5px;color:#c92a2a}.lgpk{margin-top:8px;padding:8px 10px;border-radius:10px;background:#d0ebff;color:#0b4f7d;font-weight:600;font-size:13.5px}.lgpk small{display:block;font-weight:500;opacity:.85}.lgpk .aline{display:inline-block;margin-top:2px}.grpb{display:flex;flex-direction:column;gap:8px;align-items:stretch}.grpb .act{justify-content:center;width:100%}.grpb.on{padding:10px;border-radius:14px;background:var(--card)}.grph{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.grph b{flex-basis:100%}.grph b{margin-right:auto;font-size:14.5px}.grpa{display:flex;gap:8px}.grpa .act{flex:1;padding-left:6px;padding-right:6px}.grpa .act:disabled{background:color-mix(in srgb,var(--ink) 16%,var(--card));color:var(--mut);box-shadow:none}.grpc{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;color:var(--mut)}.lgdn{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;align-items:start}@media(max-width:899px){.lgt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 10px}.lgt .ptab{border-radius:12px;border-bottom:1px solid var(--line);padding:9px 8px;font-size:13.5px;line-height:1.25}}
 .antop{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:10px}.antop b{font-size:20px;line-height:1.2}.antop span{font-size:16px;font-weight:600}.antop small{flex-basis:100%;font-size:12px;color:var(--mut)}.ancap.antc{margin:0 0 10px;min-height:0}.antc b{font-size:20px;line-height:1.3}
 .shn{font-size:12.5px;padding:0 4px}
@@ -697,7 +702,7 @@ async function submit(data){if(ACT.busy) return; data.city=st.city; const s=JSON
  if(j.ok&&j.edit) return editOpen(j.edit);
  if(j.ok){actDone(data); const t=j.msg||'Готово';
   if(prev&&j.old) return actBox('ok','Уже было записано','Прошлая отправка всё-таки дошла, поэтому последние исправления в неё не вошли. '+t);
-  return ['note_done','sched','sale_cancel','exp','ship','ship_grp','ship_doc','ship_addr','move_got','recv','recv_del'].includes(data.a)?toast(t,1):actBox('ok','Готово',t)}
+  return ['note_done','sched','sale_cancel','exp','ship','ship_grp','ship_doc','ship_addr','move_got','recv','recv_del','mark_done','mark_undo'].includes(data.a)?toast(t,1):actBox('ok','Готово',t)}
  if(j.chat){actDone(data); return actBox('warn','Осталось фото',j.msg)}
  if(st.screen==='close') {const y=window.scrollY; render(); window.scrollTo(0,y)}
  actBox(j.unk?'warn':'bad',j.unk?'Проверьте, записалось ли':'Не записано',j.msg||j.err||'Попробуйте ещё раз')}
@@ -725,6 +730,7 @@ function actDone(d){const a=d.a; let to=st.screen; if(a==='note_done') BL.items=
  if(a==='open'||a==='close'){for(const k of ['staff','extra','ld','cl','early','cnote','onote']) delete st[k]; if(!CI.busy){delete CI.today[d.city]; CI.res=null} to='home'}
  if(a==='sched'){if(st.grE) delete st.grE[st.city+'|'+d.ym]; st.grDirty=0; st.grUndo=null}
  if(['ship','ship_addr','ship_grp','ship_doc'].includes(a)) PH.ship=LG.sel=null; if(['ship','ship_addr','ship_grp','ship_doc','move','move_got','recv','recv_del'].includes(a)){LG.f=null; LG.r=null; LG.data=null; if(a==='move_got') bellPoll()} if(a==='sale') LG.data=null;
+ if(a==='mark_done'||a==='mark_undo'){MK.data=null; MK.off={}; MK.on={}}
  if(PHS[a]) PH[a]=null; if(['open','close'].includes(a)) for(const k in cash) delete cash[k];
  if(to!==st.screen||['sale','ret','mid','exp','note_add','ship','move','recv'].includes(a)){$('app').innerHTML=''; return go(to)} // поля прошлой записи не переносим
  const y=window.scrollY; render(); window.scrollTo(0,y)}
@@ -1017,7 +1023,7 @@ function stockScr(){setMain(null); if(!SK.data&&!SK.loading&&!SK.err) loadStock(
 
 function render(){
  if(S.ro&&st.screen!=='rep') st.screen='rep'; document.body.classList.toggle('lg',!!S.lg); if(S.lg&&!['rep','ship','recv','note','stock'].includes(st.screen)) st.screen='rep';
- const fn = {home, ship:shipScr, recv:recvScr, as:asScr, rep:repScr, an:anScr, ct:ctScr, stats:statsScr, sched:schedScr, note:noteScr, ret:retScr, open:openScr, sale:saleScr, mid:midScr, exp:expScr, close:closeScr, stock:stockScr}[st.screen];
+ const fn = {home, ship:shipScr, recv:recvScr, marks:marksScr, as:asScr, rep:repScr, an:anScr, ct:ctScr, stats:statsScr, sched:schedScr, note:noteScr, ret:retScr, open:openScr, sale:saleScr, mid:midScr, exp:expScr, close:closeScr, stock:stockScr}[st.screen];
  document.body.dataset.scr=st.screen;
  $('app').innerHTML = fn(); drawSheet(); drawNav(); asDraw(); after(); fitTitle(); if(FORMS.includes(st.screen)) setTimeout(secState,0);
 }
@@ -1035,6 +1041,7 @@ function menuList(tmr){const c=C(), o=c.o, out=navBot(), x=[
   ['sched','cal','#0ca678','График',tmr?'Завтра: '+esc(tmr):'Смены на месяц','',1],
   ['an','trend','#1971c2','Аналитика точки','Продажи, счета, менеджеры','',(S.an||[]).length],
   ['recv','take','#5f3dc4','Приёмка','Товар из цеха, черновик','',rvOk()],
+  ['marks','qr','#2b8a3e','Марки к заказу','Сколько марок Data Matrix заказать','',S.sa],
   ['as','eye','#343a40','Глазами сотрудника','Посмотреть приложение как другой человек','',S.vw&&!S.as]];
  return `<div class="lrs">${x.filter(r=>r[6]&&!out.includes(r[0])).map(r=>LR(...r.slice(0,6))).join('')}</div>`}
 function home(){
@@ -1808,7 +1815,7 @@ function builderScr(ym){const B=st.gb, g=B.g, ppl=B.ppl, [y,mm]=ym.split('-').ma
   <button type="button" class="act green" data-gbok="1" style="width:100%;margin-top:10px">Утвердить график</button><button type="button" class="aline" data-gbback="1">← Назад к выбору людей</button></div>`}
 
 // ---------- навигация: вкладки снизу на телефоне, меню слева на компьютере ----------
-const IC={
+const IC={qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2M20 14v2M14 20h2M20 20v-1M18 17h1"/>',
  down:'<path d="M6 9.5l6 6 6-6"/>',
  trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
  gift:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/><path d="M12 8c-2-4-6-4-6-1.5S9 8 12 8c3 0 6-.5 6-1.5S14 4 12 8z"/>',
@@ -1833,7 +1840,7 @@ const IC={
 };
 const ico=(k,sw)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw||1.9}" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 const rvOk=()=>S.rv||S.rp==='all'; // у кого есть «Приёмка»
-const NAVS=['home','stock','stats','sched','rep','note','an','ct','ship','recv','as'];
+const NAVS=['home','stock','stats','sched','rep','note','an','ct','ship','recv','marks','as'];
 const isDesk=()=>window.matchMedia('(min-width:900px)').matches;
 function navHtml(){if(S.ro) return ''; const c=C(), o=c.o, nt=nRet(c), cur=st.screen, bd=nt?`<span class="bd">${nt}</span>`:'', B=(go,k,t,cls,extra)=>`<button type="button" class="${cls||''}${cur===go?' on':''}" data-go="${go}">${ico(k)}<span>${t}</span>${extra||''}</button>`;
  if(S.lg){const L=B('rep','tool','Ремонты','',rpTodo()?`<span class="bd">${rpTodo()}</span>`:'')+B('ship','truck','Отправки','',lgTodo()?`<span class="bd">${lgTodo()}</span>`:''), P=`<button type="button" class="plus${cur==='recv'?' on':''}" data-go="recv"><i>${ico('take',2.2)}</i><span>Приёмка</span></button>`, Q=B('note','inbox','Возврат')+B('stock','box','Остатки');
@@ -1847,7 +1854,7 @@ function navHtml(){if(S.ro) return ''; const c=C(), o=c.o, nt=nRet(c), cur=st.sc
   + `<div class="nh">Действия</div>` + plus
   + (o?B('mid','clip','Промежуточный отчёт')+B('exp','cash','Расход / инкассация')+B('ret','undo','Оформить возврат'):'') + (S.rp==='city'?B('rep','tool','Ремонты'):'')
   + B('note','inbox','Принять возврат','',bd)
-  + `<div class="nh">Обзор</div>` + B('stock','box','Остатки (склад)') + (S.rp==='all'?B('rep','tool','Ремонты'):'') + (S.pv==='none'?'':B('stats','chart',statT)) + ((S.an||[]).length?B('an','trend','Аналитика точки'):'') + B('ct','gift','Сертификаты') + B('ship','truck','Отправки') + (rvOk()?B('recv','take','Приёмка'):'') + B('sched','cal','График') + (S.vw&&!S.as?B('as','eye','Глазами сотрудника'):'')
+  + `<div class="nh">Обзор</div>` + B('stock','box','Остатки (склад)') + (S.rp==='all'?B('rep','tool','Ремонты'):'') + (S.pv==='none'?'':B('stats','chart',statT)) + ((S.an||[]).length?B('an','trend','Аналитика точки'):'') + B('ct','gift','Сертификаты') + B('ship','truck','Отправки') + (rvOk()?B('recv','take','Приёмка'):'') + (S.sa?B('marks','qr','Марки к заказу'):'') + B('sched','cal','График') + (S.vw&&!S.as?B('as','eye','Глазами сотрудника'):'')
   + (o?`<div class="nend">${B('close','power','Закрыть смену','red')}</div>`:'')}
 function drawNav(){const n=$('nav'); if(!n) return; const show=!S.ro&&(isDesk()||(NAVS.includes(st.screen)&&!st.sheet)); n.hidden=!show; document.body.classList.toggle('hasnav',show); if(show) n.innerHTML=navHtml()}
 window.addEventListener('resize',()=>{clearTimeout(drawNav.t);drawNav.t=setTimeout(drawNav,150)});
@@ -2338,6 +2345,45 @@ function recvScr(){lgLoad(); const F=LG.r=LG.r||{what:'',size:'',qty:'1',k:'',li
  +blk('here',`<h2>Пара уже в магазине?</h2><button type="button" class="chip${F.here?' on':''}" data-rchere="1">${F.here?'✓ ':''}Да, пара в магазине</button><div class="muted" style="font-size:12.5px;margin:6px 2px 0">Пока пара в пути, приёмку не делаем.</div>`)+phBlk('recv')
  +blk('opt',`<h2>Комментарий</h2><textarea class="field" id="rcnote" placeholder="Необязательно">${esc(F.note)}</textarea>`,0)
  +(d&&d.recvs.length?`<details class="dd rpdone"${LG.ro?' open':''}><summary>Последние приёмки <span>${d.recvs.length}</span></summary>${d.recvs.map(x=>`<div class="card lgs"><div class="rpt"><b>${esc(x.what)}</b><small>${rDate(x.cr)}</small></div><div class="muted" style="font-size:13px">Размер ${esc(x.size)} · ${x.qty} шт · ${esc(x.city)}${x.line?' · '+(x.k==='Заказы'?'заказы ':x.k?'техлист ':'линейка ')+esc(x.line):''}${x.price?' · '+f(x.price):''} · ${esc(first(x.by))}</div>${x.note?`<div class="muted" style="font-size:13px">${esc(x.note)}</div>`:''}<button type="button" class="aline" data-rcdel="${x.id}">Удалить черновик</button></div>`).join('')}</details>`:'')}
+// ---------- марки Data Matrix: сколько заказать по приёмкам МойСклад ----------
+const MK={data:null,loading:false,err:'',city:'Караганда',off:{},on:{},open:{}}; // off: снятые пары «приёмка|строка», on: ручной выбор приёмки
+const MKC={k:'Ботинки коричневые',b:'Ботинки чёрные'};
+const mkRe=()=>{const y=window.scrollY; render(); window.scrollTo(0,y)};
+async function mkLoad(re){if((MK.data&&!re)||MK.loading||(MK.err&&!re)||!phOn()) return; MK.loading=true; MK.err=''; const as0=S.as; let j=null;
+ try{j=await upTry(async()=>{const ac=new AbortController(), t=setTimeout(()=>ac.abort(),45000); try{return await (await fetch(S.up+'/lg',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',as:S.as||undefined,op:'marks',re:re?1:0})})).json()} finally{clearTimeout(t)}})}catch(_){}
+ MK.loading=false; if(as0!==S.as){MK.data=null; return} if(j&&j.ok){if(!MK.data||MK.data.t!==j.t) MK.off={}; MK.data=j} else MK.err=(j&&j.err)||'Бот сейчас недоступен. Подождите минуту и нажмите «Повторить».';
+ if(st.screen==='marks') mkRe()}
+const mkOn=x=>MK.on[x.id]!==undefined?MK.on[x.id]:x.k==='line'; // линейки выбраны сразу, заказы нет: их не маркируют
+const mkQty=x=>x.it.reduce((a,i)=>a+i[2],0);
+function mkSum(){const T={k:{},b:{},o:{}}, no=[]; let n=0; for(const x of MK.data.docs) if(x.city===MK.city&&mkOn(x)) x.it.forEach((i,k)=>{if(MK.off[x.id+'|'+k]) return; n+=i[2]; if(!i[1]) no.push(i); const z=i[1]||'?', t=i[0]==='o'?(T.o[i[3]]=T.o[i[3]]||{}):T[i[0]]; t[z]=(t[z]||0)+i[2]}); return {T,n,no}}
+const mkSz=t=>{const e=Object.entries(t).sort((a,b)=>parseFloat(a[0])-parseFloat(b[0])); return `<div class="mkz">${e.map(([z,q])=>`<span><small>${z==='?'?'без размера':esc(z)}</small><b>${q}</b></span>`).join('')}</div>`};
+const mkAll=t=>Object.values(t).reduce((a,q)=>a+q,0);
+function mkDoc(x){const on=mkOn(x), op=MK.open[x.id], K={line:x.ln?'Линейка '+x.ln:'Линейка',order:'Заказы',mix:'Линейка и заказы',none:'Без пометки'}[x.k];
+ return `<div class="mkd${on?' on':''}"><button type="button" class="mkc" data-mkd="${x.id}" role="checkbox" aria-checked="${on}" aria-label="${K}, приёмка ${esc(x.n)}">${on?'✓':''}</button><button type="button" class="mkt" data-mko="${x.id}" aria-expanded="${!!op}"><b>${K}</b><small>${x.d.slice(8,10)}.${x.d.slice(5,7)} · № ${esc(x.n)}${x.more?' · добавили после заказа':''}${x.cut?' · в списке не все пары, проверьте в МойСклад':''}</small></button><span class="mkn">${mkQty(x)}</span><span class="chev${op?' dn':''}">›</span></div>`
+ +(op?`<div class="mki">${x.it.map((i,k)=>{const y=on&&!MK.off[x.id+'|'+k]; return `<button type="button" data-mki="${x.id}|${k}" role="checkbox" aria-checked="${y}" class="${y?'on':''}"><i>${y?'✓':''}</i><span>${esc(i[3])}</span><b>${i[1]?esc(i[1]):'?'}${i[2]>1?' × '+i[2]:''}</b></button>`}).join('')}</div>`:'')}
+function marksScr(){if(!S.sa) return go('home'),''; mkLoad(); const d=MK.data; setMain(null);
+ const H=hero('Марки к заказу','по приёмкам МойСклад'); if(!phOn()) return H+'<div class="card" style="margin-top:14px">Бот сейчас недоступен. Подождите минуту и откройте приложение заново.</div>';
+ if(MK.err&&!d) return H+`<div class="card" style="margin-top:12px">${esc(MK.err)}<br><button type="button" class="act green" data-mkre="1" style="margin-top:10px">Повторить</button></div>`;
+ if(!d) return H+'<div class="muted" style="padding:24px;text-align:center"><i class="spin"></i>Считаю приёмки за месяц…</div>';
+ const L=d.docs.filter(x=>x.city===MK.city), A=L.filter(x=>x.k==='line'), B=L.filter(x=>x.k!=='line'), {T,n,no}=mkSum(), o=Object.entries(T.o), all=A.length&&A.every(mkOn);
+ if(n) setMain('Марки заказаны · '+n+' шт.',()=>{const pick={}; for(const x of L) if(mkOn(x)){const sk=x.it.map((_,k)=>k).filter(k=>MK.off[x.id+'|'+k]); if(sk.length<x.it.length) pick[x.id]=sk} actBox('warn','Марки уже заказаны на сайте?','Выбранные приёмки уйдут из списка. Сам бот на сайт ничего не отправляет.',[['Да, заказаны',()=>submit({a:'mark_done',city:MK.city,t:d.t,pick})],['Отмена',()=>{}]])});
+ return H+`<div style="margin-top:14px">${chips('mkcity',Object.keys(D.cities),MK.city)}</div>`
+ +(MK.err||d.old?`<div class="xfer" style="color:#c92a2a">${esc(MK.err||'МойСклад не ответил, список мог устареть.')}</div>`:'')
+ +`<div class="card mks">${n?['k','b'].filter(k=>mkAll(T[k])).map(k=>`<div class="mkh"><i class="${k}"></i><b>${MKC[k]}</b><span>${mkAll(T[k])}</span></div>${mkSz(T[k])}`).join('')+(o.length?`<div class="mkh"><i class="o"></i><b>Другой цвет</b><span>${o.reduce((a,x)=>a+mkAll(x[1]),0)}</span></div>${o.map(([m,t])=>`<div class="muted mkm">${esc(m)}</div>${mkSz(t)}`).join('')}`:'')+(no.length?'<div class="xfer" style="color:#c92a2a">У части пар в названии нет размера. Посмотрите их в приёмке.</div>':''):'<div class="muted">Ничего не выбрано. Отметьте приёмки ниже.</div>'}</div>`
+ +(!d.hist.some(h=>h.city===MK.city)&&A.length?`<div class="xfer">Здесь все линейки за 30 дней. Если на часть марки уже заказаны, один раз оставьте галочки только на них и нажмите «Марки заказаны».</div>`:'')
+ +`<div class="mkr"><h2>Линейки</h2>${A.length?`<button type="button" class="aline" data-mkall="${all?0:1}">${all?'Снять все':'Выбрать все'}</button>`:''}</div>`+(A.length?`<div class="card mkl">${A.map(mkDoc).join('')}</div>`:'<div class="muted" style="margin:0 4px">За последние 30 дней новых линеек нет.</div>')
+ +(B.length?`<details class="dd rpdone" data-mkdd="1"${MK.dd?' open':''}><summary>Заказы и приёмки без пометки <span>${B.length}</span></summary><div class="muted" style="font-size:13px;margin:4px 2px 8px">Пары на заказ сейчас не маркируют, поэтому они не выбраны. Если внутри есть пара из линейки, отметьте её.</div><div class="card mkl">${B.map(mkDoc).join('')}</div></details>`:'')
+ +(d.hist.filter(h=>h.city===MK.city).length?`<details class="dd rpdone" data-mkdd="2"${MK.dh?' open':''}><summary>Уже заказано <span>${d.hist.filter(h=>h.city===MK.city).length}</span></summary>${d.hist.filter(h=>h.city===MK.city).map(h=>`<div class="card lgs"><div class="rpt"><b>${Object.values(h.sum).reduce((a,t)=>a+mkAll(t),0)} шт.</b><small>${rDate(h.cr)}</small></div><div class="muted" style="font-size:13px">${[['k','коричневые'],['b','чёрные'],['o','другой цвет']].filter(([k])=>h.sum[k]).map(([k,t])=>t+' '+mkAll(h.sum[k])).join(', ')} · ${esc(first(h.by))}</div><button type="button" class="aline" data-mkundo="${h.id}">Вернуть в список</button></div>`).join('')}</details>`:'')
+ +`<div style="text-align:center;margin-top:14px"><button type="button" class="aline" data-mkre="1">${MK.loading?'Обновляю…':'Обновить из МойСклад'}</button></div>`}
+document.addEventListener('toggle',e=>{const t=e.target; if(t.dataset&&t.dataset.mkdd) MK[t.dataset.mkdd==='1'?'dd':'dh']=t.open},true);
+document.addEventListener('click',e=>{if(st.screen!=='marks') return; const g=s=>e.target.closest(s); let b;
+ if(b=g('[data-chip="mkcity"]')){MK.city=b.dataset.v; return mkRe()}
+ if(g('[data-mkre]')){mkLoad(1); return mkRe()}
+ if(b=g('[data-mkall]')){for(const x of MK.data.docs) if(x.city===MK.city&&x.k==='line'){MK.on[x.id]=b.dataset.mkall==='1'; x.it.forEach((_,k)=>delete MK.off[x.id+'|'+k])} return mkRe()}
+ if(b=g('[data-mkd]')){const x=MK.data.docs.find(z=>z.id===b.dataset.mkd); MK.on[x.id]=!mkOn(x); x.it.forEach((_,k)=>delete MK.off[x.id+'|'+k]); return mkRe()}
+ if(b=g('[data-mko]')){MK.open[b.dataset.mko]=!MK.open[b.dataset.mko]; return mkRe()}
+ if(b=g('[data-mki]')){const k=b.dataset.mki, [id]=k.split('|'), x=MK.data.docs.find(z=>z.id===id); if(!mkOn(x)){MK.on[id]=true; x.it.forEach((_,j)=>MK.off[id+'|'+j]=1); delete MK.off[k]} else{if(MK.off[k]) delete MK.off[k]; else MK.off[k]=1; if(x.it.every((_,j)=>MK.off[id+'|'+j])){MK.on[id]=false; x.it.forEach((_,j)=>delete MK.off[id+'|'+j])}} return mkRe()}
+ if(b=g('[data-mkundo]')) actBox('warn','Вернуть приёмки в список?','Сделайте так, если марки ещё не заказаны.',[['Вернуть',()=>submit({a:'mark_undo',id:+b.dataset.mkundo})],['Отмена',()=>{}]])});
 // ---------- приложение глазами сотрудника: только у Никиты ----------
 function asScr(){setMain(null); return hero('Глазами сотрудника','')+`<div class="muted" style="margin:12px 4px">Выберите человека, и приложение станет таким, каким его видит он. Всё, что вы отметите, запишется с пометкой, что проверяли вы. Отметить за него приход или уход нельзя.</div><div class="lrs">${(S.vw||[]).map(([id,n,r,c])=>`<button type="button" class="lr" data-as="${id}"><span class="ic" style="background:#8a4b24">${esc(n.split(' ').map(x=>x[0]).join('').slice(0,2))}</span><span class="lt"><b>${esc(n)}</b><small>${esc(r)}${c?' · '+esc(c):''}</small></span><span class="chev">›</span></button>`).join('')}</div>`}
 function asDraw(){let b=$('asb'); if(!S.as){if(b) b.remove(); return} if(!b){b=document.createElement('button'); b.type='button'; b.id='asb'; b.onclick=e=>{e.stopPropagation(); asGo(0)}; document.body.appendChild(b)} b.innerHTML=`${ico('eye',2)}<span>${esc(S.asn||'')}</span><b>Выйти</b>`}
@@ -2500,7 +2546,7 @@ function after(){ rpPics(); kanInit(); if(st.screen==='home') carSetup(); if(st.
 function fitTitle(){const h=document.querySelector('.hero h1'); if(!h) return; const w=h.parentElement.clientWidth-28; let fs=52; h.style.fontSize=fs+'px'; while(h.scrollWidth>w&&fs>20){fs-=1;h.style.fontSize=fs+'px'}}
 addEventListener('resize',()=>fitTitle());
 document.addEventListener('click',e=>{
- const g=e.target.closest('[data-go]'); if(g){ if(!['open','stock','sched','stats','note','home','rep','an','ct','ship','recv','as'].includes(g.dataset.go)&&!C().o) return toast('Сначала откройте смену'); if(g.dataset.go==='mid'&&!phOn()) return submit({a:'mid'}); if(PHS[g.dataset.go]) PH[g.dataset.go]=null; if(g.dataset.go==='ret'){Object.assign(R,{q:'',sel:null,pick:{},manual:false,mi:[{n:'',s:'',o:0}],when:'',reason:'',rx:'',note:'',ref:{},refOrder:[],phone:'',name:'',data:null,err:''})} for(const k in cash) delete cash[k]; go(g.dataset.go); return }
+ const g=e.target.closest('[data-go]'); if(g){ if(!['open','stock','sched','stats','note','home','rep','an','ct','ship','recv','marks','as'].includes(g.dataset.go)&&!C().o) return toast('Сначала откройте смену'); if(g.dataset.go==='mid'&&!phOn()) return submit({a:'mid'}); if(PHS[g.dataset.go]) PH[g.dataset.go]=null; if(g.dataset.go==='ret'){Object.assign(R,{q:'',sel:null,pick:{},manual:false,mi:[{n:'',s:'',o:0}],when:'',reason:'',rx:'',note:'',ref:{},refOrder:[],phone:'',name:'',data:null,err:''})} for(const k in cash) delete cash[k]; go(g.dataset.go); return }
  const dc=e.target.closest('[data-dc]'); if(dc){$('dcity').value=dc.dataset.dc; readDl(); $('dcsug').innerHTML=''; $('dstreet')&&$('dstreet').focus(); return}
  const ds=e.target.closest('[data-ds]'); if(ds){$('dstreet').value=ds.dataset.ds; readDl(); $('dssug').innerHTML=''; $('dhouse')&&$('dhouse').focus(); return}
  const pp=e.target.closest('[data-ppct]'); if(pp){readSale(); const [m,pc]=pp.dataset.ppct.split('|'); const tot=saleTot(); sale.pay[m]=Math.round(tot*(+pc)/100); rebal(m); const y=window.scrollY; render(); window.scrollTo(0,y); return}
