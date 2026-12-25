@@ -1052,7 +1052,7 @@ function menuList(tmr){const c=C(), o=c.o, out=navBot(), x=[
   ['sched','cal','#0ca678','График',tmr?'Завтра: '+esc(tmr):'Смены на месяц','',1],
   ['an','trend','#1971c2','Аналитика точки','Продажи, счета, менеджеры','',(S.an||[]).length],
   ['recv','take','#5f3dc4','Приёмка','Товар из цеха, черновик','',rvOk()],
-  ['foto','cam','#c2255c','Фото и видео','Общая база: товары, цех, команда','',S.fo],
+  ['foto','cam','#c2255c','Фото и видео','Общая база: товары, цех, команда','',S.fo!==0],
   ['marks','qr','#2b8a3e','Марки к заказу','Сколько марок Data Matrix заказать','',S.sa],
   ['as','eye','#343a40','Глазами сотрудника','Посмотреть приложение как другой человек','',S.vw&&!S.as]];
  return `<div class="lrs">${x.filter(r=>r[6]&&!out.includes(r[0])).map(r=>LR(...r.slice(0,6))).join('')}</div>`}
@@ -1855,7 +1855,7 @@ const rvOk=()=>S.rv||S.rp==='all'; // у кого есть «Приёмка»
 const NAVS=['home','stock','stats','sched','rep','note','an','ct','ship','recv','marks','foto','as'];
 const isDesk=()=>window.matchMedia('(min-width:900px)').matches;
 function navHtml(){if(S.ro) return ''; const c=C(), o=c.o, nt=nRet(c), cur=st.screen, bd=nt?`<span class="bd">${nt}</span>`:'', B=(go,k,t,cls,extra)=>`<button type="button" class="${cls||''}${cur===go?' on':''}" data-go="${go}">${ico(k)}<span>${t}</span>${extra||''}</button>`;
- if(S.lg){const L=B('rep','tool','Ремонты','',rpTodo()?`<span class="bd">${rpTodo()}</span>`:'')+B('ship','truck','Отправки','',lgTodo()?`<span class="bd">${lgTodo()}</span>`:''), P=`<button type="button" class="plus${cur==='recv'?' on':''}" data-go="recv"><i>${ico('take',2.2)}</i><span>Приёмка</span></button>`, Q=B('note','inbox','Возврат')+B('stock','box','Остатки')+(S.fo?B('foto','cam',isDesk()?'Фото и видео':'Фото'):'');
+ if(S.lg){const L=B('rep','tool','Ремонты','',rpTodo()?`<span class="bd">${rpTodo()}</span>`:'')+B('ship','truck','Отправки','',lgTodo()?`<span class="bd">${lgTodo()}</span>`:''), P=`<button type="button" class="plus${cur==='recv'?' on':''}" data-go="recv"><i>${ico('take',2.2)}</i><span>Приёмка</span></button>`, Q=B('note','inbox','Возврат')+B('stock','box','Остатки')+(S.fo!==0?B('foto','cam',isDesk()?'Фото и видео':'Фото'):'');
   return isDesk()?`<img class="nlogo" src="badge.png?v=1" alt="Neyches Boots"><div class="ncity">Логист</div><div class="nh">Действия</div>`+P+`<div class="nh">Работа</div>`+L+Q:L+P+Q}
  const plus=`<button type="button" class="plus${o?'':' open'}${cur==='sale'||cur==='open'?' on':''}" data-go="${o?'sale':'open'}"><i>${ico(o?'plus':'door',2.2)}</i><span>${o?(isDesk()?'Новая продажа':'Продажа'):(isDesk()?'Открыть смену':'Открыть')}</span></button>`;
  const statT='Личная статистика';
@@ -1866,7 +1866,7 @@ function navHtml(){if(S.ro) return ''; const c=C(), o=c.o, nt=nRet(c), cur=st.sc
   + `<div class="nh">Действия</div>` + plus
   + (o?B('mid','clip','Промежуточный отчёт')+B('exp','cash','Расход / инкассация')+B('ret','undo','Оформить возврат'):'') + (S.rp==='city'?B('rep','tool','Ремонты'):'')
   + B('note','inbox','Принять возврат','',bd)
-  + `<div class="nh">Обзор</div>` + B('stock','box','Остатки (склад)') + (S.rp==='all'?B('rep','tool','Ремонты'):'') + (S.pv==='none'?'':B('stats','chart',statT)) + ((S.an||[]).length?B('an','trend','Аналитика точки'):'') + B('ct','gift','Сертификаты') + B('ship','truck','Отправки') + (rvOk()?B('recv','take','Приёмка'):'') + (S.fo?B('foto','cam','Фото и видео'):'')+(S.sa?B('marks','qr','Марки к заказу'):'') + B('sched','cal','График') + (S.vw&&!S.as?B('as','eye','Глазами сотрудника'):'')
+  + `<div class="nh">Обзор</div>` + B('stock','box','Остатки (склад)') + (S.rp==='all'?B('rep','tool','Ремонты'):'') + (S.pv==='none'?'':B('stats','chart',statT)) + ((S.an||[]).length?B('an','trend','Аналитика точки'):'') + B('ct','gift','Сертификаты') + B('ship','truck','Отправки') + (rvOk()?B('recv','take','Приёмка'):'') + (S.fo!==0?B('foto','cam','Фото и видео'):'')+(S.sa?B('marks','qr','Марки к заказу'):'') + B('sched','cal','График') + (S.vw&&!S.as?B('as','eye','Глазами сотрудника'):'')
   + (o?`<div class="nend">${B('close','power','Закрыть смену','red')}</div>`:'')}
 function drawNav(){const n=$('nav'); if(!n) return; const show=!S.ro&&(isDesk()||(NAVS.includes(st.screen)&&!st.sheet)); n.hidden=!show; document.body.classList.toggle('hasnav',show); if(show) n.innerHTML=navHtml()}
 window.addEventListener('resize',()=>{clearTimeout(drawNav.t);drawNav.t=setTimeout(drawNav,150)});
@@ -2461,7 +2461,7 @@ function foForm(){const n=FO.sel.size; if(!n||FO.tab!=='all') return ''; return 
  <div class="foa"><button type="button" class="act green" data-foact="send">Прислать мне в чат</button>${foMay()?'<button type="button" class="act used" data-foact="del">Удалить</button>':''}</div></div>`}
 function foUp(){const go=FO.up.filter(x=>x.st!=='bad').length, bad=FO.up.filter(x=>x.st==='bad'), done=FO.okn||0; return (go?`<div class="card fou"><i class="spin"></i>Загружаю: ${done+bad.length+1} из ${done+FO.up.length}. Не закрывайте приложение.<div class="fop"><i id="fopw" style="width:${Math.round((done+FO.up.reduce((a,u)=>a+(u.st==='bad'?1:u.p||0),0))*100/(done+FO.up.length))}%"></i></div></div>`:'')
  +(bad.length&&!go?`<div class="card fou bad">Не загрузились: ${bad.length} (${esc([...new Set(bad.map(x=>x.err))].join(', '))})<div class="foa"><button type="button" class="act green" data-foact="retry">Повторить</button><button type="button" class="act used" data-foact="drop">Пропустить</button></div></div>`:'')}
-function fotoScr(){if(!S.fo) return go('home'),''; foLoad(); setMain(null); const H=hero('Фото и видео','общая база');
+function fotoScr(){foLoad(); setMain(null); const H=hero('Фото и видео','общая база');
  if(!phOn()) return H+'<div class="card" style="margin-top:14px">Бот сейчас недоступен. Подождите минуту и откройте приложение заново.</div>';
  if(FO.err&&!FO.it) return H+`<div class="card" style="margin-top:12px">${esc(FO.err)}<br><button type="button" class="act green" data-foact="load" style="margin-top:10px">Повторить</button></div>`;
  if(!FO.it) return H+'<div class="muted" style="padding:24px;text-align:center"><i class="spin"></i>Загружаю архив…</div>';
