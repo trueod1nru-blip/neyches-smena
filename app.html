@@ -1112,16 +1112,16 @@ const BANKINFO={
  'Kaspi рассрочка':[['Рассрочка 0-0-12',15.51],['Рассрочка 0-0-24',16.09]],
  'Kaspi Жұма':[['Kaspi Жұма',16.09]],
  'Halyk':[['Halyk QR',0.5],['Удалённая оплата через терминал',0.5],['Карта Halyk',1],['Apple Pay',1],['Карта другого банка на Halyk терминале',1.25],['Единый QR: приложение другого банка',1.25],['Зарубежная карта',4]],
- 'Freedom':[['Дистанционно: счёт с терминала в приложение клиента',0],['QR из приложения Freedom',0.5],['Карта Freedom на терминале Freedom',0.5],['Единый QR: приложение другого банка',1.3],['Карта другого банка на терминале Freedom',1.8]]};
+ 'Freedom':[['Дистанционно: счёт с терминала в приложение клиента',0],['QR из приложения Freedom',0.5],['Карта Freedom на терминале Freedom',0.8],['Единый QR: приложение другого банка',1.3],['Карта другого банка на терминале Freedom',1.8]]};
 // Чем платят внутри банка: от этого зависит комиссия. Коды те же, что в fee_var у бота
 const PAYV={
  'Kaspi Pay / QR':[['kq','Kaspi',0.95],['ko','Другой банк, иностранная, единый QR',1.35]],
  'Kaspi рассрочка':[['r12','0-0-12',15.51],['r24','0-0-24',16.09]],
  'Halyk':[['hq','QR или удалённо',0.5],['hc','Карта Halyk, Apple Pay',1],['ho','Карта другого банка, единый QR',1.25],['hf','Зарубежная карта',4]],
- 'Freedom':[['fr','Удалённо',0],['fq','QR или карта Freedom',0.5],['uq','Единый QR',1.3],['fo','Карта другого банка',1.8]]};
-const pvPct=v=>String(v).replace('.',',')+'%', pvKey=k=>k==='fc'?'fq':k; // fc: прежняя отдельная кнопка «Карта Freedom»
+ 'Freedom':[['fr','Удалённо',0],['fq','QR Freedom',0.5],['fc','Карта Freedom',0.8],['uq','Единый QR',1.3],['fo','Карта другого банка',1.8]]};
+const pvPct=v=>String(v).replace('.',',')+'%';
 // Строка «чем платили» под банком. По нажатию выезжает облачко с вариантами, после выбора прячется
-function payVar(m){const r=PAYV[m]; if(!r) return ''; const cur=r.find(x=>x[0]===pvKey((sale.payv||{})[m])), op=sale.pvOpen===m, an=op&&sale.pvAnim; if(an) sale.pvAnim=0;
+function payVar(m){const r=PAYV[m]; if(!r) return ''; const cur=r.find(x=>x[0]===(sale.payv||{})[m]), op=sale.pvOpen===m, an=op&&sale.pvAnim; if(an) sale.pvAnim=0;
  return `<div class="payv${op?' op':''}"><button type="button" class="pvb${cur?'':' bad'}" aria-expanded="${op}" data-pvt="${esc(m)}">${cur?`${cur[1]}<i>${pvPct(cur[2])}</i>`:'Чем платили?'}</button>${op?`<div class="pvc${an?' an':''}">${r.map(([k,t,v])=>`<button type="button" class="${cur&&cur[0]===k?'on':''}" aria-pressed="${!!cur&&cur[0]===k}" data-payv="${esc(m)}|${k}"><span>${t}</span><i>${pvPct(v)}</i></button>`).join('')}</div>`:''}</div>`}
 // Прячем облачко с анимацией, потом перерисовываем
 function pvHide(fn){const c=document.querySelector('.pvc'), go=()=>{sale.pvOpen=''; fn&&fn(); refreshSale()}; if(!c) return go(); c.classList.remove('an'); c.classList.add('out'); setTimeout(go,170)}
