@@ -1033,7 +1033,7 @@ function stockScr(){setMain(null); if(!SK.data&&!SK.loading&&!SK.err) loadStock(
   <div id="slist">${stockList()}</div>`}
 
 function render(){
- if(S.ro&&st.screen!=='rep') st.screen='rep'; document.body.classList.toggle('lg',!!S.lg); if(S.lg&&!['rep','ship','recv','note','stock'].includes(st.screen)) st.screen='rep';
+ if(S.ro&&st.screen!=='rep') st.screen='rep'; document.body.classList.toggle('lg',!!S.lg); if(S.lg&&!['rep','ship','recv','note','stock','foto'].includes(st.screen)) st.screen='rep';
  const fn = {home, ship:shipScr, recv:recvScr, marks:marksScr, foto:fotoScr, as:asScr, rep:repScr, an:anScr, ct:ctScr, stats:statsScr, sched:schedScr, note:noteScr, ret:retScr, open:openScr, sale:saleScr, mid:midScr, exp:expScr, close:closeScr, stock:stockScr}[st.screen];
  document.body.dataset.scr=st.screen;
  $('app').innerHTML = fn(); drawSheet(); drawNav(); asDraw(); after(); fitTitle(); if(FORMS.includes(st.screen)) setTimeout(secState,0);
@@ -1855,7 +1855,7 @@ const rvOk=()=>S.rv||S.rp==='all'; // у кого есть «Приёмка»
 const NAVS=['home','stock','stats','sched','rep','note','an','ct','ship','recv','marks','foto','as'];
 const isDesk=()=>window.matchMedia('(min-width:900px)').matches;
 function navHtml(){if(S.ro) return ''; const c=C(), o=c.o, nt=nRet(c), cur=st.screen, bd=nt?`<span class="bd">${nt}</span>`:'', B=(go,k,t,cls,extra)=>`<button type="button" class="${cls||''}${cur===go?' on':''}" data-go="${go}">${ico(k)}<span>${t}</span>${extra||''}</button>`;
- if(S.lg){const L=B('rep','tool','Ремонты','',rpTodo()?`<span class="bd">${rpTodo()}</span>`:'')+B('ship','truck','Отправки','',lgTodo()?`<span class="bd">${lgTodo()}</span>`:''), P=`<button type="button" class="plus${cur==='recv'?' on':''}" data-go="recv"><i>${ico('take',2.2)}</i><span>Приёмка</span></button>`, Q=B('note','inbox','Возврат')+B('stock','box','Остатки');
+ if(S.lg){const L=B('rep','tool','Ремонты','',rpTodo()?`<span class="bd">${rpTodo()}</span>`:'')+B('ship','truck','Отправки','',lgTodo()?`<span class="bd">${lgTodo()}</span>`:''), P=`<button type="button" class="plus${cur==='recv'?' on':''}" data-go="recv"><i>${ico('take',2.2)}</i><span>Приёмка</span></button>`, Q=B('note','inbox','Возврат')+B('stock','box','Остатки')+(S.fo?B('foto','cam',isDesk()?'Фото и видео':'Фото'):'');
   return isDesk()?`<img class="nlogo" src="badge.png?v=1" alt="Neyches Boots"><div class="ncity">Логист</div><div class="nh">Действия</div>`+P+`<div class="nh">Работа</div>`+L+Q:L+P+Q}
  const plus=`<button type="button" class="plus${o?'':' open'}${cur==='sale'||cur==='open'?' on':''}" data-go="${o?'sale':'open'}"><i>${ico(o?'plus':'door',2.2)}</i><span>${o?(isDesk()?'Новая продажа':'Продажа'):(isDesk()?'Открыть смену':'Открыть')}</span></button>`;
  const statT='Личная статистика';
