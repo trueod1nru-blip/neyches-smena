@@ -2399,7 +2399,7 @@ document.addEventListener('click',e=>{if(st.screen!=='marks') return; const g=s=
  if(b=g('[data-mkundo]')) actBox('warn','Вернуть приёмки в список?','Сделайте так, если марки ещё не заказаны.',[['Вернуть',()=>submit({a:'mark_undo',id:+b.dataset.mkundo})],['Отмена',()=>{}]])});
 // ---------- общая база фото: загрузка, подписи, поиск ----------
 const FO={it:null,loading:false,err:'',tab:'new',sel:new Set(),q:'',use:'',lim:30,f:{n:'',u:[],tg:[],sp:['','','',''],note:''},full:0,up:[],run:0,own:[0,0,0,0],br:[],ms:[],dr:{},mk:0,ct:[],im:{},ask:{},busy:0,sim:null,sq:'',sn:0,pop:null,sps:{},ed:null};
-const FOU={recv:'Приёмка',kaspi:'Kaspi',cont:'Контент'}, FOK=Object.keys(FOU), FOT=['Цех','Софтбокс','Шоурум Караганда','Шоурум Астана','Шоурум Алматы','Ремонт','Команда','Отзыв'];
+const FOU={recv:'Приёмка',kaspi:'Kaspi',cont:'Контент'}, FOK=Object.keys(FOU), FOT=['Цех','Soft Box','Шоурум Караганда','Шоурум Астана','Шоурум Алматы','Ремонт','Команда','Отзыв'];
 const FOS=[['Модель','Своя модель…','models'],['Цвет кожи','Свой цвет…','leathers'],['Подклад','Свой подклад…','linings'],['Подошва','Своя подошва…','soles']];
 const foName=p=>[[p[0],p[1]].filter(Boolean).join(' '),p[2],p[3]].map(x=>(x||'').trim()).filter(Boolean).join(', ');
 const foOpt=i=>(FO.opts&&FO.opts[i])||(D.catalog||{})[FOS[i][2]]||[];
