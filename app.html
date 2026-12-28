@@ -159,7 +159,7 @@ textarea.field{height:76px;padding:12px 14px;resize:none}
 .mbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:22px 0 4px;padding:15px 18px;border:0;border-radius:18px;color:#fff;font:700 17px/1.2 system-ui;cursor:pointer;transition:transform .2s}.mbtn:active{transform:scale(.98)}.mbtn svg{width:22px;height:22px;flex:none}
 .mbtn.off{color:color-mix(in srgb,var(--ink) 62%,var(--card));box-shadow:none!important}
 .mbtn.g{background:linear-gradient(135deg,#43b05c,#2b8a3e);box-shadow:0 12px 24px -14px rgba(43,138,62,.9)}.mbtn.r{background:linear-gradient(135deg,#f03e3e,#c92a2a);box-shadow:0 12px 24px -14px rgba(201,42,42,.9)}.mbtn.b{background:linear-gradient(135deg,#a8643a,#8a4b24);box-shadow:0 12px 24px -14px rgba(138,75,36,.9)}
-.mbtn.mbtn.off{background:color-mix(in srgb,var(--ink) 20%,var(--card))}
+#rpSp .phc{background:none;box-shadow:none;border:0;padding:0}.btn.off,.act.green.off{color:color-mix(in srgb,var(--ink) 62%,var(--card));box-shadow:none}.mbtn.mbtn.off,.btn.off,.act.green.off{background:color-mix(in srgb,var(--ink) 20%,var(--card))}
 
 /* ===== стекло и анимации ===== */
 :root{--glass:color-mix(in srgb,var(--card) 60%,transparent);--line:color-mix(in srgb,var(--ink) 9%,transparent);--ease:cubic-bezier(.32,.72,0,1)}
@@ -1087,7 +1087,7 @@ function home(){
  const c=C(); setMain(null);
  let h = hero(c.o?'Смена открыта':'Смена закрыта', esc(st.city)) + `<h2>Шоурум</h2><div class="car" id="car">${carOrder().map(n=>`<button type="button" class="ctile${n===st.city?' on':''}" data-car="${esc(n)}" style="background-image:url(cities/${CIMG[n]||'karaganda'}.jpg)"><span>${esc(n)}</span></button>`).join('')}</div>${tripNote()}`;
  if(S.pn&&c.o&&S.u&&S.ck==='me'&&(c.st||[]).includes(S.u)&&c.ob&&c.ob!==S.u&&CI.today[st.city]&&!(CI.today[st.city][S.u]||{}).in) h+=pnHtml(c.ob);
- h += ciBox('Приход и уход');
+ h += ciBox('Приход и уход','ci');
  const d=new Date(); d.setDate(d.getDate()+1);
  const tmr=(((c.gr||{})[d.toISOString().slice(0,7)]||{})[String(d.getDate())]||[]).map(n=>n.split(' ')[0]).join(', ');
  if(!c.o) return h + `<button type="button" class="bigcta open mobonly" data-go="open">${ico('door',2)}<span><b>Открыть смену</b><small>Касса и селфи на рабочем месте</small></span></button>
@@ -1244,8 +1244,8 @@ function saleScr(){
  const top=hero(st.editId?'Исправление №'+st.editN:'Новая продажа', esc(st.city)); const body=secWrap(h.slice(top.length));
  return top+`<div class="sgrid"><div>${body}</div><div class="rcpt-side">${cert?'':receipt()}</div></div>`;
 }
-const FORMS=['sale','close','open','mid','exp','note','ret','rep','ship','recv'];
-function secState(){ if(st.screen!=='sale') return formMarks(); try{readSale()}catch(_){}
+const FORMS=['home','ct','sale','close','open','mid','exp','note','ret','rep','ship','recv'];
+function secState(){ rpStepMarks(); if(st.screen!=='sale') return formMarks(); try{readSale()}catch(_){}
  const cert=sale.type==='Сертификат'&&sale.ptab!=='post', post=sale.ptab==='post', d={};
  d.op = post ? !!postRow() : !!sale.type;
  d.items = cert ? num(sale.certv)>0 : post ? !!postRow() : (sale.items||[]).length>0;
@@ -1279,8 +1279,8 @@ const phBlk=(k,req=1)=>phOn()?blk('photo',phHtml(k),req):'';
 const phBad=k=>{if(!phOn()) return ''; const r=phRows(k), i=PHS[k].findIndex((_,n)=>!r[n].some(x=>x.id)); return i<0?'':'Добавьте фото: '+PHS[k][i][0].replace(/^\S+\s/,'')};
 const val=id=>(($(id)||{}).value||'').trim();
 // что ещё не заполнено на экране: {блок: подсказка}; необязательные блоки зеленеют, но не держат
-function formState(){switch(st.screen){case 'close': return closeState(); case 'open': return openState(); case 'mid': return {photo:phBad('mid')}; case 'exp': return expState(); case 'note': return noteState(); case 'ret': return retState(); case 'rep': return repState(); case 'ship': return shipState(); case 'recv': return recvState()} return null}
-function formMarks(){const d=formState(); if(d) document.querySelectorAll('#app .sec[data-cs]').forEach(x=>{const k=x.dataset.cs; x.classList.toggle('done',k in d&&!d[k]||k!=='opt'&&x.dataset.rq==='1'&&!d[k])}); mainState(d)}
+function formState(){switch(st.screen){case 'home': return {ci:ciDone('in')?'':'Отметьтесь'}; case 'ct': return ctState(); case 'close': return closeState(); case 'open': return openState(); case 'mid': return {photo:phBad('mid')}; case 'exp': return expState(); case 'note': return noteState(); case 'ret': return retState(); case 'rep': return repState(); case 'ship': return shipState(); case 'recv': return recvState()} return null}
+function formMarks(){const d=formState(); if(d) document.querySelectorAll('#app .sec[data-cs]').forEach(x=>{const k=x.dataset.cs; x.classList.toggle('done',k in d&&!d[k]||k!=='opt'&&x.dataset.rq==='1'&&!d[k])}); mainState(d); const b=document.querySelector('[data-ctadd]'); if(b) b.classList.toggle('off',!d||Object.keys(d).some(k=>k!=='opt'&&d[k]))}
 function formShow(k){const el=document.querySelector(`#app .sec[data-cs="${k}"]`); if(el) el.scrollIntoView({behavior:'smooth',block:el.offsetHeight>innerHeight*.7?'start':'center'})}
 function formOk(skip=[]){const d=formState()||{}; for(const el of document.querySelectorAll('#app .sec[data-rq]')){const k=el.dataset.cs; if(d[k]&&!skip.includes(k)){toast(d[k]); formShow(k); return false}} return true}
 const WH_GEN={'Астана':'Астаны','Караганда':'Караганды','Алматы':'Алматы'};
@@ -1326,14 +1326,17 @@ function ctScr(){setMain(null); ctLoad(); let h=hero('Сертификаты', '
  h+=`<div class="ankp ct3">${B('act','Действующие',act,'на '+sum(act,'bal'))}${B('exp','Старые',exp,'на '+sum(exp,'bal'))}${B('used','Использованные',used,'на '+sum(used,'nom'))}</div>`;
  h+=`<input class="field" id="ctq" placeholder="Поиск: номер, имя или телефон" value="${esc(CT.q||'')}" autocomplete="off" style="margin-top:12px">`;
  h+=`<div style="margin-top:8px">${chips('ctsort',['Сначала новые','Сначала старые','Сначала крупные','Сначала мелкие'],srt)}</div><div style="margin-top:4px">${chips('ctkindf',['Все','Бумажные','Электронные'],kind)}</div>`;
- if(CT.edit) h+=CT.form?`<h2>Внести сертификат</h2><div class="card">${chips('ctcity',Object.keys(D.cities),CT.form.city)}${chips('ctkind',['Бумажный','Электронный'],CT.form.kind)}
-  <input class="field" id="ctf_num" placeholder="Номер сертификата" value="${esc(CT.form.num||'')}"><input class="field money" id="ctf_nom" inputmode="numeric" placeholder="Номинал, ₸" value="${CT.form.nom||''}"><input class="field money" id="ctf_bal" inputmode="numeric" placeholder="Остаток сейчас, ₸" value="${CT.form.bal||''}">
-  <input class="field" id="ctf_name" placeholder="Кто купил: имя" value="${esc(CT.form.name||'')}"><input class="field" id="ctf_phone" type="tel" placeholder="Телефон покупателя" value="${esc(CT.form.phone||'')}"><input class="field" id="ctf_to" placeholder="Кому подарили (если знаем)" value="${esc(CT.form.to||'')}"><input class="field" id="ctf_note" placeholder="Комментарий" value="${esc(CT.form.note||'')}">
-  <button type="button" class="act green" data-ctadd="1" style="margin-top:8px;width:100%">Сохранить сертификат</button><button type="button" class="aline" data-ctform="0">Отмена</button></div>`
+ if(CT.edit) h+=CT.form?`<h2>Внести сертификат</h2>${blk('ctw',`<h2>Город и вид</h2>${chips('ctcity',Object.keys(D.cities),CT.form.city)}${chips('ctkind',['Бумажный','Электронный'],CT.form.kind)}<input class="field" id="ctf_num" placeholder="Номер сертификата (если есть)" value="${esc(CT.form.num||'')}">`)}
+  ${blk('cts',`<h2>Номинал и остаток</h2><input class="field money" id="ctf_nom" inputmode="numeric" placeholder="Номинал, ₸" value="${CT.form.nom||''}"><input class="field money" id="ctf_bal" inputmode="numeric" placeholder="Остаток сейчас, ₸" value="${CT.form.bal||''}">`)}
+  ${blk('cto',`<h2>Кто купил</h2><input class="field" id="ctf_name" placeholder="Имя" value="${esc(CT.form.name||'')}"><input class="field" id="ctf_phone" type="tel" placeholder="Телефон (хватит имени или телефона)" value="${esc(CT.form.phone||'')}">`)}
+  ${blk('opt',`<h2>Дополнительно</h2><input class="field" id="ctf_to" placeholder="Кому подарили (если знаем)" value="${esc(CT.form.to||'')}"><input class="field" id="ctf_note" placeholder="Комментарий" value="${esc(CT.form.note||'')}">`,0)}
+  <button type="button" class="act green" data-ctadd="1" style="margin-top:8px;width:100%">Сохранить сертификат</button><button type="button" class="aline" data-ctform="0">Отмена</button>`
   :`<button type="button" class="act green" data-ctform="1" style="margin-top:10px;width:auto;display:inline-flex;padding:10px 18px;background:#2b8a3e;color:#fff">＋ Внести сертификат, купленный до бота</button>`;
  const list=[...(CT.show.act?act:[]),...(CT.show.exp?exp:[]),...(CT.show.used?used:[])].sort(cmp);
  h+=`${exp.length&&CT.show.exp?'<div class="muted" style="font-size:12.5px;margin:10px 4px 0">Старые куплены больше года назад. Их тоже принимаем к оплате.</div>':''}${list.length?list.map(ctCard).join(''):`<div class="card muted" style="margin-top:10px">${Object.values(CT.show).some(Boolean)?'Нет сертификатов под этот отбор':'Отметьте вверху, какие сертификаты показать'}</div>`}`;
  return h+`<div class="muted" style="font-size:12px;margin:14px 4px 0">Принимаем любые сертификаты, даже старые. Проданные через бота появляются здесь сами, при оплате сертификатом остаток списывается автоматически.</div>`}
+function ctState(){const F=CT.form; if(!F||!$('ctf_nom')) return null; ctReadForm(); const n=num(F.nom), t=v=>!!String(v||'').trim();
+ return {ctw:F.city?'':'Выберите город', cts:!n?'Укажите номинал':!t(F.bal)?'Укажите остаток':num(F.bal)>n?'Остаток больше номинала':'', cto:t(F.name)||t(F.phone)?'':'Укажите имя или телефон', opt:t(F.to)||t(F.note)?'':'-'}}
 function ctReadForm(){const F=CT.form; if(!F) return; for(const k of ['num','nom','bal','name','phone','to','note']){const e=$('ctf_'+k); if(e) F[k]=e.value}}
 function postRow(){return sale.postId&&R.data?R.data.find(x=>x[0]===sale.postId):null}
 function postPicker(){const r=postRow();
@@ -1412,7 +1415,7 @@ function drawSheet(){ const el=$('sheet'); if(!el||!st.sheet) return; const sy=e
  const t=st.sheet==='rp'?rpTitle():st.sheet==='pop'?'Популярные конфигурации':st.sheet==='day'?dayTitle():st.sheet==='stock'?'Из наличия':st.sheet==='add'?'Добавить в чек':st.sheet==='items'?'Изменить чек':st.sheet==='item'?'Позиция':st.sheet==='sale'?'Продажа №'+st.sn:HIDE_CATS.includes(draft.model)?draft.model:'Своя позиция';
  el.innerHTML=`<div class="shtop"><div class="grab"></div><div class="shh"><b>${t}</b><button type="button" id="shClose">✕</button></div>${st.sheet==='stock'?`<input class="field" id="pq" placeholder="Модель, кожа, цвет" value="${esc(SK.pq||'')}" autocomplete="off">`:''}</div>`+
   (st.sheet==='rp'?rpSheet():st.sheet==='pop'?popSheet():st.sheet==='day'?daySheet():st.sheet==='stock'?`<div id="psug"></div>`:st.sheet==='add'?addSheet():st.sheet==='items'?itemsList():st.sheet==='item'?itemSheet():st.sheet==='sale'?`<div class="muted" style="margin:4px 2px 8px">Исправление обновит сообщение в Receipt, отмена зачеркнёт его. Касса пересчитается.</div><button type="button" class="btn" id="saleEdit">✏️ Исправить продажу</button><button type="button" class="btn ghost" id="saleCancel">❌ Отменить продажу</button>`:builder(D.catalog));
- if(st.sheet==='stock') pickList(); el.scrollTop=sy; if(st.sheet==='rp') rpPics();
+ if(st.sheet==='stock') pickList(); el.scrollTop=sy; if(st.sheet==='rp'){rpPics(); rpStepMarks()}
 }
 function builder(cat){
  const b=draft, shoeModel=b.model&&!EXTRA_CATS.includes(b.model); let h=HIDE_CATS.includes(b.model)?`<div class="card">`:`<h2>Что добавляем</h2><div class="card">${chips('model',[...cat.models,...EXTRA_CATS.filter(x=>!HIDE_CATS.includes(x))],b.model)}`;
@@ -1928,6 +1931,9 @@ function ciGeo(){return new Promise(res=>{let done=0; const fin=v=>{if(!done){do
   const get=()=>L.isLocationAvailable?L.getLocation(p=>p?fin({lat:p.latitude,lon:p.longitude}):nav()):nav(); L.isInited?get():L.init(get)}catch(_){nav()}})}
 async function ciToday(){const city=st.city; if(CI.today[city]||CI.tl===city) return; CI.tl=city; try{const j=await ciRead({op:'today',city}); if(j.ok){CI.today[city]=j.today; CI.from=j.from||''} else CI.err[city]=j.err}catch(_){CI.err[city]='Бот сейчас недоступен, отметиться пока нельзя'} CI.tl=''; ciDraw()}
 const ciName=()=>S.ck==='me'?S.u:(CI.who[st.city]||'');
+// блок отметки зелёный: на своём телефоне, когда отметился сам; на рабочем при закрытии, когда отметились все на смене
+function ciDone(kind){const T=CI.today[st.city]; if(!T) return false; const n=ciName(), stf=C().st||[], has=x=>!!(T[x]||{})[kind]||kind==='in'&&!!(T[x]||{}).out;
+ const L=S.ck==='me'||kind==='in'&&n?[n]:stf; return L.length>0&&L.every(has)}
 const ciSt=(m,k)=>m&&m[k]?`<b class="cis ${m[k][1]}">${m[k][0]}</b>`:'<b class="cis">—</b>';
 function ciInner(){const T=CI.today[st.city]; if(!T) return CI.err[st.city]?`<div class="muted">${esc(CI.err[st.city])}</div>`:'<div class="muted"><i class="spin"></i>Проверяю отметки…</div>';
  const n=ciName(), m=T[n]||{}, pool=[...mgrs(),...(st.extra||[])], stf=C().st||[], r=CI.res&&CI.res.city===st.city?CI.res:null; let h='';
@@ -1935,18 +1941,21 @@ function ciInner(){const T=CI.today[st.city]; if(!T) return CI.err[st.city]?`<di
  if(CI.busy) h+=`<div class="cibtn wait"><i class="spin"></i>${esc(CI.busy)}</div>`;
  else if(n&&st.screen==='open'&&m.in) h+=`<div class="ciok">✓ Уже отмечено сегодня, ${m.in[0]}</div>`;
  else if(n){const kind=st.screen==='open'?'in':!m.in&&!m.out&&!(stf.includes(n)&&CI.late)?'in':!m.out?'out':'';
-  h+=kind?`<label class="cibtn ${kind}">${kind==='in'?'📍 Я на месте':'👋 Ухожу'}<small>${kind==='in'?'Селфи в шоуруме':'Селфи перед уходом'}</small><input type="file" accept="image/*" capture="user" data-ci="${kind}" hidden></label>`:'<div class="muted" style="margin-top:8px">На сегодня отметились и на приход, и на уход ✓</div>';
+  if(kind==='out'&&m.in) h+=`<div class="ciok">✓ Приход отмечен, ${m.in[0]}</div>`;
+  h+=kind?`<label class="cibtn ${kind}">${kind==='in'?'📍 Я на месте':'👋 Ухожу'}<small>${kind==='in'?'Селфи в шоуруме':'Селфи перед уходом'}</small><input type="file" accept="image/*" capture="user" data-ci="${kind}" hidden></label>`:`<div class="ciok">✓ ${m.in?`Приход ${m.in[0]}, уход ${m.out[0]}`:`Уход отмечен, ${m.out[0]}`}</div>`;
   if(kind==='in'&&stf.includes(n)&&st.screen!=='open') h+='<button type="button" class="aline" data-cilate="1">Приход не отметили, а уже уходите? Отметить уход</button>'}
  if(r) h+=(r.geo==='far'||r.geo==='none'?'<div class="cigray">Фото принято. Геолокация, возможно, сработала неточно, отметку дополнительно проверим по внутренней системе видеонаблюдения.</div>':'')+`<div class="cires ${r.state}">${r.kind==='in'?{ok:'Вы вовремя, спасибо! Хорошей смены.',warn:'Отметка принята. Это жёлтая карточка: пока просто предупреждение, на премию не влияет.',bad:'Отметка принята. Смена уже началась, поэтому за приход сегодня минус 1 500 ₸ от премии. Если вы отпрашивались, управляющий отметит день как согласованный.'}[r.state]:{ok:'Спасибо за смену, хорошего вечера!',warn:'Отметка принята. Это жёлтая карточка: пока просто предупреждение, на премию не влияет.',bad:'Отметка принята. До закрытия ещё далеко, поэтому за уход сегодня минус 1 500 ₸ от премии. Если вы отпрашивались, управляющий отметит день как согласованный.'}[r.state]}</div>`;
  h+=ciTrial(cym(),CI.from);
  const all=[...new Set([...stf,...Object.keys(T)])]; if(all.length&&(st.screen!=='open'||S.ck==='any')) h+=`<div class="cilist">${all.map(x=>`<div><span>${esc(first(x))}</span><small>пришёл(а)</small>${ciSt(T[x],'in')}<small>ушёл(а)</small>${ciSt(T[x],'out')}</div>`).join('')}</div>`;
  return h}
 const ciTrial=(ym,from)=>from&&ym<from?`<div class="cigray">Пробный период: до ${from.split('-').reverse().map((x,i)=>i?x:'1.'+x).join('.')} отметки на зарплату не влияют.</div>`:'';
-function ciBox(title){if(!S.ck||!phOn()) return ''; ciToday(); return `<h2>${title}</h2><div class="card" id="ciBox">${ciInner()}</div>`}
+function ciBox(title,key){if(!S.ck||!phOn()) return ''; ciToday(); return blk(key,`<h2>${title}</h2><div class="card" id="ciBox">${ciInner()}</div>`,0)}
 // напарнику: смену открыл коллега и отметил его (включается в config.json: partner_note, нужно «да» Никиты на текст)
 const pnHtml=who=>`<div class="pnote"><b>Сегодня у вас смена</b>${esc(first(who))} открывает шоурум и отметил(а) вас на смене. Когда придёте, сделайте селфи прихода: снимать нужно именно из шоурума.</div>`;
 function ciDraw(){if(S.pn&&CI.today[st.city]&&st.screen==='home'&&!document.activeElement?.matches('input,textarea')) return render(); const e=$('ciBox'); if(e) e.innerHTML=ciInner(); formMarks()}
-async function ciMark(kind,file){const city=st.city, name=ciName(); if(CI.busy) return; if(!name) return toast('Выберите себя'); CI.res=null; CI.busy='Проверяю место…'; ciDraw();
+async function ciMark(kind,file){const city=st.city, name=ciName(); if(CI.busy) return; if(!name) return toast('Выберите себя'); CI.res=null;
+ if(S.as&&S.tp){const T=CI.today[city]=CI.today[city]||{}; (T[name]=T[name]||{})[kind]=[new Date().toTimeString().slice(0,5),'ok','off']; ciDraw(); return toast('Проба: блок стал зелёным, но отметка за сотрудника не записана',1)}
+ CI.busy='Проверяю место…'; ciDraw();
  try{const g=ciGeo(), z=await phShrink(file); URL.revokeObjectURL(z.url); const p=await g; CI.busy='Отправляю отметку…'; ciDraw();
   const j=await ciCall(Object.assign({op:'mark',city,kind,name,img:z.data},p||{}),60000); if(j.today) CI.today[city]=j.today;
   if(j.ok){CI.res={city,kind,state:j.state,geo:j.geo}; CI.late=0; CI.cal={}; tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success')} else toast(j.err||'Не получилось отметиться')}
@@ -2156,6 +2165,9 @@ async function edSave(){edRead(); const E=RP.ed; if(!E||RP.busy) return; if(!E.w
 // фото по этапам: приняли посылку, без фото нельзя; забрали из цеха, просим фото готовой пары
 const rpPhLb=(x,k)=>{const s=(x.phs||[])[k]||''; return s==='Отправлена нам'?'Фото клиента':s==='Готов · в шоуруме'?'После ремонта':s==='Закрыт'?'При выдаче':s==='Принят · в шоуруме'||s==='Получен в Караганде'?'При приёмке':s?rpLb(s):'При приёмке'};
 const rpNeedPh=(x,to)=>x.st==='Отправлена нам'&&to!=='Отказ'&&to!=='Отправлена нам'&&!(x.phs||[]).some(s=>s!=='Отправлена нам')?2:x.st==='В цехе'&&to==='Готов · в шоуруме'?1:0;
+// следующий шаг в карточке: обязательные блоки зеленеют, кнопка серая, пока они пустые
+function rpStepMarks(){const n=$('rpSn'), p=$('rpSp'); if(!n&&!p) return; const nk=!n||(($('rpstn')||{}).value||'').trim().length>=2, pk=((PH.rpst||[])[0]||[]).some(x=>x.id);
+ if(n) n.classList.toggle('done',nk); if(p) p.classList.toggle('done',pk); document.querySelectorAll('#sheet .btn[data-rpto]').forEach(b=>b.classList.toggle('off',!nk||!!p&&p.dataset.rq==='1'&&!pk))}
 function rpStepPh(){setTimeout(()=>{const e=$('rpstep'); if(e) e.scrollIntoView({block:'start',behavior:'smooth'})},150)}
 function rpSheet(){const x=(RP.items||[]).find(z=>z.id===RP.id); if(!x) return '';
  const can=rpCan(), nxt=rpNext(x), need=nxt.length?rpNeedPh(x,nxt[0][0]):0, d=rpDays(x), live=RP_ACT.includes(x.st), lg=RP.role==='log', tw=rpTwins(x), ready=x.st==='Готов · в шоуруме', send=nxt.some(n=>n[2]), lock=send&&!rpOkPay(x), opts=can.filter(v=>v!==x.st&&!nxt.some(n=>n[0]===v));
@@ -2171,7 +2183,7 @@ function rpSheet(){const x=(RP.items||[]).find(z=>z.id===RP.id); if(!x) return '
  ${edHtml(x)}
  ${ready&&!lg&&!rpShip(x)&&rpOkPay(x)&&!rpWait(x)?`<h2>Пара у клиента?</h2>${rpGive(x.id)}`:''}
  ${ready&&lg&&!rpShip(x)?`<div class="card muted" style="margin-top:12px">${x.dest?'Клиент заберёт сам, пару отдаст менеджер.':'Сергей ещё не указал, куда едет пара.'}</div>`:''}
- ${nxt.length||opts.length?`${nxt.length?`<h2 id="rpstep">Следующий шаг</h2>`:''}${lock?'<div class="nopay sm">Сначала оплата, потом отправка</div>':''}${nxt.length&&!lock?`<input class="field" id="rpstn" placeholder="${send?'Чем отправили и номер отправления':'Комментарий, необязательно'}">${(PHS.rpst=[need===2?['📷 Пара при приёмке','Обязательно: как пара пришла к нам']:need?['📷 Готовая пара','Как пара выглядит после ремонта']:['📷 Фото на этом этапе','Необязательно: как пара выглядит сейчас']],phHtml('rpst'))}`:''}${nxt.map(n=>`<button type="button" class="btn" data-rpto="${n[0]}"${n[2]?' data-rpsend="1"':''}${lock?' disabled':''} style="margin-top:10px">${n[1]}</button>`).join('')}${opts.length?`<details class="dd rpoth"><summary>${lg?'Исправить этап':'Другие этапы'}</summary>${nxt.length&&!lock?'':`<input class="field" id="rpstn" placeholder="Комментарий к этапу (для отказа обязательно)">`}<div class="chips" style="margin-top:10px">${opts.map(v=>`<button type="button" class="chip${v==='Отказ'?' rpdel':''}" data-rpto="${v}">${v==='Отказ'?'Отказ / удалить':rpLb(v)}</button>`).join('')}</div></details>`:''}`:''}
+ ${nxt.length||opts.length?`${nxt.length?`<h2 id="rpstep">Следующий шаг</h2>`:''}${lock?'<div class="nopay sm">Сначала оплата, потом отправка</div>':''}${nxt.length&&!lock?`${send?'<section class="sec" id="rpSn"><h2>Чем отправили<i class="rq">*</i></h2><input class="field" id="rpstn" placeholder="Чем отправили и номер отправления"></section>':'<input class="field" id="rpstn" placeholder="Комментарий, необязательно">'}<section class="sec" id="rpSp"${need===2?' data-rq="1"':''}>${(PHS.rpst=[need===2?['📷 Пара при приёмке','Обязательно: как пара пришла к нам']:need?['📷 Готовая пара','Как пара выглядит после ремонта']:['📷 Фото на этом этапе','Необязательно: как пара выглядит сейчас']],phHtml('rpst').replace('</h2>',need===2?'<i class="rq">*</i></h2>':'</h2>'))}</section>`:''}${nxt.map(n=>`<button type="button" class="btn" data-rpto="${n[0]}"${n[2]?' data-rpsend="1"':''}${lock?' disabled':''} style="margin-top:10px">${n[1]}</button>`).join('')}${opts.length?`<details class="dd rpoth"><summary>${lg?'Исправить этап':'Другие этапы'}</summary>${nxt.length&&!lock?'':`<input class="field" id="rpstn" placeholder="Комментарий к этапу (для отказа обязательно)">`}<div class="chips" style="margin-top:10px">${opts.map(v=>`<button type="button" class="chip${v==='Отказ'?' rpdel':''}" data-rpto="${v}">${v==='Отказ'?'Отказ / удалить':rpLb(v)}</button>`).join('')}</div></details>`:''}`:''}
  <h2>История</h2><div class="card rph">${(x.hist||[]).slice().reverse().map(h=>`<div><b>${esc(rpLb(h[1]))}</b> · ${esc(h[0].slice(8,10)+'.'+h[0].slice(5,7)+' '+h[0].slice(11,16))} · ${esc(first(h[2]||''))}${h[3]?`<br><span class="muted">${esc(h[3])}</span>`:''}</div>`).join('')}</div>`}
 async function rpPrice(id){const v=num(($('rpnp')||{}).value); if(RP.busy) return; rpBusy(true);
  try{const j=await rpCall('price',{id,price:v}); if(j.ok){RP.items=j.items; drawSheet(); toast('Цена сохранена: '+f(v),1); bellPoll()} else toast(j.err||'Ошибка')}catch(e){toast('Нет связи с ботом')} rpBusy(false)}
@@ -2595,7 +2607,7 @@ async function rfFind(){lgRead(); const F=LG.r, q=((F||{}).what||'').trim(); if(
 document.addEventListener('input',e=>{if(e.target.id==='rcwhat'){clearTimeout(rfFind.t); rfFind.t=setTimeout(rfFind,600)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rft]'); if(b){const i=+b.dataset.rft, a=LG.r.fp=LG.r.fp||[]; a.includes(i)?a.splice(a.indexOf(i),1):a.push(i); return rfDraw()} if(e.target.closest('[data-rcsim]')) setTimeout(rfFind,0)});
 // ---------- приложение глазами сотрудника: только у Никиты ----------
-function asScr(){setMain(null); return hero('Глазами сотрудника','')+`<div class="muted" style="margin:12px 4px">Выберите человека, и приложение станет таким, каким его видит он. Всё, что вы отметите, запишется с пометкой, что проверяли вы. Отметить за него приход или уход нельзя.</div><div class="lrs">${(S.vw||[]).map(([id,n,r,c])=>`<button type="button" class="lr" data-as="${id}"><span class="ic" style="background:#8a4b24">${esc(n.split(' ').map(x=>x[0]).join('').slice(0,2))}</span><span class="lt"><b>${esc(n)}</b><small>${esc(r)}${c?' · '+esc(c):''}</small></span><span class="chev">›</span></button>`).join('')}</div>`}
+function asScr(){setMain(null); return hero('Глазами сотрудника','')+`<div class="muted" style="margin:12px 4px">Выберите человека, и приложение станет таким, каким его видит он. Всё, что вы отметите, запишется с пометкой, что проверяли вы. Приход и уход за него не записываются: на тесте можно только посмотреть, как выглядит отметка.</div><div class="lrs">${(S.vw||[]).map(([id,n,r,c])=>`<button type="button" class="lr" data-as="${id}"><span class="ic" style="background:#8a4b24">${esc(n.split(' ').map(x=>x[0]).join('').slice(0,2))}</span><span class="lt"><b>${esc(n)}</b><small>${esc(r)}${c?' · '+esc(c):''}</small></span><span class="chev">›</span></button>`).join('')}</div>`}
 function asDraw(){let b=$('asb'); if(!S.as){if(b) b.remove(); return} if(!b){b=document.createElement('button'); b.type='button'; b.id='asb'; b.onclick=e=>{e.stopPropagation(); asGo(0)}; document.body.appendChild(b)} b.innerHTML=`${ico('eye',2)}<span>${esc(S.asn||'')}</span><b>Выйти</b>`}
 async function asGo(id){if(ACT.busy) return; const was=S.as||0; S.as=id; actBusy(true); let j=null;
  try{j=await upTry(async()=>{const ac=new AbortController(), t=setTimeout(()=>ac.abort(),25000); try{return await (await fetch(S.up+'/state',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',as:id||undefined})})).json()} finally{clearTimeout(t)}})}catch(_){}
@@ -2710,7 +2722,7 @@ function closeState(){const c=C(), stf=c.st||[], ld=st.ld||{}, cl=st.cl||{}, t=c
  if(L) d.leads='Укажите лиды: '+first(L)+'. Если не было, впишите 0';
  if(U&&hasClean()) d.clean='Отметьте уборку: '+first(U);
  if(!t&&exp) d.cash='Посчитайте кассу'; else if(t!==exp&&(st.cnote||'').trim().length<5) d.cash='Касса не сходится: без объяснения закрыть нельзя';
- const T=CI.today[st.city]||{}; if(stf.some(n=>!(T[n]||{}).out)) d.marks='Отметьте уход'; // подсказка: смену закрыть можно и без неё
+ const T=CI.today[st.city]; if(stf.length) d.marks=T&&ciDone('out')?'':'Отметьте уход'; // подсказка: смену закрыть можно и без неё
  if(phOn()&&PHS.close.some((_,r)=>!phRows('close')[r].some(x=>x.id))) d.photo=phBad('close');
  return d}
 function closeScr(){const c=C(), exp=c.e||0, t=cashTotal(), diff=t-exp, em=earlyMin(), stf=c.st||[];
@@ -2728,7 +2740,7 @@ function closeScr(){const c=C(), exp=c.e||0, t=cashTotal(), diff=t-exp, em=early
   <h2>Пересчёт по купюрам</h2><div class="card stick"><div class="big" id="ctot">${f(t)}</div><div id="cdiff" class="${diff?'bad':'ok'}">${(t||!exp)?(diff?'Разница '+(diff>0?'+':'')+f(diff):'Сходится ✓'):''}</div></div>
   <div style="margin-top:10px">${cashHtml()}</div>
   <div id="noteBox" ${t&&diff?'':'hidden'}><h2>Почему не сходится?</h2><textarea class="field" id="note" placeholder="Без объяснения закрыть смену нельзя">${esc(st.cnote||'')}</textarea></div></section>
-  ${S.ck&&phOn()?`<section class="sec" data-cs="marks">${ciBox('Уход: отметьтесь каждый')}</section>`:''}${phOn()?phBlk('close'):`<div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото по шагам</b><div class="muted" style="margin-top:4px">1. 🖥 Отчёты всех терминалов: Halyk, Kaspi, Freedom<br>2. 🧾 X/Z-отчёт кассы на экране<br>3. 📋 Таблицу продаж за сегодня<br>4. 🏬 Весь магазин: все стеллажи и витрины</div></div>`}`}
+  ${ciBox('Уход: отметьтесь каждый','marks')}${phOn()?phBlk('close'):`<div class="card" style="margin-top:14px"><b>📷 Потом бот попросит фото по шагам</b><div class="muted" style="margin-top:4px">1. 🖥 Отчёты всех терминалов: Halyk, Kaspi, Freedom<br>2. 🧾 X/Z-отчёт кассы на экране<br>3. 📋 Таблицу продаж за сегодня<br>4. 🏬 Весь магазин: все стеллажи и витрины</div></div>`}`}
 
 const CLO=[['none','Не убирал(а)'],['solo','Убирал(а) один'],['team','Убирали вместе']];
 function clDays(c){if(!c.lcl) return 99; return Math.floor((Date.now()-new Date(c.lcl+'T12:00'))/864e5)}
@@ -2791,7 +2803,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-ctre]')){CT.items=null; CT.err=''; render(); return}
  const ctf=e.target.closest('[data-ctform]'); if(ctf){CT.form=ctf.dataset.ctform==='1'?{city:st.city,kind:'Бумажный'}:null; render(); return}
  const cta=e.target.closest('[data-ctadj]'); if(cta){e.preventDefault(); const id=+cta.dataset.ctadj; CT.adj=CT.adj===id?null:id; CT.open=id; const y=window.scrollY; render(); window.scrollTo(0,y); return}
- if(e.target.closest('[data-ctadd]')){ctReadForm(); const F=CT.form; ctCall(Object.assign({op:'add'},F)).then(j=>{if(j.ok){CT.form=null; toast('Сертификат внесён'); ctLoad(true)} else toast(j.err||'Ошибка')}).catch(()=>toast('Бот недоступен')); return}
+ if(e.target.closest('[data-ctadd]')){if(!formOk()) return; ctReadForm(); const F=CT.form; ctCall(Object.assign({op:'add'},F)).then(j=>{if(j.ok){CT.form=null; toast('Сертификат внесён'); ctLoad(true)} else toast(j.err||'Ошибка')}).catch(()=>toast('Бот недоступен')); return}
  const cts=e.target.closest('[data-ctsave]'); if(cts){ctCall({op:'adj',id:+cts.dataset.ctsave,bal:($('ctab')||{}).value,why:(($('ctaw')||{}).value||'').trim()}).then(j=>{if(j.ok){CT.adj=null; toast('Остаток обновлён'); ctLoad(true)} else toast(j.err||'Ошибка')}).catch(()=>toast('Бот недоступен')); return}
  const bad=e.target.closest('.phi.bad'); if(bad&&!e.target.closest('.phx')){const x=e.target.closest('[data-phx]')||bad.querySelector('[data-phx]'); if(x){const [k,r,i]=x.dataset.phx.split('|'); const it=(PH[k]||[])[+r]&&PH[k][+r][+i]; if(it&&it.data) phUp(k,it)} return}
  const rf=e.target.closest('[data-ref]'); if(rf){refTog(rf); return}
