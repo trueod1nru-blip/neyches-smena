@@ -2137,6 +2137,10 @@ async function rpMsg(id){if(!RP.items){rpBusy(true); await rpLoad(true); rpBusy(
  const t=rpMsgText(x), url='https://wa.me/7'+ph10(x.phone)+'?text='+encodeURIComponent(t);
  actBox('warn','Вы уверены?','Откроется WhatsApp с клиентом №'+x.num+(x.name?', '+x.name:'')+'. Текст можно поправить там, отправите вы сами.\n\n'+t,[['Да, открыть WhatsApp',()=>{if(tg&&tg.openLink) tg.openLink(url); else window.open(url,'_blank'); const n=BL.items.find(z=>z[2].kind==='rep'&&z[2].rid===id&&z[2].act==='give'&&!z[2].ship); if(n) setTimeout(()=>actBox('ok','Сообщение отправили?','Если да, уберу уведомление об этом ремонте.',[['Да, отправил',()=>submit({a:'note_done',id:n[0]})],['Ещё нет',()=>{}]]),600)}],['Отмена',()=>{}]]); const p=document.querySelector('#actb p'); if(p) p.classList.add('msg')}
 function rpEd(x){const E=RP.ed; if(E&&E.id===x.id) return E; return RP.ed={id:x.id,works:[...(x.works||[])],wg:[...(x.wg||[])],price:x.price||'',due3:x.due?isoParts(x.due):{d:'',m:String(new Date().getMonth()+1),y:String(new Date().getFullYear())},urg:x.urg?1:0,dest:x.dest?{...x.dest}:null,add:0}}
+// «Срочно» в карточке: срок 5 рабочих дней от сегодня, но не позже уже стоящего; выключили: прежний срок возвращается
+function rpUrg(E){E.urg=E.urg?0:1;
+ if(!E.urg){if(E.dueWas) E.due3=E.dueWas; E.dueWas=null; return}
+ const cur=date3Read('edd',E.due3), d5=rpWorkDays(5); if(!cur||cur>d5){E.dueWas=E.due3; E.due3=isoParts(d5)}}
 function edRead(){const E=RP.ed; if(!E) return; if($('edp')) E.price=$('edp').value; if($('edaddr')&&E.dest) E.dest.addr=$('edaddr').value; const d=date3Raw('edd'); if(d) E.due3=d}
 function edHtml(x){const all=RP.role==='all'; if(!RP_ACT.includes(x.st)||RP.role==='log'||(!all&&(!rpWait(x)||x.city!==st.city))) return ''; const E=rpEd(x), paid=E.works.some(w=>!E.wg.includes(w)), p=ph10(x.phone); rpAdrFill(E,p); if(all&&(E.dest||{}).to==='client'&&!E.dest.addr) rpAdrGet(p);
  return `<h2>${all?(rpWait(x)?'Решение: гарантия или платно':'Работы, цена и срок'):'Уточнить работы'}</h2><div class="card rped"><div class="rpwks">${E.works.map((w,k)=>{const g=E.wg.includes(w); return `<span class="rpwk${all?(g?' g':' p'):''}"><button type="button" class="t" ${all?`data-edw="${k}"`:'disabled'}>${esc(w)}${all?`<small>${g?'гарантия':'платно'}</small>`:''}</button><button type="button" class="d" data-edx="${k}" aria-label="Убрать работу">✕</button></span>`}).join('')}<button type="button" class="rpwk add" data-edadd="1" aria-label="Добавить работу">${E.add?'▴':'＋'}</button></div>
@@ -2932,7 +2936,7 @@ document.addEventListener('click',e=>{
   else if(b=g('edx')){const w=E.works[+b.dataset.edx]; E.works=E.works.filter(z=>z!==w); E.wg=E.wg.filter(z=>z!==w)}
   else if(g('edadd')) E.add=!E.add; else if(b=g('ednew')) E.works.push(b.dataset.ednew);
   else if(g('edown')){const v=($('edown').value||'').trim(); if(!v) return toast('Впишите работу'); if(!E.works.includes(v)) E.works.push(v)}
-  else if(g('edurg')) E.urg=E.urg?0:1; else if(b=g('eddue')) E.due3=isoParts(rpWorkDays(+b.dataset.eddue)); else return;
+  else if(g('edurg')) rpUrg(E); else if(b=g('eddue')){E.due3=isoParts(rpWorkDays(+b.dataset.eddue)); E.dueWas=null} else return;
   drawSheet(); return}
  const rpto=e.target.closest('[data-rpto]'); if(rpto){rpSet(rpto.dataset.rpto,0,!!rpto.dataset.rpsend); return}
  const rpcl=e.target.closest('[data-rpcl]'); if(rpcl){const [n,p]=rpcl.dataset.rpcl.split('|'); rpRead(); RP.form.name=n; if(p) RP.form.phone='8'+p; render(); if(p) rpHistLoad(p); return}
@@ -2947,7 +2951,7 @@ document.addEventListener('click',e=>{
  const k=ch.dataset.chip, v=ch.dataset.v;
  if(st.screen==='sale') readSale();
  if(k==='ssz'){SK.size=SK.size===v?'':v; render(); return}
- if(k.startsWith('rp')){rpRead(); const F=RP.form; if(k==='rpsm') RP.sm=v==='Прошлый месяц'?1:0; else if(k==='rpcity') RP.city=v==='Все города'?'':v; else if(k==='rpw'){F.works=F.works.includes(v)?F.works.filter(x=>x!==v):[...F.works,v]; rpAutoPrice()} else if(k==='rppaid') F.paid=v==='Платный'?1:0; else if(k==='rpurg'){F.urg=v==='Срочно'?1:0; F.due=rpWorkDays(F.urg?5:10)} else if(k==='rpway'){F.way=v; F.rem=v==='Отправит нам почтой'?1:0; if(!F.dt) F.dest=F.rem?{to:'client',addr:''}:null} else if(k==='rpfrm') F.frm=v; else if(k==='rpcityf') F.city=v; const y=window.scrollY; render(); window.scrollTo(0,y); return}
+ if(k.startsWith('rp')){rpRead(); const F=RP.form; if(k==='rpsm') RP.sm=v==='Прошлый месяц'?1:0; else if(k==='rpcity') RP.city=v==='Все города'?'':v; else if(k==='rpw'){F.works=F.works.includes(v)?F.works.filter(x=>x!==v):[...F.works,v]; rpAutoPrice()} else if(k==='rppaid') F.paid=v==='Платный'?1:0; else if(k==='rpurg'){F.urg=v==='Срочно'?1:0; F.due=rpWorkDays(F.urg?5:10); F.due3=isoParts(F.due)} else if(k==='rpway'){F.way=v; F.rem=v==='Отправит нам почтой'?1:0; if(!F.dt) F.dest=F.rem?{to:'client',addr:''}:null} else if(k==='rpfrm') F.frm=v; else if(k==='rpcityf') F.city=v; const y=window.scrollY; render(); window.scrollTo(0,y); return}
  if(k==='city'){st.city=v; st.staff=[]; st.extra=[]; st.adding=false; go('home'); return}
  if(k==='extra'){addExtra(v); return}
  if(k==='staff'){st.staff=st.staff.includes(v)?st.staff.filter(x=>x!==v):[...st.staff,v]}
