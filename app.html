@@ -109,6 +109,7 @@ button{touch-action:manipulation}
 .skt td.y{color:inherit;font-weight:700}
 .skt tr.no td{padding:1px 2px;font-size:11.5px;line-height:1.25;opacity:.5;font-weight:400}.skt tr.want td:first-child{color:var(--acc);text-decoration:underline}
 .skt .me{background:rgba(255,140,40,.13)}
+.skfb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px;max-width:560px}.skfb button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--glass);color:var(--ink);font:inherit;font-size:14.5px;cursor:pointer}.skfb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.skfb i{font-style:normal;font-size:11px;opacity:.6;transition:transform .2s}.skfb .open i{transform:rotate(180deg)}.skfb .open{border-color:var(--acc)}.skfb .on{background:var(--acc);color:#fff;border-color:transparent}.skfo{margin-top:8px}.skfo small{opacity:.6;margin-left:2px}.skfx{border:0;background:none;color:var(--acc);font:inherit;font-weight:600;padding:8px 2px;cursor:pointer}
 .sinfo{display:flex;justify-content:space-between;align-items:center;margin:8px 2px;font-size:13px}
 .field{display:block;width:100%;height:48px;border:0;border-radius:12px;background:var(--card);padding:0 14px;font-size:16px;margin-top:8px}
 textarea.field{height:76px;padding:12px 14px;resize:none}
@@ -957,7 +958,7 @@ function addPending(){const P=st.pend, p=SK.data.p[P.ix], c=st.pc; const k0=kind
  tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success'); const y=window.scrollY; render(); window.scrollTo(0,y)}
 
 // --- остатки ---
-const SK={data:null,err:'',loading:false,q:'',size:''};
+const SK={data:null,err:'',loading:false,q:'',size:'',f:{},fo:''};
 const SSZ=['38','39','40','41','42','43','44','45','46','47'];
 const CAB={'Караганда':'Крг','Астана':'Аст','Алматы':'Алм'};
 function b64u(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0))}
@@ -978,15 +979,38 @@ async function loadStock(){
 function splitQ(q){const w=(q||'').toLowerCase().split(/\s+/).filter(Boolean); const sz=w.filter(x=>/^\d{2}([.,]5)?$/.test(x)&&+x.replace(',','.')>=34&&+x.replace(',','.')<=50).map(x=>x.replace(',','.')); return {words:w.filter(x=>!sz.includes(x.replace(',','.'))), sizes:sz}}
 function szSort(a,b){const x=parseFloat(a),y=parseFloat(b); return (isNaN(x)?999:x)-(isNaN(y)?999:y)||a.localeCompare(b)}
 const SHOE_SZ=['39','40','41','42','43','44','45'];
+// сезон и подклад читаем из названия: в МойСклад таких полей нет
+const LOW_SHOE=/лофер|оксфорд|сабо|мюли|мокасин|кеды|кроссовк|полуботин|полумокто|гармошк|туфли|сандал|шл[её]п|слипон|монки/;
+function skAttr(p){
+ if(p._a) return p._a;
+ const n=(p.n||'').toLowerCase().replace(/ё/g,'е'), shoe=(kindOf(p)==='shoe'||/хайтоп|мюли/.test(n))&&!/шнурк|стельк|колодк|рем(ень|ня|ни)|бананк|сумк|рюкзак|портмоне|картхолд|лонгер|ключниц|куртк/.test(n);
+ if(!shoe) return p._a={lin:'',sea:''};
+ const lin=/(^|[^а-я])мех/.test(n)?'Мех':n.includes('байк')?'Байка':/кож[а-я]*[ .]*под/.test(n)?'Кожаный':'Не указан', low=LOW_SHOE.test(n);
+ const sea=lin==='Мех'||(p.f||'').trim().toLowerCase()==='зима'?'Зима':lin==='Байка'?'Демисезон':low?'Лето':lin==='Кожаный'?'Демисезон':'';
+ return p._a={lin,sea}}
+const SKF=[['sea','Сезон',()=>['Зима','Демисезон','Лето']],['lin','Подклад',()=>['Мех','Байка','Кожаный','Не указан']],['city','Город',()=>SK.data?SK.data.c:[]]];
+function skWant(){const {words,sizes}=splitQ(SK.q); return {words,sz:[...sizes,...(SK.size?[SK.size]:[])]}}
+function skMatch(p,F,W){
+ const a=skAttr(p); if(F.sea&&a.sea!==F.sea||F.lin&&a.lin!==F.lin) return false;
+ const t=(p.n+' '+p.f).toLowerCase(); if(!W.words.every(w=>t.includes(w))) return false;
+ if(!F.city&&!W.sz.length) return true;
+ const ci=F.city?SK.data.c.indexOf(F.city):-1;
+ return (W.sz.length?W.sz:Object.keys(p.z)).some(z=>(p.z[z]||[]).some((q,i)=>q>0&&(ci<0||i===ci)))}
+function skFilt(){
+ if(!SK.data) return '';
+ const F=SK.f, W=skWant(), cur=SKF.find(x=>x[0]===SK.fo);
+ let h=`<div class="skfb">${SKF.map(([k,t])=>`<button type="button" class="${F[k]?'on':''}${SK.fo===k?' open':''}" data-skf="${k}" aria-expanded="${SK.fo===k}"><span>${esc(F[k]||t)}</span><i>▾</i></button>`).join('')}</div>`;
+ if(cur){const k=cur[0], cnt=v=>SK.data.p.filter(p=>skMatch(p,{...F,[k]:v},W)).length;
+  h+=`<div class="chips skfo"><button type="button" class="chip${F[k]?'':' on'}" data-skv="">Все</button>${cur[2]().map(v=>[v,cnt(v)]).filter(([v,n])=>n||F[k]===v||v!=='Не указан').map(([v,n])=>`<button type="button" class="chip${F[k]===v?' on':''}" data-skv="${esc(v)}">${esc(v)} <small>${n}</small></button>`).join('')}</div>`}
+ return h}
 function stockList(){
  if(SK.err) return `<div class="card muted" style="margin-top:10px">${esc(SK.err)}</div>`;
  if(!SK.data) return `<div class="card muted" style="margin-top:10px"><i class="spin"></i>Загружаю остатки…</div>`;
- const C3=SK.data.c, {words,sizes}=splitQ(SK.q); const wantSz=[...sizes,...(SK.size?[SK.size]:[])];
- let list=SK.data.p.filter(p=>{const t=(p.n+' '+p.f).toLowerCase(); return words.every(w=>t.includes(w))});
- if(wantSz.length) list=list.filter(p=>wantSz.some(z=>(p.z[z]||[]).some(q=>q>0)));
- const tm=new Date(SK.data.t*1000), info=`<div class="sinfo"><span class="muted">Найдено: ${list.length} · обновлено ${tm.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})} ${tm.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span></div>`;
+ const C3=SK.data.c, W=skWant(), wantSz=W.sz, hl=SK.f.city||st.city, fOn=SKF.some(([k])=>SK.f[k]);
+ const list=SK.data.p.filter(p=>skMatch(p,SK.f,W));
+ const tm=new Date(SK.data.t*1000), info=`<div class="sinfo"><span class="muted">Найдено: ${list.length} · обновлено ${tm.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})} ${tm.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span>${fOn?'<button type="button" class="skfx" id="skfx">Сбросить</button>':''}</div>`;
  if(!list.length) return info+`<div class="card muted">Ничего не нашлось</div>`;
- const ci=C3.indexOf(st.city);
+ const ci=SK.f.city?-1:C3.indexOf(st.city); // выбран город: делить на «у нас» и «в других» незачем
  const zsOf=p=>Object.keys(p.z).filter(z=>!wantSz.length||wantSz.includes(z)).sort(szSort);
  const mine=ci<0?list:list.filter(p=>zsOf(p).some(z=>(p.z[z][ci]||0)>0));
  const other=ci<0?[]:list.filter(p=>!mine.includes(p));
@@ -995,9 +1019,9 @@ function stockList(){
   if(kindOf(p)==='shoe'&&Object.keys(p.z).some(z=>parseFloat(z)>30)) zs=[...new Set([...SHOE_SZ,...Object.keys(p.z).filter(z=>p.z[z].some(q=>q>0))])].sort(szSort); // семь строк всегда, чтобы не спутать размер
   const none=C3.map(()=>0), tot=C3.map((_,i)=>zs.reduce((a,z)=>a+((p.z[z]||none)[i]||0),0));
   return `<div class="card sk"><div class="skh">${p.i?`<img src="${esc(p.i)}" data-pv="${SK.data.p.indexOf(p)}" loading="lazy" onerror="this.remove()">`:''}<div><b>${esc(p.n)}</b><div class="muted">${esc(p.f||'')}${p.p?' · '+f(p.p):''}</div></div></div>
-  <table class="skt"><tr><th></th>${C3.map(c=>`<th class="${c===st.city?'me':''}">${esc(CAB[c]||c)}</th>`).join('')}</tr>
-  ${zs.map(z=>`<tr class="${(p.z[z]||none).some(q=>q>0)?'':'no'}${wantSz.includes(z)?' want':''}"><td>${esc(z||'шт')}</td>${(p.z[z]||none).map((q,i)=>`<td class="${q?'y':''}${C3[i]===st.city?' me':''}">${q||'·'}</td>`).join('')}</tr>`).join('')}
-  ${zs.length>1?`<tr><td>Всего</td>${tot.map((q,i)=>`<td class="${q?'y':''}${C3[i]===st.city?' me':''}">${q||'·'}</td>`).join('')}</tr>`:''}</table></div>`};
+  <table class="skt"><tr><th></th>${C3.map(c=>`<th class="${c===hl?'me':''}">${esc(CAB[c]||c)}</th>`).join('')}</tr>
+  ${zs.map(z=>`<tr class="${(p.z[z]||none).some(q=>q>0)?'':'no'}${wantSz.includes(z)?' want':''}"><td>${esc(z||'шт')}</td>${(p.z[z]||none).map((q,i)=>`<td class="${q?'y':''}${C3[i]===hl?' me':''}">${q||'·'}</td>`).join('')}</tr>`).join('')}
+  ${zs.length>1?`<tr><td>Всего</td>${tot.map((q,i)=>`<td class="${q?'y':''}${C3[i]===hl?' me':''}">${q||'·'}</td>`).join('')}</tr>`:''}</table></div>`};
  const LIM=60, a1=mine.slice(0,LIM), a2=other.slice(0,Math.max(0,LIM-a1.length));
  const more=list.length>LIM?`<div class="muted" style="text-align:center;margin:12px">Показаны первые ${LIM}. Уточните поиск.</div>`:'';
  return info+`<div class="skg">${a1.map(card).join('')}</div>`+(a2.length?`<div class="sdiv">${ci>=0?'Нет в '+esc(CITY_IN[st.city]||st.city)+', есть в других городах':'Другие города'}</div><div class="skg">${a2.map(card).join('')}</div>`:'')+more;
@@ -1019,7 +1043,7 @@ function pvOpen(ix){const p=SK.data&&SK.data.p[ix]; if(!p||!p.i||$('pv')) return
  e.addEventListener('pointerup',up); e.addEventListener('pointercancel',up); pvFull(p,img,e.querySelector('small'))}
 document.addEventListener('click',e=>{const v=e.target.closest('[data-pv]'); if(v) pvOpen(+v.dataset.pv)});
 const CITY_IN={'Караганда':'Караганде','Астана':'Астане','Алматы':'Алматы'};
-function drawStock(){const e=$('slist'); if(e) e.innerHTML=stockList()}
+function drawStock(){const e=$('slist'), b=$('skf'); if(b) b.innerHTML=skFilt(); if(e) e.innerHTML=stockList()}
 async function skRefresh(){if(SK.rf) return; SK.rf=1; const t0=SK.data?SK.data.t:0; skRe();
  try{const up0=S.up; let ok=false; for(let k=0;k<2&&!ok;k++){try{const r=await fetch(S.up+'/sk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:(tg&&tg.initData)||'',tk:S.tk||'',as:S.as||undefined})}); const j=await r.json(); if(!j.ok) throw new Error(j.err||'Ошибка'); ok=true}catch(e){if(k||!(S.up!==up0||await upFresh())) throw e}}
   for(let i=0;i<16;i++){await new Promise(r=>setTimeout(r,15000)); SK.data=null; await loadStock(); if(SK.data&&SK.data.t>t0){toast('Остатки и фото обновлены'); break}}
@@ -1030,6 +1054,7 @@ function skRe(){if(st.screen==='stock'){const y=window.scrollY; render(); window
 function stockScr(){setMain(null); if(!SK.data&&!SK.loading&&!SK.err) loadStock();
  return hero('Остатки (склад)', esc(st.city||'')) + (S.sa?`<button type="button" class="skrf${SK.rf?' busy':''}" id="skRf"${SK.rf?' disabled':''}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>${SK.rf?'Обновляю из МойСклад… 1–3 мин':'Обновить остатки'}</button>`:'') + `<input class="field" id="sq" placeholder="Поиск: модель, кожа, цвет" value="${esc(SK.q)}" autocomplete="off">
   <div class="chips" style="margin-top:8px">${SSZ.map(z=>`<button type="button" class="chip${SK.size===z?' on':''}" data-chip="ssz" data-v="${z}">${z}</button>`).join('')}</div>
+  <div id="skf">${skFilt()}</div>
   <div id="slist">${stockList()}</div>`}
 
 function render(){
@@ -2736,6 +2761,9 @@ document.addEventListener('click',e=>{
  const dsh=e.target.closest('[data-dshow]'); if(dsh){readSale(); const d=sale.dl=sale.dl||{}; d.show=d.show===dsh.dataset.dshow?'':dsh.dataset.dshow; refreshSale(); return}
  const adr=e.target.closest('[data-addr]'); if(adr){readSale(); const b=buyer(); const x=b&&b.a[+adr.dataset.addr]; if(x){const st0=x[1]||{}; sale.dl=Object.keys(st0).length?Object.assign({},st0):{raw:x[0],note:x[0]}} refreshSale(); return}
  if(e.target.id==='allAddr'){readSale(); st.allAddr=1; refreshSale(); return}
+ const skb=e.target.closest('[data-skf]'); if(skb){SK.fo=SK.fo===skb.dataset.skf?'':skb.dataset.skf; drawStock(); return}
+ const skv=e.target.closest('[data-skv]'); if(skv){SK.f[SK.fo]=skv.dataset.skv; SK.fo=''; drawStock(); return}
+ if(e.target.id==='skfx'){SK.f={}; SK.fo=''; drawStock(); return}
  const pcy=e.target.closest('[data-pcity]'); if(pcy){const c=pcy.dataset.pcity; SK.pcs=SK.pcs.includes(c)?SK.pcs.filter(x=>x!==c):[...SK.pcs,c]; if(!SK.pcs.length) SK.pcs=[st.city]; pickList(); return}
  const pop=e.target.closest('[data-pop]'); if(pop){const x=(D.popular||[])[+pop.dataset.pop]; if(x){for(const k in draft) delete draft[k]; Object.assign(draft,{model:x.model,leather:x.leather,lining:x.lining,sole:x.sole})} st.sheet='custom'; drawSheet(); const sh=$('sheet'); if(sh) setTimeout(()=>sh.scrollTop=sh.scrollHeight,50); return}
  if(e.target.id==='zipT'||e.target.id==='pairT'){readDraft(); draft[e.target.id==='zipT'?'zip':'pair']=e.target.checked; drawSheet(); return}
